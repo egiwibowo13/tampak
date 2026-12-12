@@ -1,1 +1,1 @@
-export {};
+export { muatMesin } from './mesin';
