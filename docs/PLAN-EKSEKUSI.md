@@ -33,7 +33,7 @@ Fakta teknis di bagian 2 dicek pada 12 Desember 2026.
 | K17 | File uji 4.1 | Pengguna tidak punya file Excel nyata, jadi 10 file dibuat sendiri. Dibuat agent terpisah yang **tidak membaca** kode deteksi, template, dan fixture yang ada, dengan meniru kebiasaan file usaha asli. Keputusan ini mengganti syarat "file nyata" di skill `team`. Batasnya: hasil ini belum membuktikan file milik orang lain pasti terbaca, dan itu ditulis di `docs/STATUS.md` |
 | K18 | Hapus dashboard | Satu upload = satu dashboard, dengan satu halaman per sheet. Menghapus dashboard menghapus datanya juga (baris, edit, dan file Storage), permanen, setelah dialog konfirmasi |
 | K19 | Penyedia "Lainnya" | Hanya OpenRouter. `AI_HOST_DIIZINKAN` bawaan: host kelima penyedia utama ditambah `openrouter.ai` |
-| K20 | Email commit | Alamat noreply GitHub untuk akun `egiwibowo13`. Riwayat yang sudah ada diganti sebelum push pertama |
+| K20 | Email commit | `32433634+egiwibowo13@users.noreply.github.com`. Riwayat yang memakai alamat lain diganti sebelum push pertama |
 
 Angka K6 dan K7 menggantikan RI 2.4, 7.4, 16, dan 17.
 

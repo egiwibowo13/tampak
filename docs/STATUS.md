@@ -31,9 +31,8 @@ Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKU
 | OAuth client Google | Bukti akhir 1.4 |
 | Akun Cloudflare | Bukti akhir 1.1 |
 | Akun Supabase dan Resend | 4.4 |
-| Alamat noreply persis dari github.com/settings/emails | Memastikan email commit terhubung ke akun, sebelum push pertama |
 
 ## Masalah terbuka
 
-- Commit sebelum `a1b83dd` (termasuk) masih memakai email lama. Ganti riwayatnya saat tidak ada agent yang berjalan, sebelum push pertama (K20)
+- Semua commit sampai `9382a55` masih memakai email lain. Ganti riwayatnya saat tidak ada agent yang berjalan, sebelum push pertama (K20)
 - File uji 4.1 dibuat sendiri (K17), jadi belum membuktikan file milik orang lain pasti terbaca
