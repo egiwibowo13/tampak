@@ -1,0 +1,9 @@
+{
+  "anthropic": { "cepat": "claude-haiku-5-5", "kuat": "claude-opus-5-5" },
+  "openai": { "cepat": "gpt-6-luna", "kuat": "gpt-6.3-astra" },
+  "gemini": { "cepat": "gemini-3.5-flash-lite", "kuat": "gemini-4-hydrogen" },
+  "deepseek": { "cepat": "deepseek-flash", "kuat": "deepseek-v4-pro" },
+  "glm_global": { "cepat": "glm-5.3-flash", "kuat": "glm-5.4" },
+  "glm_china": { "cepat": "glm-5.3-flash", "kuat": "glm-5.4" },
+  "openrouter": { "cepat": "openai/gpt-6-luna", "kuat": "anthropic/claude-opus-5.5" }
+}
