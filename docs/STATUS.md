@@ -2,7 +2,7 @@
 
 Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKUSI.md`.
 
-**Posisi:** Gelombang 1, tahap 1A (1.1, 1.2, 1.6, 1.7) di branch `gelombang-1`.
+**Posisi:** Gelombang 1, tahap 1A di branch `gelombang-1`. 1.6 dan 1.7 selesai, 1.1 dan 1.2 berjalan.
 
 ## Yang perlu diketahui
 
@@ -12,6 +12,11 @@ Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKU
 - `HasilDeteksi.baris` berisi nilai yang belum dikonversi. Konversi lewat `konversiNilai` di core, supaya pengguna bisa mengganti tipe kolom tanpa membaca ulang file
 - Persen disimpan sebagai pecahan: 12,5% adalah 0.125
 - Id kolom unik per sheet (`c_...`), bukan global
+- Impor `z` di kontrak selalu dari `contracts/zod.ts`, yang mematikan JIT Zod demi CSP
+- Fungsi format angka, Rupiah, persen, tanggal, dan ukuran file ada di `packages/core/src/format`. `Dropzone` masih memakai `formatMb` lokal, ganti saat mengerjakan 2.6
+- Sel tanggal yang juga berisi jam hanya menyimpan tanggalnya di MVP
+- Batas 100 ribu baris dihitung termasuk baris judul, dan hanya untuk sheet yang terlihat
+- xlsx 10 kolom: 50 ribu baris = 7,1 MB dan 1,6 detik, 100 ribu baris = 14,3 MB dan 3 detik (diukur di Node, bukan browser)
 
 ## Menunggu pengguna
 

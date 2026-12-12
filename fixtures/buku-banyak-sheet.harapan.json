@@ -1,0 +1,578 @@
+{
+  "versi": 1,
+  "berkas": "buku-banyak-sheet.xlsx",
+  "jenis": "xlsx",
+  "pola": "Empat sheet: ringkasan berjudul merge dengan rumus lintas sheet, absensi dengan jam HH:MM dan sel jam kosong saat izin atau sakit, dua sheet tersembunyi",
+  "catatan": [
+    "Sheet tersembunyi tetap dikembalikan dengan tersembunyi true",
+    "Tabel yang dipakai deteksi adalah Absensi, bukan sheet pertama"
+  ],
+  "bacaan": {
+    "sheet": [
+      {
+        "nama": "Ringkasan",
+        "indeks": 0,
+        "tersembunyi": false,
+        "jumlah_baris": 11,
+        "gabungan": [
+          "A1:C1"
+        ],
+        "sel_awal": [
+          [
+            "Ringkasan Absensi November 2026"
+          ],
+          [],
+          [
+            "Nama",
+            "Hari Hadir",
+            "Kehadiran"
+          ],
+          [
+            "Wawan Santoso",
+            14,
+            0.7
+          ],
+          [
+            "Lestari Hartono",
+            14,
+            0.7
+          ],
+          [
+            "Ratna Rahman",
+            17,
+            0.85
+          ],
+          [
+            "Lestari Rahman",
+            12,
+            0.6
+          ],
+          [
+            "Dimas Kusuma",
+            13,
+            0.65
+          ],
+          [
+            "Siti Nasution",
+            15,
+            0.75
+          ],
+          [
+            "Fajar Hartono",
+            16,
+            0.8
+          ],
+          [
+            "Dewi Hartono",
+            15,
+            0.75
+          ]
+        ],
+        "gaya_awal": [
+          [
+            "umum"
+          ],
+          [],
+          [
+            "umum",
+            "umum",
+            "umum"
+          ],
+          [
+            "umum",
+            "umum",
+            "persen"
+          ],
+          [
+            "umum",
+            "umum",
+            "persen"
+          ],
+          [
+            "umum",
+            "umum",
+            "persen"
+          ],
+          [
+            "umum",
+            "umum",
+            "persen"
+          ],
+          [
+            "umum",
+            "umum",
+            "persen"
+          ],
+          [
+            "umum",
+            "umum",
+            "persen"
+          ],
+          [
+            "umum",
+            "umum",
+            "persen"
+          ],
+          [
+            "umum",
+            "umum",
+            "persen"
+          ]
+        ],
+        "sel_akhir": {
+          "mulai_baris": 9,
+          "sel": [
+            [
+              "Siti Nasution",
+              15,
+              0.75
+            ],
+            [
+              "Fajar Hartono",
+              16,
+              0.8
+            ],
+            [
+              "Dewi Hartono",
+              15,
+              0.75
+            ]
+          ],
+          "gaya": [
+            [
+              "umum",
+              "umum",
+              "persen"
+            ],
+            [
+              "umum",
+              "umum",
+              "persen"
+            ],
+            [
+              "umum",
+              "umum",
+              "persen"
+            ]
+          ]
+        },
+        "sidik": "73a08611a4bffccce25e1c86dbd65a0964f12e18ec232a624d48a78f563f7567"
+      },
+      {
+        "nama": "Absensi",
+        "indeks": 1,
+        "tersembunyi": false,
+        "jumlah_baris": 161,
+        "gabungan": [],
+        "sel_awal": [
+          [
+            "Nama",
+            "Tanggal",
+            "Jam Masuk",
+            "Jam Pulang",
+            "Status"
+          ],
+          [
+            "Wawan Santoso",
+            "2026-11-02",
+            "08:12",
+            "17:09",
+            "Hadir"
+          ],
+          [
+            "Lestari Hartono",
+            "2026-11-02",
+            "08:57",
+            "16:06",
+            "Hadir"
+          ],
+          [
+            "Ratna Rahman",
+            "2026-11-02",
+            "08:17",
+            "17:34",
+            "Hadir"
+          ],
+          [
+            "Lestari Rahman",
+            "2026-11-02",
+            "08:32",
+            "17:54",
+            "Hadir"
+          ],
+          [
+            "Dimas Kusuma",
+            "2026-11-02",
+            "08:17",
+            "18:37",
+            "Hadir"
+          ],
+          [
+            "Siti Nasution",
+            "2026-11-02",
+            "08:53",
+            "16:11",
+            "Hadir"
+          ],
+          [
+            "Fajar Hartono",
+            "2026-11-02",
+            null,
+            null,
+            "Sakit"
+          ],
+          [
+            "Dewi Hartono",
+            "2026-11-02",
+            "08:11",
+            "17:54",
+            "Hadir"
+          ],
+          [
+            "Wawan Santoso",
+            "2026-11-03",
+            null,
+            null,
+            "Izin"
+          ],
+          [
+            "Lestari Hartono",
+            "2026-11-03",
+            "08:34",
+            "16:19",
+            "Hadir"
+          ],
+          [
+            "Ratna Rahman",
+            "2026-11-03",
+            "08:08",
+            "18:43",
+            "Hadir"
+          ]
+        ],
+        "gaya_awal": [
+          [
+            "umum",
+            "umum",
+            "umum",
+            "umum",
+            "umum"
+          ],
+          [
+            "umum",
+            "tanggal",
+            "jam",
+            "jam",
+            "umum"
+          ],
+          [
+            "umum",
+            "tanggal",
+            "jam",
+            "jam",
+            "umum"
+          ],
+          [
+            "umum",
+            "tanggal",
+            "jam",
+            "jam",
+            "umum"
+          ],
+          [
+            "umum",
+            "tanggal",
+            "jam",
+            "jam",
+            "umum"
+          ],
+          [
+            "umum",
+            "tanggal",
+            "jam",
+            "jam",
+            "umum"
+          ],
+          [
+            "umum",
+            "tanggal",
+            "jam",
+            "jam",
+            "umum"
+          ],
+          [
+            "umum",
+            "tanggal",
+            null,
+            null,
+            "umum"
+          ],
+          [
+            "umum",
+            "tanggal",
+            "jam",
+            "jam",
+            "umum"
+          ],
+          [
+            "umum",
+            "tanggal",
+            null,
+            null,
+            "umum"
+          ],
+          [
+            "umum",
+            "tanggal",
+            "jam",
+            "jam",
+            "umum"
+          ],
+          [
+            "umum",
+            "tanggal",
+            "jam",
+            "jam",
+            "umum"
+          ]
+        ],
+        "sel_akhir": {
+          "mulai_baris": 159,
+          "sel": [
+            [
+              "Siti Nasution",
+              "2026-11-27",
+              "08:20",
+              "18:19",
+              "Hadir"
+            ],
+            [
+              "Fajar Hartono",
+              "2026-11-27",
+              "07:52",
+              "17:16",
+              "Hadir"
+            ],
+            [
+              "Dewi Hartono",
+              "2026-11-27",
+              "08:24",
+              "17:39",
+              "Hadir"
+            ]
+          ],
+          "gaya": [
+            [
+              "umum",
+              "tanggal",
+              "jam",
+              "jam",
+              "umum"
+            ],
+            [
+              "umum",
+              "tanggal",
+              "jam",
+              "jam",
+              "umum"
+            ],
+            [
+              "umum",
+              "tanggal",
+              "jam",
+              "jam",
+              "umum"
+            ]
+          ]
+        },
+        "sidik": "82caec2f7176aa38c8fe3f89ce3aaf47e196b5692f4b4f17553fb8a8e8fd0566"
+      },
+      {
+        "nama": "Rekap Lama",
+        "indeks": 2,
+        "tersembunyi": true,
+        "jumlah_baris": 6,
+        "gabungan": [],
+        "sel_awal": [
+          [
+            "Nama",
+            "Bulan",
+            "Hari Hadir"
+          ],
+          [
+            "Wawan Santoso",
+            "Oktober 2026",
+            17
+          ],
+          [
+            "Lestari Hartono",
+            "Oktober 2026",
+            16
+          ],
+          [
+            "Ratna Rahman",
+            "Oktober 2026",
+            17
+          ],
+          [
+            "Lestari Rahman",
+            "Oktober 2026",
+            22
+          ],
+          [
+            "Dimas Kusuma",
+            "Oktober 2026",
+            16
+          ]
+        ],
+        "gaya_awal": [
+          [
+            "umum",
+            "umum",
+            "umum"
+          ],
+          [
+            "umum",
+            "umum",
+            "umum"
+          ],
+          [
+            "umum",
+            "umum",
+            "umum"
+          ],
+          [
+            "umum",
+            "umum",
+            "umum"
+          ],
+          [
+            "umum",
+            "umum",
+            "umum"
+          ],
+          [
+            "umum",
+            "umum",
+            "umum"
+          ]
+        ],
+        "sel_akhir": {
+          "mulai_baris": 4,
+          "sel": [
+            [
+              "Ratna Rahman",
+              "Oktober 2026",
+              17
+            ],
+            [
+              "Lestari Rahman",
+              "Oktober 2026",
+              22
+            ],
+            [
+              "Dimas Kusuma",
+              "Oktober 2026",
+              16
+            ]
+          ],
+          "gaya": [
+            [
+              "umum",
+              "umum",
+              "umum"
+            ],
+            [
+              "umum",
+              "umum",
+              "umum"
+            ],
+            [
+              "umum",
+              "umum",
+              "umum"
+            ]
+          ]
+        },
+        "sidik": "b6568a6a5a8cd65f54b5696009567b92f982376fbb02916a4472922dcbaf4f05"
+      },
+      {
+        "nama": "Catatan",
+        "indeks": 3,
+        "tersembunyi": true,
+        "jumlah_baris": 2,
+        "gabungan": [],
+        "sel_awal": [
+          [
+            "Catatan pribadi pemilik"
+          ],
+          [
+            "Jangan dibagikan ke karyawan"
+          ]
+        ],
+        "gaya_awal": [
+          [
+            "umum"
+          ],
+          [
+            "umum"
+          ]
+        ],
+        "sel_akhir": {
+          "mulai_baris": 1,
+          "sel": [
+            [
+              "Catatan pribadi pemilik"
+            ],
+            [
+              "Jangan dibagikan ke karyawan"
+            ]
+          ],
+          "gaya": [
+            [
+              "umum"
+            ],
+            [
+              "umum"
+            ]
+          ]
+        },
+        "sidik": "64e4ca79c03a13b6060ad3dd4903c537b88a5d71785d21f477c805ccf9fb3bb7"
+      }
+    ]
+  },
+  "deteksi": {
+    "sheet_utama": "Absensi",
+    "baris_judul": 1,
+    "jumlah_baris_judul": 1,
+    "jumlah_baris_data": 160,
+    "kolom": [
+      {
+        "kolom_asli": "A",
+        "nama_asli": "Nama",
+        "tipe": "teks"
+      },
+      {
+        "kolom_asli": "B",
+        "nama_asli": "Tanggal",
+        "tipe": "tanggal"
+      },
+      {
+        "kolom_asli": "C",
+        "nama_asli": "Jam Masuk",
+        "tipe": "teks"
+      },
+      {
+        "kolom_asli": "D",
+        "nama_asli": "Jam Pulang",
+        "tipe": "teks"
+      },
+      {
+        "kolom_asli": "E",
+        "nama_asli": "Status",
+        "tipe": "teks"
+      }
+    ],
+    "dibuang": []
+  }
+}

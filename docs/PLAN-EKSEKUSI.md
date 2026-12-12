@@ -273,7 +273,7 @@ Alasan: 1.6 dan 1.7 tetap terpakai walaupun 1.1 gagal, jadi aman jalan bersamaan
 - [ ] 1.4b Layar Masuk dan penjaga rute
 - [ ] 1.5 Fungsi `ai-key`: enkripsi, tes, hapus
 - [x] 1.6 Token jadi `@theme` Tailwind, font dibundel, komponen dasar
-- [ ] 1.7 `readWorkbook` untuk .xlsx, .xls, .csv dan 5 fixture pertama
+- [x] 1.7 `readWorkbook` untuk .xlsx, .xls, .csv dan 5 fixture pertama
 - [ ] 1.8 Excel ke Parquet, unggah, unduh, query
 - [ ] 1.9 E2E dua pengguna
 
