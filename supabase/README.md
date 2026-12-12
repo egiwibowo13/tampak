@@ -16,6 +16,17 @@ Only the local stack is used here. `db push`, `functions deploy`, and `secrets s
 | `pnpm supabase gen types typescript --local > packages/api/src/database.types.ts` | Regenerate the types after a schema change |
 | `pnpm --filter @tampak/api test:integration` | Integration tests of `packages/api` against the local stack with two users |
 
+## Functions
+
+`supabase start` serves the functions and reads `functions/.env`. Copy `functions/.env.example` to `functions/.env` first, then restart the stack.
+
+| Secret | Used by | Purpose |
+|---|---|---|
+| `TAMPAK_KEK_V1` | `ai-key` | 32 bytes in base64 that encrypt user API keys. Add `TAMPAK_KEK_V2` to rotate, and keep V1 until every row is encrypted again |
+| `TAMPAK_APP_ORIGINS` | `ai-key` | Origins of the app, separated by commas. Required in production |
+
+The local gateway answers CORS with `*`, so CORS is only covered by the Deno tests.
+
 ## AI providers
 
 `prove` needs `pnpm supabase start` running. Run every command from the repo root.

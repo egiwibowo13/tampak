@@ -1,3 +1,20 @@
+export {
+  type AiKeyStatus,
+  type AiProvider,
+  deleteAiKey,
+  getAiKeyStatus,
+  saveAiKey,
+} from './aiKey.ts';
+export {
+  type Credentials,
+  getSignedInUser,
+  onAuthChange,
+  PASSWORD_MIN_LENGTH,
+  type SignedInUser,
+  signIn,
+  signOut,
+  signUp,
+} from './auth.ts';
 export { type ClientOptions, createTampakClient, type TampakClient } from './client.ts';
 export {
   createDashboard,

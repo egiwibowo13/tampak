@@ -1,12 +1,10 @@
 // Needs the local Supabase stack (Docker). Run with `pnpm test:integration`.
-import { execFileSync } from 'node:child_process';
 import type { Column, WidgetSpec } from '@tampak/core';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   cleanupLeftovers,
   createDashboard,
   createImport,
-  createTampakClient,
   deleteDashboard,
   downloadParquet,
   listDashboards,
@@ -16,30 +14,7 @@ import {
   type TampakClient,
   uploadParquet,
 } from '../src/index.ts';
-
-const status = Object.fromEntries(
-  execFileSync('pnpm', ['-w', 'exec', 'supabase', 'status', '-o', 'env'], {
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'ignore'],
-  })
-    .split('\n')
-    .flatMap((line) => {
-      const match = /^([A-Z_]+)="(.*)"$/.exec(line);
-      return match ? [[match[1] as string, match[2] as string]] : [];
-    }),
-);
-
-async function signUp(): Promise<{ client: TampakClient; id: string }> {
-  const client = createTampakClient(status.API_URL ?? '', status.PUBLISHABLE_KEY ?? '', {
-    persistSession: false,
-  });
-  const { data, error } = await client.auth.signUp({
-    email: `${crypto.randomUUID()}@test.test`,
-    password: crypto.randomUUID(),
-  });
-  if (error || !data.session) throw new Error('Sign up failed. Is the local stack running?');
-  return { client, id: data.session.user.id };
-}
+import { signUpUser } from './support.ts';
 
 const column: Column = {
   id: 'c_total',
@@ -71,12 +46,12 @@ const newImport: NewImport = {
 
 const bytes = new Uint8Array([80, 65, 82, 49]);
 
-let a: Awaited<ReturnType<typeof signUp>>;
-let b: Awaited<ReturnType<typeof signUp>>;
+let a: Awaited<ReturnType<typeof signUpUser>>;
+let b: Awaited<ReturnType<typeof signUpUser>>;
 
 beforeAll(async () => {
-  a = await signUp();
-  b = await signUp();
+  a = await signUpUser();
+  b = await signUpUser();
 });
 
 async function save(client: TampakClient) {

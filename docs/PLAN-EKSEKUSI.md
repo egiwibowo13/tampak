@@ -38,6 +38,8 @@ Fakta teknis di bagian 2 dicek pada 12 Desember 2026.
 | K22 | Anti bot | Turnstile dipasang di 4.4, bukan di 1.4a. Sampai saat itu hanya pembatasan bawaan Supabase |
 | K23 | Model | Semua agent memakai `sonnet`, termasuk reviewer, dan `haiku` untuk pekerjaan mekanis yang dijaga tes. `opus` tidak dipakai. Ini mengganti tabel di skill `team` dan `model` di `.claude/agents` |
 | K24 | Bahasa kode | Semua kode berbahasa Inggris, termasuk istilah domain dan kolom database. Nama berbahasa Indonesia di RI, skill, dan bagian lain plan ini dibaca lewat daftar istilah di bagian 3 |
+| K25 | Kata sandi | Minimal 8 karakter, tanpa aturan campuran huruf dan angka |
+| K26 | Tes API key | Dihitung ke batas 60 panggilan per jam dan batas bulanan |
 
 Angka K6 dan K7 menggantikan RI 2.4, 7.4, 16, dan 17.
 
@@ -276,9 +278,9 @@ Alasan: 1.6 dan 1.7 tetap terpakai walaupun 1.1 gagal, jadi aman jalan bersamaan
 - [ ] 1.1 **Risiko:** DuckDB WASM dengan `.wasm.gz`, ekstensi parquet sendiri, dan CSP aktif. Uji Chrome, Firefox, Safari (WebKit)
 - [ ] 1.2 **Risiko:** Vercel AI SDK di Edge Function untuk setiap penyedia
 - [x] 1.3 Migrasi awal, RLS, kebijakan Storage, pgTAP, klien dan tipe di `packages/api`
-- [ ] 1.4a Auth email dan kata sandi (K21), trigger `profiles`
+- [x] 1.4a Auth email dan kata sandi (K21), trigger `profiles`
 - [ ] 1.4b Layar Masuk dan penjaga rute
-- [ ] 1.5 Fungsi `ai-key`: enkripsi, tes, hapus
+- [x] 1.5 Fungsi `ai-key`: enkripsi, tes, hapus
 - [x] 1.6 Token jadi `@theme` Tailwind, font dibundel, komponen dasar
 - [x] 1.7 `readWorkbook` untuk .xlsx, .xls, .csv dan 5 fixture pertama
 - [ ] 1.8 Excel ke Parquet, unggah, unduh, query

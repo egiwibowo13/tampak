@@ -2,7 +2,7 @@
 
 Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKUSI.md`.
 
-**Posisi:** Gelombang 1 di branch `gelombang-1`. Penggantian kode ke bahasa Inggris (K24) dan 1.3 selesai, belum di-commit. Semua agent memakai `sonnet` atau `haiku` (K23).
+**Posisi:** Gelombang 1 di branch `gelombang-1`. Penggantian kode ke bahasa Inggris (K24) dan 1.3 selesai dan di-commit. 1.4a dan 1.5 selesai. Berikutnya 1.4b dan 1.8. Semua agent memakai `sonnet` atau `haiku` (K23).
 
 ## Yang perlu diketahui
 
@@ -23,6 +23,9 @@ Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKU
 - `functions serve` mengambil alih kontainer edge runtime dan menghapusnya saat berhenti
 - `pnpm supabase test db` menguji skema, `pnpm test:integration` menguji `packages/api`. Keduanya butuh Docker dan tidak ikut `pnpm test`
 - `ai_usage`: secret key hanya boleh `select` dan `insert`. Jika fungsi `ai` perlu mengubah baris, tambah grant `update` beserta tesnya
+- Fungsi `ai-key` butuh `supabase/functions/.env` (contoh di `.env.example`). Batas AI ada di `functions/_shared/limits.ts`, pakai lagi untuk fungsi `ai`. Bulan dihitung menurut WIB
+- Tes key yang berhasil dicatat di `ai_usage` dengan 0 token
+- Jalur simpan `ai-key` belum pernah diuji dengan key asli
 - Deploy wajib mengisi `VITE_SUPABASE_URL`, kalau tidak CSP memblokir Supabase
 
 ## Menunggu pengguna

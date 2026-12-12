@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { authError, signUp } from './auth.ts';
 import { createTampakClient } from './client.ts';
 import { databaseError, storageError } from './errors.ts';
 
@@ -31,5 +32,26 @@ describe('errors', () => {
     [{ status: 500 }, 'unknown'],
   ])('maps storage error %o to %s', (error, expected) => {
     expect(storageError(error).code).toBe(expected);
+  });
+});
+
+describe('auth', () => {
+  it('rejects a short password before anything is sent', async () => {
+    const client = createTampakClient('http://localhost', 'sb_publishable_x', {
+      persistSession: false,
+      fetch: () => Promise.reject(new Error('must not be called')),
+    });
+    await expect(signUp(client, { email: 'a@b.co', password: '1234567' })).rejects.toThrow(
+      /minimal 8/,
+    );
+  });
+
+  it.each([
+    [{ name: 'AuthRetryableFetchError' }, 'network'],
+    [{ code: 'invalid_credentials', status: 400 }, 'invalid_request'],
+    [{ status: 429 }, 'invalid_request'],
+    [{ code: 'something_new' }, 'unknown'],
+  ])('maps auth failure %o to %s', (failure, expected) => {
+    expect(authError(failure).code).toBe(expected);
   });
 });
