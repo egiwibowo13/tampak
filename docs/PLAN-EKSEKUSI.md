@@ -33,7 +33,7 @@ Fakta teknis di bagian 2 dicek pada 12 Desember 2026.
 | K17 | File uji 4.1 | Pengguna tidak punya file Excel nyata, jadi 10 file dibuat sendiri. Dibuat agent terpisah yang **tidak membaca** kode deteksi, template, dan fixture yang ada, dengan meniru kebiasaan file usaha asli. Keputusan ini mengganti syarat "file nyata" di skill `team`. Batasnya: hasil ini belum membuktikan file milik orang lain pasti terbaca, dan itu ditulis di `docs/STATUS.md` |
 | K18 | Hapus dashboard | Satu upload = satu dashboard, dengan satu halaman per sheet. Menghapus dashboard menghapus datanya juga (baris, edit, dan file Storage), permanen, setelah dialog konfirmasi |
 | K19 | Penyedia "Lainnya" | Hanya OpenRouter. `AI_HOST_DIIZINKAN` bawaan: host kelima penyedia utama ditambah `openrouter.ai` |
-| K20 | Email commit | Alamat noreply GitHub. Riwayat yang sudah ada diganti sebelum push pertama, setelah T4 terjawab |
+| K20 | Email commit | Alamat noreply GitHub untuk akun `egiwibowo13`. Riwayat yang sudah ada diganti sebelum push pertama |
 
 Angka K6 dan K7 menggantikan RI 2.4, 7.4, 16, dan 17.
 
@@ -44,7 +44,6 @@ Angka K6 dan K7 menggantikan RI 2.4, 7.4, 16, dan 17.
 | T1 | Alamat email proyek untuk `[EMAIL]` | Sebelum tahap 4D |
 | T2 | Nama Tampak tersedia di GitHub? Akun atau organisasi apa untuk `[USERNAME]`? | Sebelum tahap 4D |
 | T3 | Domain sendiri atau tetap `*.pages.dev` saat rilis? | Sebelum tahap 4D |
-| T4 | Username GitHub untuk alamat noreply di commit (K20) | Sebelum push pertama |
 | T5 | OpenRouter: wajibkan hanya penyedia yang tidak mengumpulkan data (`data_collection: "deny"`)? Lebih aman untuk data usaha, tapi pilihan modelnya bisa berkurang | Sebelum Gelombang 3 |
 
 T5 menahan Gelombang 3. Gelombang 1 dan 2 tidak tertahan.
