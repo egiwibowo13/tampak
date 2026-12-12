@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Cek data, struktur sendiri</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#8f520a}a:hover{color:#6e3f07}
+</style>
+</helmet>
+<div style="background: #fbf6ee; color: #1f2a2e; font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; font-size: 16px; line-height: 26px; min-height: 1500px">
+
+<header style="border-bottom: 1px solid #e4d8c4; background: #ffffff">
+<div style="max-width: 1280px; margin: 0 auto; padding: 12px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="Main.dc.html" style="font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 20px; color: #1f2a2e; text-decoration: none">Tampak</a>
+<ol aria-label="Langkah" style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; font-weight: 600">
+<li style="display: flex; align-items: center; gap: 8px"><span style="width: 28px; height: 28px; border-radius: 50%; background: #2a6f69; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px">✓</span>Upload</li>
+<li aria-hidden="true" style="width: 32px; height: 1px; background: #8a7d68"></li>
+<li aria-current="step" style="display: flex; align-items: center; gap: 8px"><span style="width: 28px; height: 28px; border-radius: 50%; background: #e8a33d; color: #1f1a12; display: inline-flex; align-items: center; justify-content: center; font-size: 13px">2</span>Cek data</li>
+<li aria-hidden="true" style="width: 32px; height: 1px; background: #8a7d68"></li>
+<li style="display: flex; align-items: center; gap: 8px; color: #5b6467"><span style="width: 28px; height: 28px; border-radius: 50%; background: #f3eadb; display: inline-flex; align-items: center; justify-content: center; font-size: 13px">3</span>Dashboard</li>
+</ol>
+<span style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; color: #5b6467">laporan_toko_nov.xlsx</span>
+</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 48px 32px 140px; display: flex; flex-direction: column; gap: 24px">
+<div>
+<p style="margin: 0 0 12px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.08em; color: #8f520a">CEK DATA</p>
+<h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: clamp(30px, 3.5vw, 40px); line-height: 1.15; letter-spacing: -0.015em">Tentukan struktur datamu sendiri</h1>
+<p style="margin: 12px 0 0; font-size: 18px; line-height: 28px; color: #5b6467; max-width: 720px">Beri tahu kami arti tiap kolom. Dari situ dashboard disusun otomatis, dan strukturnya bisa kamu simpan untuk upload berikutnya.</p>
+</div>
+
+<div role="tablist" aria-label="Cara membaca struktur data" style="display: inline-flex; align-self: flex-start; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 999px; background: #f3eadb">
+<a role="tab" aria-selected="false" href="Cek.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; color: #1f2a2e; font-size: 14px; font-weight: 600; text-decoration: none">Pakai template</a>
+<a role="tab" aria-selected="true" href="#" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #ffffff; box-shadow: 0 1px 2px rgba(31,42,46,0.08); color: #1f2a2e; font-size: 14px; font-weight: 600; text-decoration: none">Struktur sendiri</a>
+</div>
+
+<div role="group" aria-label="Sheet" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<span style="font-size: 14px; font-weight: 600; margin-right: 4px">Sheet</span>
+<button type="button" aria-pressed="true" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #16313a; background: #16313a; color: #fbf6ee; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Penjualan · 7 kolom</button>
+<button type="button" aria-pressed="false" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #e4d8c4; background: #ffffff; color: #1f2a2e; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Stok · 5 kolom</button>
+<button type="button" aria-pressed="false" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #e4d8c4; background: #ffffff; color: #1f2a2e; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Pelanggan · 4 kolom</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<section aria-labelledby="kolom" style="flex: 999 1 680px; min-width: 0; background: #ffffff; border: 1px solid #e4d8c4; border-radius: 16px; overflow: hidden">
+<div style="padding: 16px 24px; border-bottom: 1px solid #e4d8c4; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center">
+<div>
+<h2 id="kolom" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 700">Kolom dan perannya</h2>
+<p style="margin: 2px 0 0; font-size: 14px; line-height: 22px; color: #5b6467">Peran setiap kolom sudah kami tebak dari isinya. Ubah jika kurang tepat.</p>
+</div>
+<ul aria-label="Arti peran" style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: #5b6467">
+<sc-for list="{{legend}}" as="l" hint-placeholder-count="5">
+<li style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; {{l.dot}}"></span><strong style="color: #1f2a2e; font-weight: 600">{{l.name}}</strong>{{l.desc}}</li>
+</sc-for>
+</ul>
+</div>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 900px; border-collapse: collapse; font-size: 14px">
+<thead><tr style="text-align: left; border-bottom: 1px solid #e4d8c4">
+<th scope="col" style="padding: 12px 16px 12px 24px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; color: #5b6467">KOLOM DI EXCEL</th>
+<th scope="col" style="padding: 12px 16px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; color: #5b6467">PERAN</th>
+<th scope="col" style="padding: 12px 16px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; color: #5b6467">NAMA DI DASHBOARD</th>
+<th scope="col" style="padding: 12px 16px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; color: #5b6467">TIPE DATA</th>
+<th scope="col" style="padding: 12px 24px 12px 16px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; color: #5b6467">CARA HITUNG</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+<tr style="border-top: 1px solid #efe6d6; {{r.rowStyle}}">
+<td style="padding: 14px 16px 14px 24px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="flex: none; width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; {{r.badgeStyle}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.icon}}"/></svg></span>
+<div style="min-width: 0">
+<div style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 20px; font-weight: 500">{{r.src}}</div>
+<div style="font-size: 12px; line-height: 18px; color: #5b6467; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px">{{r.sample}}</div>
+</div>
+</div>
+</td>
+<td style="padding: 14px 16px">
+<label for="{{r.roleId}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Peran kolom {{r.src}}</label>
+<select id="{{r.roleId}}" value="{{r.role}}" onChange="{{r.change}}" style="min-height: 40px; min-width: 168px; padding: 0 12px; border: 1px solid #8a7d68; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; background: #ffffff; color: #1f2a2e; cursor: pointer">
+<option value="Waktu">Waktu</option>
+<option value="Kategori">Kategori</option>
+<option value="Nilai">Nilai</option>
+<option value="Kunci">Kunci penghubung</option>
+<option value="Abaikan">Tidak dipakai</option>
+</select>
+<div style="margin-top: 4px; font-size: 12px; line-height: 18px; color: #5b6467">{{r.roleHint}}</div>
+</td>
+<td style="padding: 14px 16px">
+<label for="{{r.nameId}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Nama untuk {{r.src}}</label>
+<input id="{{r.nameId}}" type="text" value="{{r.name}}" style="width: 160px; min-height: 40px; padding: 0 12px; border: 1px solid #8a7d68; border-radius: 10px; font: inherit; font-size: 14px; color: #1f2a2e; background: #ffffff">
+</td>
+<td style="padding: 14px 16px">
+<label for="{{r.typeId}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Tipe data {{r.src}}</label>
+<select id="{{r.typeId}}" style="min-height: 40px; min-width: 120px; padding: 0 10px; border: 1px solid #8a7d68; border-radius: 10px; font: inherit; font-size: 14px; background: #ffffff; color: #1f2a2e"><option>{{r.type}}</option><option>Teks</option><option>Angka</option><option>Rupiah</option><option>Persen</option><option>Tanggal</option></select>
+</td>
+<td style="padding: 14px 24px 14px 16px">
+<sc-if value="{{r.isNumber}}" hint-placeholder-val="{{ false }}">
+<label for="{{r.aggId}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Cara hitung {{r.src}}</label>
+<select id="{{r.aggId}}" style="min-height: 40px; min-width: 120px; padding: 0 10px; border: 1px solid #8a7d68; border-radius: 10px; font: inherit; font-size: 14px; background: #ffffff; color: #1f2a2e"><option>Jumlah</option><option>Rata rata</option><option>Minimum</option><option>Maksimum</option></select>
+</sc-if>
+<sc-if value="{{r.notNumber}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 13px; color: #5b6467">{{r.aggNote}}</span>
+</sc-if>
+</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div style="padding: 12px 24px; border-top: 1px solid #e4d8c4; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; font-size: 13px; color: #5b6467">
+<span>{{summary}}</span>
+<button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #8a7d68; background: #ffffff; color: #1f2a2e; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Tambah kolom hitungan</button>
+</div>
+</section>
+
+<aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+<section aria-labelledby="tabel" style="background: #ffffff; border: 1px solid #e4d8c4; border-radius: 16px; padding: 20px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<h2 id="tabel" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 700">Area tabel</h2>
+<a href="Atur.dc.html" style="font-size: 14px; font-weight: 600">Rapikan tabel</a>
+</div>
+<dl style="margin: 12px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 14px">
+<dt style="color: #5b6467">Baris judul</dt><dd style="margin: 0; font-weight: 600">Baris 4</dd>
+<dt style="color: #5b6467">Area</dt><dd style="margin: 0; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px">A4:G1322</dd>
+<dt style="color: #5b6467">Dibuang</dt><dd style="margin: 0">34 baris subtotal dan kosong</dd>
+</dl>
+</section>
+
+<section aria-labelledby="rel" style="background: #ffffff; border: 1px solid #e4d8c4; border-radius: 16px; padding: 20px">
+<h2 id="rel" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 700">Hubungan antar sheet</h2>
+<p style="margin: 2px 0 12px; font-size: 13px; line-height: 20px; color: #5b6467">Kolom dengan peran Kunci penghubung bisa dihubungkan ke sheet lain.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; border-radius: 10px; background: #dcece9; font-size: 13px">
+<span style="font-family: 'JetBrains Mono', Menlo, monospace; font-weight: 500">Kode Plg</span>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1f2a2e" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+<span style="font-weight: 600">Pelanggan</span><span style="color: #1f2a2e">· Kode pelanggan</span>
+</div>
+<button type="button" style="margin-top: 10px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px dashed #8a7d68; background: transparent; color: #1f2a2e; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Tambah hubungan</button>
+</section>
+
+<section aria-labelledby="pre" style="background: #ffffff; border: 1px solid #e4d8c4; border-radius: 16px; padding: 20px">
+<h2 id="pre" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 700">Dashboard yang akan dibuat</h2>
+<p style="margin: 2px 0 12px; font-size: 13px; line-height: 20px; color: #5b6467">Berubah mengikuti peran kolom.</p>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{widgets}}" as="w" hint-placeholder-count="5">
+<li style="display: flex; align-items: center; gap: 10px; font-size: 14px">
+<span style="flex: none; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #f3eadb; min-width: 52px; text-align: center">{{w.kind}}</span>{{w.title}}
+</li>
+</sc-for>
+</ul>
+<sc-if value="{{noWidgets}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #b3401c">Pilih minimal satu kolom dengan peran Nilai.</p></sc-if>
+</section>
+
+<section style="background: #16313a; color: #fbf6ee; border-radius: 16px; padding: 20px">
+<div style="display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f0b456" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><strong style="font-size: 15px">Usulkan struktur dengan AI</strong></div>
+<p style="margin: 6px 0 12px; font-size: 13px; line-height: 20px; color: #c3d0cf">Opsional. Pakai API key AI milikmu sendiri, data tidak dikirim ke kami.</p>
+<a href="Pengaturan.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #e8a33d; color: #1f1a12; font-weight: 600; font-size: 14px; text-decoration: none">Atur API key</a>
+</section>
+</aside>
+</div>
+</main>
+
+<div style="position: sticky; bottom: 0; background: #ffffff; border-top: 1px solid #e4d8c4">
+<div style="max-width: 1280px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<label style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600"><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #16313a">Simpan sebagai template pribadi</label>
+<label for="namatpl" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Nama template</label>
+<input id="namatpl" type="text" value="Laporan toko bulanan" style="min-height: 40px; width: 220px; padding: 0 12px; border: 1px solid #8a7d68; border-radius: 10px; font: inherit; font-size: 14px; color: #1f2a2e">
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<a href="Upload.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid #8a7d68; color: #1f2a2e; font-weight: 600; text-decoration: none">Kembali</a>
+<a href="Dashboard.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: #16313a; color: #fbf6ee; font-weight: 600; text-decoration: none">Konfirmasi dan buat dashboard</a>
+</div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { roles: ['Waktu', 'Kategori', 'Kategori', 'Nilai', 'Nilai', 'Kunci', 'Abaikan'] };
+}
+renderVals() {
+var self = this;
+var meta = {
+Waktu: { icon: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', badge: 'background: #dcece9; color: #2a6f69', dot: 'background: #2a6f69', hint: 'Dipakai untuk grafik tren', desc: 'untuk tren' },
+Kategori: { icon: 'M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01', badge: 'background: #fbe7c4; color: #8f520a', dot: 'background: #e8a33d', hint: 'Untuk mengelompokkan data', desc: 'untuk mengelompokkan' },
+Nilai: { icon: 'M4 9h16M4 15h16M10 3L8 21M16 3l-2 18', badge: 'background: #16313a; color: #fbf6ee', dot: 'background: #16313a', hint: 'Dihitung di grafik dan KPI', desc: 'untuk dihitung' },
+Kunci: { icon: 'M15.5 7.5L19 4M21 2l-9.6 9.6M7.5 21a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11z', badge: 'background: #f3eadb; color: #1f2a2e', dot: 'background: #8a7d68', hint: 'Menghubungkan ke sheet lain', desc: 'untuk menghubungkan sheet' },
+Abaikan: { icon: 'M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 4.2A10 10 0 0 1 12 4c7 0 10 8 10 8a17 17 0 0 1-2.2 3.3M6.6 6.6C3.9 8.4 2 12 2 12s3 8 10 8a9.7 9.7 0 0 0 5.4-1.6', badge: 'background: transparent; color: #5b6467; border: 1px dashed #8a7d68', dot: 'background: transparent; border: 1px dashed #8a7d68', hint: 'Tidak masuk dashboard', desc: 'tidak dipakai' }
+};
+var cols = [
+['Tgl', '01/11/2026, 02/11/2026', 'Tanggal', 'Tanggal'],
+['Nama Barang', 'Kopi Susu 1L, Roti Cokelat', 'Produk', 'Teks'],
+['Kategori', 'Minuman, Makanan', 'Kategori', 'Teks'],
+['Jml', '14, 22, 9', 'Qty', 'Angka'],
+['Nilai', 'Rp 980.000, Rp 330.000', 'Total', 'Rupiah'],
+['Kode Plg', 'P0012, P0458', 'Kode pelanggan', 'Teks'],
+['Ket', 'promo, reseller', 'Keterangan', 'Teks']
+];
+var roles = this.state.roles;
+var rows = cols.map(function (c, i) {
+var cur = roles[i];
+var m = meta[cur];
+return {
+src: c[0], sample: c[1], name: c[2], type: c[3], role: cur,
+roleId: 'r' + i, nameId: 'n' + i, typeId: 't' + i, aggId: 'a' + i,
+icon: m.icon, badgeStyle: m.badge, roleHint: m.hint,
+isNumber: cur === 'Nilai', notNumber: cur !== 'Nilai',
+aggNote: cur === 'Abaikan' ? '' : (cur === 'Kategori' ? 'Hitung baris per kategori' : 'Tidak dihitung'),
+rowStyle: cur === 'Abaikan' ? 'background: #fbf6ee; opacity: 0.75' : '',
+change: function (e) { var next = self.state.roles.slice(); next[i] = e.target.value; self.setState({ roles: next }); }
+};
+});
+var legend = ['Waktu', 'Kategori', 'Nilai', 'Kunci', 'Abaikan'].map(function (k) {
+return { name: k === 'Kunci' ? 'Kunci penghubung' : (k === 'Abaikan' ? 'Tidak dipakai' : k), desc: k === 'Abaikan' ? '' : meta[k].desc, dot: meta[k].dot };
+});
+var names = cols.map(function (c) { return c[2]; });
+var nums = [], cats = [], time = null;
+roles.forEach(function (r, i) {
+if (r === 'Nilai') nums.push(names[i]);
+if (r === 'Kategori') cats.push(names[i]);
+if (r === 'Waktu' && !time) time = names[i];
+});
+var widgets = [];
+nums.forEach(function (n) { widgets.push({ kind: 'KPI', title: 'Total ' + n }); });
+if (nums.length && time) widgets.push({ kind: 'Garis', title: nums[nums.length - 1] + ' per ' + time });
+if (nums.length) cats.forEach(function (c) { widgets.push({ kind: 'Batang', title: nums[nums.length - 1] + ' per ' + c }); });
+if (nums.length && cats.length) widgets.push({ kind: 'Top 10', title: cats[0] + ' teratas' });
+widgets.push({ kind: 'Tabel', title: 'Data lengkap' });
+var used = roles.filter(function (r) { return r !== 'Abaikan'; }).length;
+return {
+rows: rows,
+legend: legend,
+widgets: nums.length ? widgets : [],
+noWidgets: nums.length === 0,
+summary: used + ' kolom dipakai, ' + (roles.length - used) + ' tidak dipakai · 1.284 baris data'
+};
+}
+}
+</script>
+</body>
+</html>

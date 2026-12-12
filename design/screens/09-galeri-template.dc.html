@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Galeri template</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#8f520a}a:hover{color:#6e3f07}
+</style>
+</helmet>
+<div style="background: #fbf6ee; color: #1f2a2e; font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; font-size: 16px; line-height: 26px; min-height: 1600px">
+
+<header style="border-bottom: 1px solid #e4d8c4; background: #ffffff">
+<div style="max-width: 1200px; margin: 0 auto; padding: 12px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<a href="Main.dc.html" style="font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 20px; color: #1f2a2e; text-decoration: none">Tampak</a>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 14px">
+<a href="Upload.dc.html" style="font-weight: 600">Kembali ke upload</a>
+<span aria-label="Akun Egi" style="width: 36px; height: 36px; border-radius: 50%; background: #dcece9; display: inline-flex; align-items: center; justify-content: center; font-weight: 700">E</span>
+</div>
+</div>
+</header>
+
+<main style="max-width: 1200px; margin: 0 auto; padding: 64px 32px">
+<p style="margin: 0 0 12px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.08em; color: #8f520a">GALERI TEMPLATE · DARI KOMUNITAS</p>
+<h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: clamp(30px, 3.5vw, 40px); line-height: 1.15; letter-spacing: -0.015em">Mulai dari template yang sudah siap</h1>
+<p style="margin: 12px 0 0; font-size: 18px; line-height: 28px; color: #5b6467; max-width: 680px">Setiap template punya contoh file Excel dan dashboard yang sudah tersusun. Sesuaikan kolom Excelmu, lalu upload.</p>
+
+<div style="margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<label for="caritemplate" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Cari template</label>
+<input id="caritemplate" type="search" placeholder="Cari template, misal absensi" style="flex: 1 1 320px; min-height: 48px; padding: 0 16px; border: 1px solid #8a7d68; border-radius: 10px; font: inherit; font-size: 15px; background: #ffffff; color: #1f2a2e">
+<span style="font-size: 14px; color: #5b6467">{{countLabel}}</span>
+</div>
+
+<div role="group" aria-label="Bidang" style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="11">
+<button type="button" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; {{c.style}}">{{c.name}}</button>
+</sc-for>
+</div>
+
+<div style="margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px">
+<sc-for list="{{items}}" as="t" hint-placeholder-count="9">
+<article style="background: #ffffff; border: 1px solid #e4d8c4; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+<div aria-hidden="true" style="background: #f3eadb; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<span style="height: 26px; border-radius: 6px; background: #ffffff"></span><span style="height: 26px; border-radius: 6px; background: #ffffff"></span><span style="height: 26px; border-radius: 6px; background: #ffffff"></span>
+</div>
+<div style="height: 64px; border-radius: 6px; background: #ffffff; padding: 8px; box-sizing: border-box; display: flex; align-items: flex-end; gap: 6px">
+<span style="flex: 1; height: 40%; border-radius: 3px; background: #2a6f69"></span><span style="flex: 1; height: 65%; border-radius: 3px; background: #2a6f69"></span><span style="flex: 1; height: 50%; border-radius: 3px; background: #2a6f69"></span><span style="flex: 1; height: 90%; border-radius: 3px; background: #e8a33d"></span><span style="flex: 1; height: 70%; border-radius: 3px; background: #2a6f69"></span>
+</div>
+</div>
+<div style="padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 6px; flex: 1">
+<span style="font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.08em; color: #8f520a">{{t.catUpper}}</span>
+<h2 style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 700">{{t.name}}</h2>
+<p style="margin: 0; font-size: 14px; line-height: 22px; color: #5b6467; flex: 1">{{t.desc}}</p>
+<span style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 12px; color: #5b6467">{{t.cols}}</span>
+<div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px">
+<a href="Dashboard.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #16313a; color: #fbf6ee; font-weight: 600; font-size: 14px; text-decoration: none">Pakai template</a>
+<button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #8a7d68; background: #ffffff; color: #1f2a2e; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer">Unduh contoh Excel</button>
+</div>
+</div>
+</article>
+</sc-for>
+</div>
+
+<div style="margin-top: 48px; background: #ffffff; border: 1px solid #e4d8c4; border-radius: 16px; padding: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div style="min-width: 0; flex: 1 1 360px">
+<h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700">Tidak ada yang cocok?</h2>
+<p style="margin: 4px 0 0; font-size: 14px; line-height: 22px; color: #5b6467">Atur kolom sendiri dan simpan sebagai template pribadi. Kalau berguna untuk orang lain, kirim ke galeri komunitas lewat GitHub.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><a href="Struktur.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; border: 1px solid #8a7d68; color: #1f2a2e; font-weight: 600; text-decoration: none">Atur sendiri</a><a href="#" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: #16313a; color: #fbf6ee; font-weight: 600; text-decoration: none">Kirim template ke komunitas</a></div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { cat: 'Semua' };
+}
+renderVals() {
+var self = this;
+var all = [
+['Penjualan', 'Penjualan harian', 'Omzet, transaksi, dan produk terlaris per hari.', 'Tanggal, Produk, Jumlah, Harga, Total'],
+['Penjualan', 'Penjualan per cabang', 'Bandingkan omzet antar cabang setiap bulan.', 'Bulan, Cabang, Omzet, Target'],
+['Penjualan', 'Penjualan per sales', 'Capaian tiap sales terhadap targetnya.', 'Tanggal, Sales, Pelanggan, Total'],
+['Stok', 'Stok gudang', 'Jumlah stok per barang dan per lokasi.', 'Kode, Barang, Lokasi, Stok, Minimum'],
+['Stok', 'Stok masuk dan keluar', 'Catatan mutasi barang harian.', 'Tanggal, Barang, Masuk, Keluar'],
+['Keuangan', 'Arus kas', 'Uang masuk dan keluar beserta saldo akhir.', 'Tanggal, Keterangan, Masuk, Keluar'],
+['Keuangan', 'Laba rugi sederhana', 'Pendapatan, biaya, dan laba tiap bulan.', 'Bulan, Akun, Jenis, Nilai'],
+['Keuangan', 'Piutang dan utang', 'Tagihan yang belum lunas dan jatuh temponya.', 'Nama, Jenis, Nilai, Jatuh tempo, Status'],
+['SDM', 'Absensi karyawan', 'Kehadiran, terlambat, dan izin per orang.', 'Tanggal, Nama, Masuk, Pulang, Status'],
+['SDM', 'Cuti karyawan', 'Sisa cuti dan pengajuan tiap karyawan.', 'Nama, Jenis cuti, Mulai, Selesai'],
+['F&B', 'Penjualan menu', 'Menu terlaris dan jam paling ramai.', 'Tanggal, Jam, Menu, Jumlah, Total'],
+['F&B', 'Bahan baku', 'Pemakaian dan sisa bahan baku dapur.', 'Tanggal, Bahan, Satuan, Pakai, Sisa'],
+['Pendidikan', 'Nilai siswa', 'Rata rata nilai per kelas dan mata pelajaran.', 'Kelas, Nama, Mapel, Nilai'],
+['Pendidikan', 'Pembayaran SPP', 'Status pembayaran SPP setiap siswa.', 'Bulan, Nama, Kelas, Nominal, Status'],
+['Klinik', 'Kunjungan pasien', 'Jumlah kunjungan per poli dan per hari.', 'Tanggal, Poli, Dokter, Jumlah'],
+['Klinik', 'Stok obat', 'Stok obat dan tanggal kedaluwarsa.', 'Obat, Stok, Satuan, Kedaluwarsa'],
+['Koperasi', 'Simpanan anggota', 'Total simpanan pokok, wajib, dan sukarela.', 'Anggota, Jenis, Tanggal, Nominal'],
+['Proyek', 'Progres proyek', 'Persentase selesai dan tugas yang terlambat.', 'Proyek, Tugas, PIC, Target, Progres'],
+['Marketing', 'Performa iklan', 'Biaya, klik, dan hasil per kanal iklan.', 'Tanggal, Kanal, Biaya, Klik, Hasil']
+];
+var names = ['Semua', 'Penjualan', 'Stok', 'Keuangan', 'SDM', 'F&B', 'Pendidikan', 'Klinik', 'Koperasi', 'Proyek', 'Marketing'];
+var cur = this.state.cat;
+var cats = names.map(function (n) {
+var on = n === cur;
+return {
+name: n,
+pressed: on ? 'true' : 'false',
+style: on ? 'background: #16313a; color: #fbf6ee; border: 1px solid #16313a' : 'background: #ffffff; color: #1f2a2e; border: 1px solid #e4d8c4',
+pick: function () { self.setState({ cat: n }); }
+};
+});
+var items = all.filter(function (t) { return cur === 'Semua' || t[0] === cur; }).map(function (t) {
+var n = t[3].split(', ').length;
+return { catUpper: t[0].toUpperCase(), name: t[1], desc: t[2], cols: n + ' kolom: ' + t[3] };
+});
+return { cats: cats, items: items, countLabel: items.length + ' template' };
+}
+}
+</script>
+</body>
+</html>

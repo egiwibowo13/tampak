@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Selamat datang di Tampak</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#8f520a}a:hover{color:#6e3f07}
+</style>
+</helmet>
+<div style="background: #fbf6ee; color: #1f2a2e; font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; font-size: 16px; line-height: 26px; min-height: 1000px; display: flex; justify-content: center; padding: 64px 24px; box-sizing: border-box">
+<main style="width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 24px">
+
+<div style="text-align: center">
+<div style="font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 24px">Tampak</div>
+<h1 style="margin: 24px 0 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: clamp(30px, 4vw, 40px); line-height: 1.15; letter-spacing: -0.015em">Selamat datang</h1>
+<p style="margin: 12px auto 0; font-size: 18px; line-height: 28px; color: #5b6467; max-width: 480px">Dua langkah saja, lalu laporan Excelmu langsung jadi dashboard.</p>
+</div>
+
+<section aria-labelledby="s1" style="background: #ffffff; border: 1px solid #e4d8c4; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="flex: none; width: 32px; height: 32px; border-radius: 50%; background: #e8a33d; color: #1f1a12; display: inline-flex; align-items: center; justify-content: center; font-weight: 700">1</span>
+<h2 id="s1" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700">Tempel API key AI</h2>
+<span style="margin-left: auto; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: #f3eadb">Boleh dilewati</span>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 22px; color: #5b6467">AI membantu merapikan file dan menulis ringkasan. Tanpa AI, semua fitur lain tetap jalan.</p>
+<label for="key" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">API key</label>
+<input id="key" type="password" placeholder="Tempel API key di sini" style="min-height: 52px; padding: 0 16px; border: 1px solid #8a7d68; border-radius: 10px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 14px; color: #1f2a2e; background: #ffffff">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #1f6f4a; font-weight: 600"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Anthropic terdeteksi, siap dipakai</div>
+<p style="margin: 0; font-size: 13px; line-height: 20px; color: #5b6467">Bisa dari Anthropic, OpenAI, Gemini, DeepSeek, atau GLM. <a href="#">Cara membuat API key</a></p>
+</section>
+
+<section aria-labelledby="s2" style="background: #ffffff; border: 1px solid #e4d8c4; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="flex: none; width: 32px; height: 32px; border-radius: 50%; background: #e8a33d; color: #1f1a12; display: inline-flex; align-items: center; justify-content: center; font-weight: 700">2</span>
+<h2 id="s2" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700">Upload file Excel pertamamu</h2>
+</div>
+<a href="Upload.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px 20px; border: 2px dashed #8a7d68; border-radius: 16px; background: #fbf6ee; color: #1f2a2e; text-decoration: none; text-align: center">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1f2a2e" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+<strong style="font-size: 16px">Pilih atau seret file ke sini</strong>
+<span style="font-size: 13px; color: #5b6467">.xlsx, .xls, atau .csv</span>
+</a>
+<p style="margin: 0; font-size: 13px; line-height: 20px; color: #5b6467">Belum punya file? <a href="Template.dc.html">Coba dengan contoh data</a></p>
+</section>
+
+<p style="margin: 0; text-align: center; font-size: 13px; color: #5b6467">Semua data tersimpan di komputermu sendiri.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

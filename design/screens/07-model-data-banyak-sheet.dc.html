@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Model data banyak sheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#8f520a}a:hover{color:#6e3f07}
+</style>
+</helmet>
+<div style="background: #fbf6ee; color: #1f2a2e; font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; font-size: 16px; line-height: 26px; min-height: 1500px">
+
+<header style="border-bottom: 1px solid #e4d8c4; background: #ffffff">
+<div style="padding: 12px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; min-width: 0">
+<a href="Main.dc.html" style="font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 20px; color: #1f2a2e; text-decoration: none">Tampak</a>
+<span style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; color: #5b6467">distribusi_2026.xlsx · 8 sheet</span>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<a href="Atur.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #8a7d68; color: #1f2a2e; font-weight: 600; font-size: 14px; text-decoration: none">Atur kolom</a>
+<a href="Kompleks.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #16313a; color: #fbf6ee; font-weight: 600; font-size: 14px; text-decoration: none">Buat dashboard</a>
+</div>
+</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 48px 32px; display: flex; flex-direction: column; gap: 32px">
+<div>
+<p style="margin: 0 0 12px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.08em; color: #8f520a">MODEL DATA</p>
+<h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: clamp(30px, 3.5vw, 40px); line-height: 1.15; letter-spacing: -0.015em">Begini sheet kamu saling terhubung</h1>
+<p style="margin: 12px 0 0; font-size: 18px; line-height: 28px; color: #5b6467; max-width: 680px">Kami temukan kolom yang sama di beberapa sheet. Dari hubungan ini, satu grafik bisa memakai data dari banyak sheet sekaligus.</p>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<section aria-label="Peta hubungan sheet" style="flex: 999 1 640px; min-width: 0; background: #ffffff; border: 1px solid #e4d8c4; border-radius: 16px; padding: 24px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+
+<sc-for list="{{left}}" as="s" hint-placeholder-count="3">
+<div style="border: 1px solid #e4d8c4; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; background: #fbf6ee">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><strong style="font-size: 16px">{{s.name}}</strong><span style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 12px; color: #5b6467">{{s.rows}}</span></div>
+<span style="font-size: 13px; line-height: 20px; color: #5b6467">{{s.cols}}</span>
+<span style="display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; {{s.chipStyle}}">{{s.link}}</span>
+</div>
+</sc-for>
+
+<div style="grid-column: 1 / -1; background: #16313a; color: #fbf6ee; border-radius: 16px; padding: 20px; position: relative; overflow: hidden">
+<svg aria-hidden="true" width="260" height="260" viewBox="0 0 260 260" fill="none" stroke="#e8a33d" stroke-opacity="0.35" stroke-width="1" style="position: absolute; right: -70px; top: -70px"><circle cx="130" cy="130" r="40"/><circle cx="130" cy="130" r="80"/><circle cx="130" cy="130" r="125"/></svg>
+<div style="position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center">
+<div>
+<span style="font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.08em; color: #f0b456">SHEET UTAMA</span>
+<div style="font-size: 22px; line-height: 30px; font-weight: 700; margin-top: 4px">Penjualan</div>
+<div style="font-size: 14px; color: #c3d0cf">Tanggal, No faktur, Kode produk, Kode pelanggan, Kode sales, Cabang, Qty, Total</div>
+</div>
+<span style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 14px; color: #c3d0cf">48.210 baris</span>
+</div>
+</div>
+
+<sc-for list="{{right}}" as="s" hint-placeholder-count="5">
+<div style="border: 1px solid #e4d8c4; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; background: #fbf6ee">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><strong style="font-size: 16px">{{s.name}}</strong><span style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 12px; color: #5b6467">{{s.rows}}</span></div>
+<span style="font-size: 13px; line-height: 20px; color: #5b6467">{{s.cols}}</span>
+<span style="display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; {{s.chipStyle}}">{{s.link}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 10px; background: #fbe7c4">
+<span style="display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 22px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8f520a" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span><strong>Sheet Biaya belum terhubung.</strong> Pilih kolom yang sama dengan sheet lain, misalnya Cabang.</span></span>
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #8a7d68; background: #ffffff; color: #1f2a2e; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Hubungkan</button>
+</div>
+</section>
+
+<aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section aria-labelledby="hal" style="background: #ffffff; border: 1px solid #e4d8c4; border-radius: 16px; padding: 20px">
+<h2 id="hal" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 700">Halaman yang akan dibuat</h2>
+<p style="margin: 4px 0 12px; font-size: 14px; line-height: 22px; color: #5b6467">Satu dashboard, beberapa halaman. Bisa ditambah atau dihapus nanti.</p>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+<sc-for list="{{pages}}" as="p" hint-placeholder-count="7">
+<li style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #e4d8c4">
+<input type="checkbox" checked aria-label="Sertakan halaman" style="width: 20px; height: 20px; accent-color: #16313a">
+<div style="min-width: 0">
+<div style="font-size: 14px; font-weight: 600">{{p.name}}</div>
+<div style="font-size: 12px; line-height: 18px; color: #5b6467">{{p.src}}</div>
+</div>
+<span style="margin-left: auto; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 12px; color: #5b6467">{{p.n}}</span>
+</li>
+</sc-for>
+</ol>
+</section>
+
+<section style="background: #ffffff; border: 1px solid #e4d8c4; border-radius: 16px; padding: 20px">
+<h2 style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 700">Atau mulai dari template</h2>
+<p style="margin: 4px 0 12px; font-size: 14px; line-height: 22px; color: #5b6467">Susunan file ini mirip template berikut.</p>
+<a href="Template.dc.html" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #e4d8c4; border-radius: 10px; color: #1f2a2e; text-decoration: none"><span><strong style="font-size: 14px">Distributor lengkap</strong><br><span style="font-size: 12px; color: #5b6467">Cocok 7 dari 8 sheet</span></span><span style="font-size: 14px; font-weight: 600; color: #8f520a">Pakai</span></a>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+renderVals() {
+var ok = 'background: #dcece9; color: #1f2a2e';
+var warn = 'background: #fbe7c4; color: #8f520a';
+return {
+left: [
+{ name: 'Produk', rows: '312 baris', cols: 'Kode produk, Nama, Kategori, Harga modal', link: 'Lewat Kode produk', chipStyle: ok },
+{ name: 'Pelanggan', rows: '1.940 baris', cols: 'Kode pelanggan, Nama, Kota, Jenis', link: 'Lewat Kode pelanggan', chipStyle: ok },
+{ name: 'Sales', rows: '24 baris', cols: 'Kode sales, Nama, Cabang', link: 'Lewat Kode sales', chipStyle: ok }
+],
+right: [
+{ name: 'Stok', rows: '936 baris', cols: 'Kode produk, Cabang, Stok, Minimum', link: 'Lewat Kode produk', chipStyle: ok },
+{ name: 'Target', rows: '288 baris', cols: 'Bulan, Kode sales, Target', link: 'Lewat Kode sales', chipStyle: ok },
+{ name: 'Cabang', rows: '6 baris', cols: 'Cabang, Kota, Kepala cabang', link: 'Lewat Cabang', chipStyle: ok },
+{ name: 'Retur', rows: '1.102 baris', cols: 'No faktur, Kode produk, Qty, Alasan', link: 'Lewat No faktur', chipStyle: ok },
+{ name: 'Biaya', rows: '144 baris', cols: 'Bulan, Pos biaya, Nilai', link: 'Belum terhubung', chipStyle: warn }
+],
+pages: [
+{ name: 'Ringkasan', src: 'Gabungan semua sheet', n: '10 grafik' },
+{ name: 'Penjualan', src: 'Penjualan, Produk', n: '8 grafik' },
+{ name: 'Produk dan stok', src: 'Produk, Stok, Retur', n: '7 grafik' },
+{ name: 'Pelanggan', src: 'Pelanggan, Penjualan', n: '6 grafik' },
+{ name: 'Sales dan target', src: 'Sales, Target, Penjualan', n: '6 grafik' },
+{ name: 'Cabang', src: 'Cabang, Penjualan, Stok', n: '5 grafik' },
+{ name: 'Keuangan', src: 'Biaya, Penjualan', n: '4 grafik' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

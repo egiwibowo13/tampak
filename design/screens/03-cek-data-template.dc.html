@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Cek data, cocokkan ke template</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#8f520a}a:hover{color:#6e3f07}
+</style>
+</helmet>
+<div style="background: #fbf6ee; color: #1f2a2e; font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; font-size: 16px; line-height: 26px; min-height: 1300px">
+
+<header style="border-bottom: 1px solid #e4d8c4; background: #ffffff">
+<div style="max-width: 1200px; margin: 0 auto; padding: 12px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="Main.dc.html" style="font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 20px; color: #1f2a2e; text-decoration: none">Tampak</a>
+<ol aria-label="Langkah" style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; font-weight: 600">
+<li style="display: flex; align-items: center; gap: 8px"><span style="width: 28px; height: 28px; border-radius: 50%; background: #2a6f69; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px">✓</span>Upload</li>
+<li aria-hidden="true" style="width: 32px; height: 1px; background: #8a7d68"></li>
+<li aria-current="step" style="display: flex; align-items: center; gap: 8px"><span style="width: 28px; height: 28px; border-radius: 50%; background: #e8a33d; color: #1f1a12; display: inline-flex; align-items: center; justify-content: center; font-size: 13px">2</span>Cek data</li>
+<li aria-hidden="true" style="width: 32px; height: 1px; background: #8a7d68"></li>
+<li style="display: flex; align-items: center; gap: 8px; color: #5b6467"><span style="width: 28px; height: 28px; border-radius: 50%; background: #f3eadb; display: inline-flex; align-items: center; justify-content: center; font-size: 13px">3</span>Dashboard</li>
+</ol>
+<span aria-label="Akun Egi" style="width: 36px; height: 36px; border-radius: 50%; background: #dcece9; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">E</span>
+</div>
+</header>
+
+<main style="max-width: 1200px; margin: 0 auto; padding: 48px 32px 120px; display: flex; flex-direction: column; gap: 24px">
+<div>
+<p style="margin: 0 0 12px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.08em; color: #8f520a">CEK DATA</p>
+<h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: clamp(30px, 3.5vw, 40px); line-height: 1.15; letter-spacing: -0.015em">Pastikan datamu terbaca dengan benar</h1>
+<p style="margin: 12px 0 0; font-size: 18px; line-height: 28px; color: #5b6467; max-width: 680px">Cek hasil tebakan kami. Ubah yang kurang pas, lalu konfirmasi.</p>
+</div>
+
+<div role="tablist" aria-label="Cara membaca struktur data" style="display: inline-flex; align-self: flex-start; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 999px; background: #f3eadb">
+<a role="tab" aria-selected="true" href="#" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #ffffff; box-shadow: 0 1px 2px rgba(31,42,46,0.08); color: #1f2a2e; font-size: 14px; font-weight: 600; text-decoration: none">Pakai template<span style="font-size: 11px; font-weight: 700; padding: 0 8px; border-radius: 999px; background: #fbe7c4; color: #8f520a">Disarankan</span></a>
+<a role="tab" aria-selected="false" href="Struktur.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; color: #1f2a2e; font-size: 14px; font-weight: 600; text-decoration: none">Struktur sendiri</a>
+</div>
+
+<section aria-labelledby="tpl" style="background: #ffffff; border: 1px solid #e4d8c4; border-radius: 16px; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+<div style="display: flex; gap: 16px; align-items: center; min-width: 0">
+<span style="flex: none; width: 44px; height: 44px; border-radius: 10px; background: #fbe7c4; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1f2a2e" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+<div style="min-width: 0">
+<div style="font-size: 13px; color: #5b6467">Template paling cocok untuk sheet <strong style="color: #1f2a2e">Penjualan</strong></div>
+<h2 id="tpl" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700">Penjualan harian</h2>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<div style="min-width: 180px">
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span>Kolom cocok</span><strong>4 dari 5</strong></div>
+<div style="margin-top: 6px; height: 8px; border-radius: 999px; background: #f3eadb"><div style="width: 80%; height: 8px; border-radius: 999px; background: #2a6f69"></div></div>
+</div>
+<a href="Template.dc.html" style="font-size: 14px; font-weight: 600">Ganti template</a>
+</div>
+</section>
+
+<section aria-labelledby="map" style="background: #ffffff; border: 1px solid #e4d8c4; border-radius: 16px; overflow: hidden">
+<div style="padding: 16px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #e4d8c4">
+<div>
+<h2 id="map" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 700">Pencocokan kolom</h2>
+<p style="margin: 2px 0 0; font-size: 14px; line-height: 22px; color: #5b6467">Kolom dari Excelmu di kiri, kolom template di kanan.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; font-weight: 600">
+<span style="padding: 2px 10px; border-radius: 999px; background: #dcece9">3 cocok otomatis</span>
+<span style="padding: 2px 10px; border-radius: 999px; background: #fbe7c4; color: #8f520a">1 perlu dicek</span>
+<span style="padding: 2px 10px; border-radius: 999px; background: #f3eadb">1 belum dipilih</span>
+</div>
+</div>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 820px; border-collapse: collapse; font-size: 14px">
+<thead><tr style="background: #f3eadb; text-align: left">
+<th scope="col" style="padding: 10px 24px; font-weight: 600">Kolom di Excel</th>
+<th scope="col" style="padding: 10px 24px; font-weight: 600">Contoh isi</th>
+<th scope="col" style="padding: 10px 24px; font-weight: 600">Kolom template</th>
+<th scope="col" style="padding: 10px 24px; font-weight: 600">Status</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<tr style="border-top: 1px solid #e4d8c4; {{r.bg}}">
+<td style="padding: 12px 24px"><span style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; padding: 2px 8px; border-radius: 6px; background: #f3eadb">{{r.src}}</span></td>
+<td style="padding: 12px 24px; color: #5b6467">{{r.sample}}</td>
+<td style="padding: 12px 24px">
+<label style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)" for="{{r.id}}">Kolom template untuk {{r.src}}</label>
+<select id="{{r.id}}" style="min-height: 40px; min-width: 200px; padding: 0 10px; border-radius: 10px; font: inherit; font-size: 14px; background: #ffffff; color: #1f2a2e; {{r.selectStyle}}"><option>{{r.target}}</option><option>Tanggal</option><option>Produk</option><option>Qty</option><option>Harga</option><option>Total</option><option>Simpan sebagai kolom tambahan</option><option>Abaikan kolom</option></select>
+</td>
+<td style="padding: 12px 24px"><span style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; {{r.statusStyle}}">{{r.status}}</span><div style="font-size: 12px; line-height: 18px; color: #5b6467">{{r.reason}}</div></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div style="padding: 12px 24px; border-top: 1px solid #e4d8c4; font-size: 13px; color: #5b6467">Kolom wajib template: Tanggal, Produk, Total. Kolom lain boleh kosong.</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<section aria-labelledby="prev" style="flex: 2 1 480px; min-width: 0; background: #ffffff; border: 1px solid #e4d8c4; border-radius: 16px; padding: 20px 24px">
+<h2 id="prev" style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 700">Hasil yang akan dibaca</h2>
+<p style="margin: 2px 0 12px; font-size: 14px; line-height: 22px; color: #5b6467">3 baris pertama setelah dicocokkan.</p>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 480px; border-collapse: collapse; font-size: 13px">
+<thead><tr style="text-align: left; border-bottom: 1px solid #e4d8c4"><th scope="col" style="padding: 8px 10px">Tanggal</th><th scope="col" style="padding: 8px 10px">Produk</th><th scope="col" style="padding: 8px 10px; text-align: right">Qty</th><th scope="col" style="padding: 8px 10px; text-align: right">Harga</th><th scope="col" style="padding: 8px 10px; text-align: right">Total</th></tr></thead>
+<tbody style="font-family: 'JetBrains Mono', Menlo, monospace">
+<tr style="border-bottom: 1px solid #e4d8c4"><td style="padding: 8px 10px">01/11/2026</td><td style="padding: 8px 10px">Kopi Susu 1L</td><td style="padding: 8px 10px; text-align: right">14</td><td style="padding: 8px 10px; text-align: right; color: #8f520a">?</td><td style="padding: 8px 10px; text-align: right">Rp 980.000</td></tr>
+<tr style="border-bottom: 1px solid #e4d8c4"><td style="padding: 8px 10px">01/11/2026</td><td style="padding: 8px 10px">Roti Cokelat</td><td style="padding: 8px 10px; text-align: right">22</td><td style="padding: 8px 10px; text-align: right; color: #8f520a">?</td><td style="padding: 8px 10px; text-align: right">Rp 330.000</td></tr>
+<tr><td style="padding: 8px 10px">01/11/2026</td><td style="padding: 8px 10px">Teh Melati</td><td style="padding: 8px 10px; text-align: right">9</td><td style="padding: 8px 10px; text-align: right; color: #8f520a">?</td><td style="padding: 8px 10px; text-align: right">Rp 270.000</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<aside style="flex: 1 1 300px; min-width: 0; background: #16313a; color: #fbf6ee; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f0b456" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><strong style="font-size: 16px">Petakan dengan AI</strong><span style="margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 0 8px; border-radius: 999px; background: #e8a33d; color: #1f1a12"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>API key</span></div>
+<p style="margin: 0; font-size: 14px; line-height: 22px; color: #c3d0cf">Opsional, untuk file yang susunannya tidak biasa. Pakai API key AI milikmu sendiri.</p>
+<a href="Pengaturan.dc.html" style="margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #e8a33d; color: #1f1a12; font-weight: 600; font-size: 14px; text-decoration: none">Atur API key</a>
+</aside>
+</div>
+</main>
+
+<div style="position: sticky; bottom: 0; background: #ffffff; border-top: 1px solid #e4d8c4">
+<div style="max-width: 1200px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<label style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600"><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #16313a">Ingat pencocokan ini untuk upload berikutnya</label>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<a href="Upload.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid #8a7d68; color: #1f2a2e; font-weight: 600; text-decoration: none">Kembali</a>
+<a href="Dashboard.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: #16313a; color: #fbf6ee; font-weight: 600; text-decoration: none">Konfirmasi dan buat dashboard</a>
+</div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+renderVals() {
+var ok = { status: '✓ Cocok otomatis', statusStyle: 'color: #1f6f4a', selectStyle: 'border: 1px solid #8a7d68', bg: '' };
+var cek = { status: '! Perlu dicek', statusStyle: 'color: #8f520a', selectStyle: 'border: 2px solid #8f520a', bg: 'background: #fffaf0' };
+var none = { status: '○ Belum dipilih', statusStyle: 'color: #5b6467', selectStyle: 'border: 1px solid #8a7d68', bg: '' };
+function row(id, src, sample, target, st, reason) {
+return Object.assign({ id: id, src: src, sample: sample, target: target, reason: reason }, st);
+}
+return {
+rows: [
+row('m1', 'Tgl', '01/11/2026, 02/11/2026', 'Tanggal', ok, 'Sinonim "tgl" dan isinya tanggal'),
+row('m2', 'Nama Barang', 'Kopi Susu 1L, Roti Cokelat', 'Produk', ok, 'Sinonim "nama barang"'),
+row('m3', 'Jml', '14, 22, 9', 'Qty', ok, 'Sinonim "jml" dan isinya angka'),
+row('m4', 'Nilai', 'Rp 980.000, Rp 330.000', 'Total', cek, 'Mungkin Harga atau Total. Pilih yang benar'),
+row('m5', 'Ket', 'promo, , reseller', 'Pilih kolom', none, 'Tidak ada yang mirip di template'),
+row('m6', '', '', '', none, '')
+].slice(0, 5)
+};
+}
+}
+</script>
+</body>
+</html>

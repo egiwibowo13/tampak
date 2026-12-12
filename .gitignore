@@ -1,0 +1,27 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.wrangler/
+
+# Lingkungan dan rahasia
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+
+# Hasil uji
+test-results/
+playwright-report/
+blob-report/
+
+# Aset besar yang dibuat saat build
+apps/web/public/duckdb/
+apps/web/public/duckdb-ext/
+
+# Lokal
+graphify-out/
+.claude/settings.local.json
+.DS_Store
