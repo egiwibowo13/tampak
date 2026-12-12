@@ -14,5 +14,8 @@
     "@duckdb/duckdb-wasm": "1.33.1-dev57.0",
     "@tampak/core": "workspace:*",
     "comlink": "4.4.2"
+  },
+  "devDependencies": {
+    "vite": "8.4.2"
   }
 }

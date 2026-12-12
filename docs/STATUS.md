@@ -2,7 +2,7 @@
 
 Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKUSI.md`.
 
-**Posisi:** Gelombang 0 selesai. Berikutnya: gerbang keputusan Gelombang 1, lalu tahap 1A.
+**Posisi:** Gelombang 1, tahap 1A (1.1, 1.2, 1.6, 1.7) di branch `gelombang-1`.
 
 ## Yang perlu diketahui
 
@@ -21,6 +21,7 @@ Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKU
 | OAuth client Google | Bukti akhir 1.4 |
 | Akun Cloudflare | Bukti akhir 1.1 |
 | Akun Supabase dan Resend | 4.4 |
+| Username GitHub (T4) | Email commit, sebelum push pertama |
 
 ## Masalah terbuka
 
