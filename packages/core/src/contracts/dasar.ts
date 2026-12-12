@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod';
 
 export const skemaTipe = z.enum(['teks', 'angka', 'rupiah', 'persen', 'tanggal']);
 export type Tipe = z.infer<typeof skemaTipe>;

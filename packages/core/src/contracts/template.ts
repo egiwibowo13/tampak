@@ -1,7 +1,7 @@
-import { z } from 'zod';
 import { skemaKolomId, skemaKunci, skemaPeran, skemaTipe } from './dasar';
 import { skemaCaraHitung } from './deteksi';
 import { buatSkemaWidget, periksaBentukWidget } from './widget';
+import { z } from './zod';
 
 /** 60 untuk alias yang jelas, 40 untuk yang ambigu. */
 export const skemaBobotSinonim = z.union([z.literal(40), z.literal(60)]);

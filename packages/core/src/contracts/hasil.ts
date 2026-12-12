@@ -1,5 +1,5 @@
-import { z } from 'zod';
 import { skemaKolomId, skemaNilaiSel, skemaSatuanWaktu } from './dasar';
+import { z } from './zod';
 
 const angka = z.number().nullable();
 
