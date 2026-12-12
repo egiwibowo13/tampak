@@ -243,11 +243,11 @@ Ubah `[ ]` menjadi `[x]` setelah lulus `cek-selesai`.
 
 `0.1 → 0.2 → 0.3 → 0.4 → 0.5`
 
-- [ ] 0.1 `git init`, `.gitignore`, LICENSE AGPL 3.0, pnpm workspaces, TypeScript strict, Biome, Vitest, dan dependensi utama semua paket
-- [ ] 0.2 Script root: `dev`, `build`, `lint`, `typecheck`, `test`, `e2e`
-- [ ] 0.3 Kontrak Zod dari bagian 3, termasuk `HasilDeteksi`, `HasilCocok`, dan `HasilWidget`, beserta tesnya
-- [ ] 0.4 Supabase CLI sebagai devDependency, `supabase init`, `supabase start` jalan
-- [ ] 0.5 GitHub Actions: lint, typecheck, test, build
+- [x] 0.1 `git init`, `.gitignore`, LICENSE AGPL 3.0, pnpm workspaces, TypeScript strict, Biome, Vitest, dan dependensi utama semua paket
+- [x] 0.2 Script root: `dev`, `build`, `lint`, `typecheck`, `test`, `e2e`
+- [x] 0.3 Kontrak Zod dari bagian 3, termasuk `HasilDeteksi`, `HasilCocok`, dan `HasilWidget`, beserta tesnya
+- [x] 0.4 Supabase CLI sebagai devDependency, `supabase init`, `supabase start` jalan
+- [x] 0.5 GitHub Actions: lint, typecheck, test, build
 
 **Gerbang 0:** `pnpm lint && pnpm typecheck && pnpm test && pnpm build` lulus, dan `supabase start` jalan. Kontrak di 0.3 harus lengkap, karena semua jalur paralel sesudahnya bergantung padanya.
 
