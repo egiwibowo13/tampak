@@ -28,7 +28,6 @@ Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKU
 | Hal | Untuk |
 |---|---|
 | API key AI | Bukti akhir 1.2. Caranya di `supabase/README.md`, perintah `bukti asli` |
-| OAuth client Google | Bukti akhir 1.4 |
 | Akun Cloudflare | Bukti akhir 1.1 |
 | Akun Supabase dan Resend | 4.4 |
 

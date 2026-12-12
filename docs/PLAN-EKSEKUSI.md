@@ -34,6 +34,7 @@ Fakta teknis di bagian 2 dicek pada 12 Desember 2026.
 | K18 | Hapus dashboard | Satu upload = satu dashboard, dengan satu halaman per sheet. Menghapus dashboard menghapus datanya juga (baris, edit, dan file Storage), permanen, setelah dialog konfirmasi |
 | K19 | Penyedia "Lainnya" | Hanya OpenRouter. `AI_HOST_DIIZINKAN` bawaan: host kelima penyedia utama ditambah `openrouter.ai` |
 | K20 | Email commit | `32433634+egiwibowo13@users.noreply.github.com`. Riwayat yang memakai alamat lain diganti sebelum push pertama |
+| K21 | Cara masuk | Hanya link email. Login Google tidak dibuat di MVP. Ini mengganti RI 1.2, 3, 14, dan 18.1 |
 
 Angka K6 dan K7 menggantikan RI 2.4, 7.4, 16, dan 17.
 
@@ -43,7 +44,7 @@ Angka K6 dan K7 menggantikan RI 2.4, 7.4, 16, dan 17.
 |---|---|---|
 | T1 | Alamat email proyek untuk `[EMAIL]` | Sebelum tahap 4D |
 | T2 | Nama Tampak tersedia di GitHub? Akun atau organisasi apa untuk `[USERNAME]`? | Sebelum tahap 4D |
-| T3 | Domain sendiri atau tetap `*.pages.dev` saat rilis? | Sebelum tahap 4D |
+| T3 | Domain sendiri atau tetap `*.pages.dev` saat rilis? Karena masuk hanya lewat email (K21), pengirim email butuh domain yang terverifikasi, dan `*.pages.dev` tidak bisa dipakai untuk itu | Sebelum tahap 4D |
 | T5 | OpenRouter: wajibkan hanya penyedia yang tidak mengumpulkan data (`data_collection: "deny"`)? Lebih aman untuk data usaha, tapi pilihan modelnya bisa berkurang | Sebelum Gelombang 3 |
 
 T5 menahan Gelombang 3. Gelombang 1 dan 2 tidak tertahan.
@@ -54,7 +55,6 @@ T5 menahan Gelombang 3. Gelombang 1 dan 2 tidak tertahan.
 |---|---|
 | Docker Desktop aktif di WSL | 0.4, dan semua tugas backend |
 | API key AI untuk uji coba | Bukti akhir 1.2 |
-| OAuth client Google | Bukti akhir 1.4 |
 | Akun Cloudflare | Bukti akhir 1.1 |
 | Akun Supabase dan Resend | 4.4 |
 
@@ -107,7 +107,7 @@ Desain dibuat saat Tampak masih aplikasi desktop. Sekarang data disimpan di serv
 | Layar | Teks lama | Pengganti |
 |---|---|---|
 | 00 | "datamu tetap di komputermu" | "datamu tersimpan aman di akunmu" |
-| 00 | "Tanpa akun", "Unduh untuk Windows, Mac, Linux", panduan Docker | "Masuk dengan Google atau email", "Mulai gratis", panduan pasang sendiri |
+| 00 | "Tanpa akun", "Unduh untuk Windows, Mac, Linux", panduan Docker | "Masuk dengan link email", "Mulai gratis", panduan pasang sendiri |
 | 01 | "Semua data tersimpan di komputermu sendiri." | "Datamu tersimpan aman di akunmu." |
 | 04 | "data tidak dikirim ke kami" | "Hanya nama kolom dan 20 baris contoh yang dikirim ke penyedia AI." |
 | 10 | "terenkripsi di servermu sendiri" | "API key disimpan terenkripsi dan tidak pernah ditampilkan lagi." |
@@ -272,7 +272,7 @@ Alasan: 1.6 dan 1.7 tetap terpakai walaupun 1.1 gagal, jadi aman jalan bersamaan
 - [ ] 1.1 **Risiko:** DuckDB WASM dengan `.wasm.gz`, ekstensi parquet sendiri, dan CSP aktif. Uji Chrome, Firefox, Safari (WebKit)
 - [ ] 1.2 **Risiko:** Vercel AI SDK di Edge Function untuk setiap penyedia
 - [ ] 1.3 Migrasi awal, RLS, kebijakan Storage, pgTAP, klien dan tipe di `packages/api`
-- [ ] 1.4a Auth Google dan link email, Turnstile, trigger `profiles`
+- [ ] 1.4a Auth link email (K21), Turnstile, trigger `profiles`
 - [ ] 1.4b Layar Masuk dan penjaga rute
 - [ ] 1.5 Fungsi `ai-key`: enkripsi, tes, hapus
 - [x] 1.6 Token jadi `@theme` Tailwind, font dibundel, komponen dasar
