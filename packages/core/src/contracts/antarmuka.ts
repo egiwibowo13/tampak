@@ -1,7 +1,7 @@
-import type { HasilDeteksi, Kolom, PaksaDeteksi, SheetMentah } from './deteksi';
-import type { BarisTabel, HasilWidget } from './hasil';
-import type { HasilCocok, Pemetaan, Sinonim, Template } from './template';
-import type { Filter, WidgetSpec } from './widget';
+import type { HasilDeteksi, Kolom, PaksaDeteksi, SheetMentah } from './deteksi.ts';
+import type { BarisTabel, HasilWidget } from './hasil.ts';
+import type { HasilCocok, Pemetaan, Sinonim, Template } from './template.ts';
+import type { Filter, WidgetSpec } from './widget.ts';
 
 /** `packages/core`. Fungsi murni, tanpa I/O. */
 export type DeteksiSheet = (s: SheetMentah, paksa?: PaksaDeteksi) => HasilDeteksi;

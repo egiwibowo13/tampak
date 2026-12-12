@@ -1,5 +1,5 @@
-import { skemaKolomId, skemaNilaiSel, skemaSatuanWaktu } from './dasar';
-import { z } from './zod';
+import { skemaKolomId, skemaNilaiSel, skemaSatuanWaktu } from './dasar.ts';
+import { z } from './zod.ts';
 
 const angka = z.number().nullable();
 

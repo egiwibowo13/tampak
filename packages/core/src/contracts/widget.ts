@@ -1,5 +1,5 @@
-import { skemaKolomId, skemaSatuanWaktu } from './dasar';
-import { z } from './zod';
+import { skemaKolomId, skemaSatuanWaktu } from './dasar.ts';
+import { z } from './zod.ts';
 
 export const skemaJenisWidget = z.enum([
   'kpi',

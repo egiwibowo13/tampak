@@ -45,8 +45,9 @@ Angka K6 dan K7 menggantikan RI 2.4, 7.4, 16, dan 17.
 | T2 | Nama Tampak tersedia di GitHub? Akun atau organisasi apa untuk `[USERNAME]`? | Sebelum tahap 4D |
 | T3 | Domain sendiri atau tetap `*.pages.dev` saat rilis? | Sebelum tahap 4D |
 | T4 | Username GitHub untuk alamat noreply di commit (K20) | Sebelum push pertama |
+| T5 | OpenRouter: wajibkan hanya penyedia yang tidak mengumpulkan data (`data_collection: "deny"`)? Lebih aman untuk data usaha, tapi pilihan modelnya bisa berkurang | Sebelum Gelombang 3 |
 
-Tidak ada pertanyaan terbuka yang menahan Gelombang 0 sampai 3.
+T5 menahan Gelombang 3. Gelombang 1 dan 2 tidak tertahan.
 
 ### 1.3 Yang disiapkan pengguna
 
@@ -96,6 +97,9 @@ Tidak ada pertanyaan terbuka yang menahan Gelombang 0 sampai 3.
 | 17 | Refresh di layar Cek data menghilangkan file | Simpan file di OPFS `staging/{importId}` sampai dikonfirmasi |
 | 18 | `packages/ai/models.json` tidak ada di struktur repo | Pindah ke `supabase/functions/_shared/models.json` |
 | 19 | Layar 10, 11, 12 menautkan "Dashboard saya", tapi tidak ada layar maupun rutenya | Rute `/`, masuk MVP |
+| 20 | RI 6.1 menyimpan template dan sinonim resmi di database, padahal `/demo` berjalan tanpa server (K13) | Yang resmi ikut di bundle dari `packages/templates`. Tabel `templates` dan `synonyms` hanya berisi milik pengguna, jadi `user_id` wajib dan RLS-nya seragam |
+| 21 | Tabel `relations` dan `shares` baru dipakai di fase 2 dan 3 | Tidak dibuat di MVP, supaya tidak ada tabel tanpa pemakai yang harus dijaga |
+| 22 | Google bisa memakai data dari paket gratis Gemini untuk memperbaiki produknya | Disebut di layar 10 (3.3b) dan kebijakan privasi (3.7a) |
 
 ### 2.3 Teks desain yang sudah tidak benar
 

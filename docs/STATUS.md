@@ -2,7 +2,7 @@
 
 Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKUSI.md`.
 
-**Posisi:** Gelombang 1, tahap 1A di branch `gelombang-1`. 1.6 dan 1.7 selesai, 1.1 dan 1.2 berjalan.
+**Posisi:** Gelombang 1, tahap 1B (1.3) di branch `gelombang-1`. 1A selesai: 1.6 dan 1.7 dicentang, 1.1 dan 1.2 terbukti lokal dan menunggu pengguna untuk bukti akhir.
 
 ## Yang perlu diketahui
 
@@ -17,12 +17,17 @@ Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKU
 - Sel tanggal yang juga berisi jam hanya menyimpan tanggalnya di MVP
 - Batas 100 ribu baris dihitung termasuk baris judul, dan hanya untuk sheet yang terlihat
 - xlsx 10 kolom: 50 ribu baris = 7,1 MB dan 1,6 detik, 100 ribu baris = 14,3 MB dan 3 detik (diukur di Node, bukan browser)
+- Tes: `pnpm test` (unit), `pnpm test:fungsi` (Deno), `pnpm test:browser` (DuckDB di tiga browser, sekitar 2,5 menit)
+- 1.1: unduhan pertama sekitar 9,1 MB. Cache file DuckDB dimatikan karena mencampur isi lama dan baru. `vectorFromArray` dan `tableFromArrays` dari Arrow dilarang karena memakai `new Function`
+- 1.2: start dingin 340 sampai 470 ms, CPU di bawah 0,7 detik. Bundel fungsi 30 MB mentah, dan batas Supabase belum pasti menghitung yang mana
+- `functions serve` mengambil alih kontainer edge runtime dan menghapusnya saat berhenti
+- Deploy wajib mengisi `VITE_SUPABASE_URL`, kalau tidak CSP memblokir Supabase
 
 ## Menunggu pengguna
 
 | Hal | Untuk |
 |---|---|
-| API key AI | Bukti akhir 1.2 |
+| API key AI | Bukti akhir 1.2. Caranya di `supabase/README.md`, perintah `bukti asli` |
 | OAuth client Google | Bukti akhir 1.4 |
 | Akun Cloudflare | Bukti akhir 1.1 |
 | Akun Supabase dan Resend | 4.4 |

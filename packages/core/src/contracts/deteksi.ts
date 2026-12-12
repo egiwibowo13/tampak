@@ -1,5 +1,5 @@
-import { skemaKolomId, skemaNilaiSel, skemaPeran, skemaTipe } from './dasar';
-import { z } from './zod';
+import { skemaKolomId, skemaNilaiSel, skemaPeran, skemaTipe } from './dasar.ts';
+import { z } from './zod.ts';
 
 /** Petunjuk dari format sel Excel. `null` untuk sel kosong. */
 export const skemaGayaSel = z.enum(['umum', 'tanggal', 'jam', 'mata_uang', 'persen', 'galat']);

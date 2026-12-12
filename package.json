@@ -15,6 +15,8 @@
     "format": "biome check --write .",
     "typecheck": "tsc -p . && pnpm -r typecheck",
     "test": "vitest run",
+    "test:fungsi": "deno task --config supabase/functions/_shared/deno.json cek && deno task --config supabase/functions/_shared/deno.json tes",
+    "test:browser": "pnpm --filter @tampak/data uji:browser",
     "e2e": "playwright test"
   },
   "devDependencies": {
