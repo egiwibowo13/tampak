@@ -1,0 +1,88 @@
+/* Token dari design/tokens.json, tema Terang. Dicek oleh theme.test.ts supaya tidak melenceng.
+   Blok spacing sengaja tidak disalin (plan 2.1 nomor 4): pakai skala bawaan Tailwind.
+   Tema Malam belum aktif. Nanti cukup menimpa --color-* dan --shadow-* di bawah selector tema. */
+@theme {
+  --color-*: initial;
+  --color-surface-000: #ffffff;
+  --color-surface-100: #fbf6ee;
+  --color-surface-200: #f3eadb;
+  --color-line: #e4d8c4;
+  --color-line-strong: #8a7d68;
+  --color-ink: #1f2a2e;
+  --color-ink-muted: #5b6467;
+  --color-night: #16313a;
+  --color-on-night: #fbf6ee;
+  --color-on-night-muted: #c3d0cf;
+  --color-amber: #e8a33d;
+  --color-on-amber: #1f1a12;
+  --color-amber-soft: #fbe7c4;
+  --color-amber-text: #8f520a;
+  --color-teal: #2a6f69;
+  --color-teal-soft: #dcece9;
+  --color-primary: #16313a;
+  --color-primary-hover: #234652;
+  --color-on-primary: #fbf6ee;
+  --color-focus: #8f520a;
+  --color-success: #1f6f4a;
+  --color-warning: #8f520a;
+  --color-danger: #b3401c;
+  --color-info: #2a6f69;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(31, 42, 46, 0.08);
+  --shadow-md: 0 2px 4px rgba(31, 42, 46, 0.04), 0 12px 32px rgba(31, 42, 46, 0.08);
+
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  --text-display-xl: 56px;
+  --text-display-xl--line-height: 60px;
+  --text-display-xl--font-weight: 600;
+  --text-display-xl--letter-spacing: -0.02em;
+  --text-display-lg: 40px;
+  --text-display-lg--line-height: 46px;
+  --text-display-lg--font-weight: 600;
+  --text-display-lg--letter-spacing: -0.015em;
+  --text-display-md: 30px;
+  --text-display-md--line-height: 36px;
+  --text-display-md--font-weight: 600;
+  --text-display-md--letter-spacing: -0.01em;
+  --text-heading: 24px;
+  --text-heading--line-height: 32px;
+  --text-heading--font-weight: 700;
+  --text-title: 20px;
+  --text-title--line-height: 28px;
+  --text-title--font-weight: 700;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body-lg--font-weight: 400;
+  --text-body: 16px;
+  --text-body--line-height: 26px;
+  --text-body--font-weight: 400;
+  --text-small: 14px;
+  --text-small--line-height: 22px;
+  --text-small--font-weight: 400;
+  --text-label: 14px;
+  --text-label--line-height: 20px;
+  --text-label--font-weight: 600;
+  --text-eyebrow: 12px;
+  --text-eyebrow--line-height: 16px;
+  --text-eyebrow--font-weight: 700;
+  --text-eyebrow--letter-spacing: 0.08em;
+  --text-mono: 13px;
+  --text-mono--line-height: 20px;
+  --text-mono--font-weight: 500;
+
+  --container-page: 1200px;
+  --container-content: 680px;
+  --gutter-desktop: 32px;
+  --gutter-mobile: 20px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+}

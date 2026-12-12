@@ -1,3 +1,10 @@
+import { ToastProvider } from '@tampak/ui';
 import { createRootRoute, Outlet } from '@tanstack/react-router';
 
-export const Route = createRootRoute({ component: Outlet });
+export const Route = createRootRoute({
+  component: () => (
+    <ToastProvider>
+      <Outlet />
+    </ToastProvider>
+  ),
+});
