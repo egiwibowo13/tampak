@@ -1,26 +1,26 @@
 import { generateText, NoObjectGeneratedError, NoOutputGeneratedError, Output } from 'ai';
 import type { z } from 'zod';
-import { GalatAi, keGalatAi } from './galat-ai.ts';
-import type { ModelSiap } from './providers.ts';
+import { AiError, toAiError } from './ai-errors.ts';
+import type { ReadyModel } from './providers.ts';
 
-/** Durasi fungsi dibatasi 150 detik di paket gratis, sudah termasuk satu pengulangan. */
-const BATAS_WAKTU_MS = 100_000;
-const BATAS_TOKEN = 16_000;
+/** A function may run 150 seconds on the free plan, including one retry. */
+const TIMEOUT_MS = 100_000;
+const MAX_OUTPUT_TOKENS = 16_000;
 
-export type PermintaanTerstruktur<T> = {
-  siap: ModelSiap;
-  /** Opsional di skema ditolak mode ketat OpenAI. Pakai `nullable`. */
-  skema: z.ZodType<T>;
-  instruksi: string;
-  /** Isi dari pengguna. Dikirim terpisah dari instruksi karena sel Excel bisa berisi perintah. */
+export type StructuredRequest<T> = {
+  ready: ReadyModel;
+  /** Optional fields in the schema are rejected by OpenAI strict mode. Use `nullable`. */
+  schema: z.ZodType<T>;
+  instructions: string;
+  /** User content. Sent apart from the instructions because Excel cells may hold commands. */
   data: string;
-  batasWaktuMs?: number;
+  timeoutMs?: number;
 };
 
-export type HasilTerstruktur<T> = { hasil: T; token: { masuk: number; keluar: number } };
+export type StructuredResult<T> = { result: T; tokens: { input: number; output: number } };
 
-/** Tidak memanggil ulang jika jawabannya terpotong atau disaring, karena hasilnya akan sama. */
-function bolehDiulang(e: unknown): boolean {
+/** No second call when the answer was cut off or filtered, because the result would be the same. */
+function canRetry(e: unknown): boolean {
   if (NoOutputGeneratedError.isInstance(e)) return true;
   return (
     NoObjectGeneratedError.isInstance(e) &&
@@ -29,47 +29,47 @@ function bolehDiulang(e: unknown): boolean {
   );
 }
 
-/** Memanggil penyedia dan memvalidasi jawabannya. Semua kegagalan menjadi `GalatAi`. */
-export async function mintaTerstruktur<T>(
-  permintaan: PermintaanTerstruktur<T>,
-): Promise<HasilTerstruktur<T>> {
-  const { siap, skema, data, batasWaktuMs = BATAS_WAKTU_MS } = permintaan;
-  const output = Output.object({ schema: skema });
-  let instruksi = permintaan.instruksi;
-  if (siap.skemaDiInstruksi) {
-    const bentuk = await output.responseFormat;
-    const skemaJson = bentuk?.type === 'json' ? bentuk.schema : undefined;
-    instruksi += `\n\nBalas hanya dengan satu objek JSON yang sesuai JSON Schema ini:\n${JSON.stringify(skemaJson)}`;
+/** Calls the provider and validates the answer. Every failure becomes an `AiError`. */
+export async function requestStructured<T>(
+  request: StructuredRequest<T>,
+): Promise<StructuredResult<T>> {
+  const { ready, schema, data, timeoutMs = TIMEOUT_MS } = request;
+  const output = Output.object({ schema });
+  let instructions = request.instructions;
+  if (ready.schemaInInstructions) {
+    const format = await output.responseFormat;
+    const jsonSchema = format?.type === 'json' ? format.schema : undefined;
+    instructions += `\n\nReply with a single JSON object that matches this JSON Schema:\n${JSON.stringify(jsonSchema)}`;
   }
 
-  const token = { masuk: 0, keluar: 0 };
-  const sinyal = AbortSignal.timeout(batasWaktuMs);
-  for (let percobaan = 1; ; percobaan++) {
+  const tokens = { input: 0, output: 0 };
+  const signal = AbortSignal.timeout(timeoutMs);
+  for (let attempt = 1; ; attempt++) {
     try {
-      const jawaban = await generateText({
-        model: siap.model,
-        instructions: instruksi,
+      const answer = await generateText({
+        model: ready.model,
+        instructions,
         prompt: data,
         output,
-        maxOutputTokens: BATAS_TOKEN,
+        maxOutputTokens: MAX_OUTPUT_TOKENS,
         maxRetries: 0,
-        abortSignal: sinyal,
-        providerOptions: siap.opsiPenyedia,
+        abortSignal: signal,
+        providerOptions: ready.providerOptions,
         telemetry: { isEnabled: false },
-        // Bawaannya mencetak peringatan SDK ke log.
+        // By default SDK warnings are printed to the log.
         onWarning: () => {},
       });
-      token.masuk += jawaban.usage.inputTokens ?? 0;
-      token.keluar += jawaban.usage.outputTokens ?? 0;
-      return { hasil: jawaban.output, token };
+      tokens.input += answer.usage.inputTokens ?? 0;
+      tokens.output += answer.usage.outputTokens ?? 0;
+      return { result: answer.output, tokens };
     } catch (e) {
-      if (sinyal.aborted) {
-        throw new GalatAi({ penyedia: siap.penyedia, sebab: 'waktu_habis', status: null });
+      if (signal.aborted) {
+        throw new AiError({ provider: ready.provider, reason: 'timeout', status: null });
       }
-      if (percobaan === 2 || !bolehDiulang(e)) throw keGalatAi(e, siap.penyedia);
+      if (attempt === 2 || !canRetry(e)) throw toAiError(e, ready.provider);
       if (NoObjectGeneratedError.isInstance(e)) {
-        token.masuk += e.usage?.inputTokens ?? 0;
-        token.keluar += e.usage?.outputTokens ?? 0;
+        tokens.input += e.usage?.inputTokens ?? 0;
+        tokens.output += e.usage?.outputTokens ?? 0;
       }
     }
   }

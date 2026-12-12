@@ -1,29 +1,41 @@
 # Supabase
 
-This directory holds the local configuration for your Supabase project, along with the migrations, functions, and seed data you add over time. Commit it to version control, but leave out local CLI state such as `.temp/` and any file with secrets, like `functions/.env`.
+This directory holds the local configuration for the Tampak Supabase project, along with the migrations, functions, tests, and the proof scripts. Commit it, but leave out local CLI state such as `.temp/` and any file with secrets, like `functions/.env`.
 
-Run `supabase --help` to see what the CLI can do, or read the [local development guide](https://supabase.com/docs/guides/local-development).
+Run `pnpm supabase --help` to see what the CLI can do, or read the [local development guide](https://supabase.com/docs/guides/local-development).
 
-[Supabase](https://supabase.com) is an open source Postgres development platform.
+Only the local stack is used here. `db push`, `functions deploy`, and `secrets set` against a real project are for the project owner to run.
 
-## Penyedia AI
+## Database
 
-Butuh `pnpm supabase start` hanya untuk perintah `bukti`. Semua perintah dijalankan dari root repo.
-
-| Perintah | Guna |
+| Command | Purpose |
 |---|---|
-| `pnpm exec deno task --config supabase/functions/_shared/deno.json cek` | Cek tipe |
-| `pnpm exec deno task --config supabase/functions/_shared/deno.json tes` | Tes unit dengan server tiruan |
-| `pnpm exec deno task --config supabase/functions/_shared/deno.json bukti` | Uji di Edge Runtime lokal, semua penyedia ke server tiruan |
-| `pnpm exec deno task --config supabase/functions/_shared/deno.json bukti asli` | Uji di Edge Runtime lokal ke penyedia sungguhan. Berbayar, sangat kecil |
+| `pnpm supabase start` | Start the local stack (needs Docker) |
+| `pnpm supabase db reset` | Rebuild the database from `migrations/` |
+| `pnpm supabase test db` | Run the pgTAP tests in `tests/` |
+| `pnpm supabase gen types typescript --local > packages/api/src/database.types.ts` | Regenerate the types after a schema change |
+| `pnpm --filter @tampak/api test:integration` | Integration tests of `packages/api` against the local stack with two users |
 
-`bukti asli` membaca key dari `TAMPAK_UJI_KEY_ANTHROPIC`, `_OPENAI`, `_GEMINI`, `_DEEPSEEK`, `_GLM_GLOBAL`, `_GLM_CHINA`, dan `_OPENROUTER`. Penyedia yang key-nya kosong dilewati. Isi dengan `read -rs` supaya key tidak masuk riwayat terminal:
+## AI providers
+
+`prove` needs `pnpm supabase start` running. Run every command from the repo root.
+
+| Command | Purpose |
+|---|---|
+| `pnpm exec deno task --config supabase/functions/_shared/deno.json check` | Type check |
+| `pnpm exec deno task --config supabase/functions/_shared/deno.json test` | Unit tests with a fake server |
+| `pnpm exec deno task --config supabase/functions/_shared/deno.json prove` | Test on the local Edge Runtime, every provider against the fake server |
+| `pnpm exec deno task --config supabase/functions/_shared/deno.json prove real` | Test on the local Edge Runtime against the real providers. Costs a very small amount |
+
+`pnpm test:functions` runs `check` and `test`.
+
+`prove real` reads keys from `TAMPAK_TEST_KEY_ANTHROPIC`, `_OPENAI`, `_GEMINI`, `_DEEPSEEK`, `_GLM_GLOBAL`, `_GLM_CHINA`, and `_OPENROUTER`. A provider with an empty key is skipped. Set them with `read -rs` so the key stays out of the terminal history:
 
 ```bash
-read -rs TAMPAK_UJI_KEY_ANTHROPIC && export TAMPAK_UJI_KEY_ANTHROPIC
+read -rs TAMPAK_TEST_KEY_ANTHROPIC && export TAMPAK_TEST_KEY_ANTHROPIC
 ```
 
-`bukti` mengambil alih kontainer edge runtime milik stack dan menghapusnya di akhir. `functions serve` berikutnya membuatnya lagi.
+`prove` takes over the stack's edge runtime container and removes it at the end. The next `functions serve` creates it again.
 
-- `deno.json` setiap fungsi memakai versi paket yang sama dengan `functions/_shared/deno.json`, dan memetakan `contracts/zod` ke `contracts/zod.ts`. Tes gagal jika versinya berbeda
-- `AI_HOST_DIIZINKAN` mengganti daftar host penyedia. Isinya nama host publik dipisah koma, tanpa `https://` dan tanpa port
+- The `deno.json` of every function uses the same package versions as `functions/_shared/deno.json`. A test fails if the versions differ
+- `AI_ALLOWED_HOSTS` replaces the list of provider hosts. It holds public host names separated by commas, without `https://` and without a port

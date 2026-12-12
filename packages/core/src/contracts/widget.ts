@@ -1,130 +1,129 @@
-import { skemaKolomId, skemaSatuanWaktu } from './dasar.ts';
+import { columnIdSchema, timeUnitSchema } from './base.ts';
 import { z } from './zod.ts';
 
-export const skemaJenisWidget = z.enum([
+export const widgetKindSchema = z.enum([
   'kpi',
-  'garis',
+  'line',
   'area',
-  'batang',
-  'batang_mendatar',
+  'bar',
+  'bar_horizontal',
   'donut',
-  'peringkat',
-  'tabel',
+  'ranking',
+  'table',
 ]);
-export type JenisWidget = z.infer<typeof skemaJenisWidget>;
+export type WidgetKind = z.infer<typeof widgetKindSchema>;
 
-const skemaOpBanding = z.enum(['lt', 'lte', 'gt', 'gte']);
-const skemaNilaiBanding = z.union([z.string(), z.number()]);
+const compareOpSchema = z.enum(['lt', 'lte', 'gt', 'gte']);
+const compareValueSchema = z.union([z.string(), z.number()]);
 
 /**
- * Spec tersimpan menunjuk kolom dengan id (`c_...`), spec di template dengan `kunci`.
- * Bentuknya sama, jadi skemanya dibuat dari jenis rujukan kolomnya.
+ * Stored specs refer to columns by id (`c_...`), template specs by `key`. The shape is the same, so
+ * the schema is built from the kind of column reference.
  */
-export function buatSkemaWidget<K extends z.ZodType<string>>(kolom: K) {
+export function createWidgetSchemas<K extends z.ZodType<string>>(column: K) {
   const filter = z.union([
     z.strictObject({
-      kolom,
-      op: z.literal('salah_satu'),
-      nilai: z.array(z.string()).min(1),
-      /** Samakan huruf besar kecil dan spasi di tepi. Diisi `ikatTemplate` dari `nilai_dikenal`. */
-      longgar: z.boolean().optional(),
+      column,
+      op: z.literal('in'),
+      values: z.array(z.string()).min(1),
+      /** Ignore case and surrounding spaces. Set by `bindTemplate` from `known_values`. */
+      loose: z.boolean().optional(),
     }),
-    /** Kedua ujung ikut terhitung. */
+    /** Both ends are included. */
     z.strictObject({
-      kolom,
-      op: z.literal('antara'),
-      dari: skemaNilaiBanding,
-      sampai: skemaNilaiBanding,
+      column,
+      op: z.literal('between'),
+      from: compareValueSchema,
+      to: compareValueSchema,
     }),
-    z.strictObject({ kolom, op: skemaOpBanding, nilai: skemaNilaiBanding }),
-    z.strictObject({ kolom, op: skemaOpBanding, kolom_pembanding: kolom }),
+    z.strictObject({ column, op: compareOpSchema, value: compareValueSchema }),
+    z.strictObject({ column, op: compareOpSchema, other_column: column }),
   ]);
 
-  const ukuranDasar = z.union([
+  const baseMeasure = z.union([
     z.strictObject({
-      hitung: z.enum(['jumlah', 'rata_rata', 'min', 'maks', 'hitung_unik']),
-      kolom,
-      filter: z.array(filter).optional(),
+      agg: z.enum(['sum', 'avg', 'min', 'max', 'count_distinct']),
+      column,
+      filters: z.array(filter).optional(),
     }),
-    z.strictObject({ hitung: z.literal('jumlah_baris'), filter: z.array(filter).optional() }),
+    z.strictObject({ agg: z.literal('count'), filters: z.array(filter).optional() }),
   ]);
 
-  const ukuran = z.union([
-    ukuranDasar,
-    z.strictObject({ hitung: z.enum(['rasio', 'selisih']), a: ukuranDasar, b: ukuranDasar }),
+  const measure = z.union([
+    baseMeasure,
+    z.strictObject({ agg: z.enum(['ratio', 'difference']), a: baseMeasure, b: baseMeasure }),
   ]);
 
-  const isiWidget = z.strictObject({
-    versi: z.literal(1),
-    jenis: skemaJenisWidget,
-    judul: z.string().trim().min(1).max(120),
-    /** Sumbu kategori atau waktu. Pada `kpi`, kolom waktu untuk `bandingkan`. */
-    x: kolom.optional(),
-    /** Lebih dari satu berarti beberapa seri. Kosong untuk `tabel`. */
-    ukuran: z.array(ukuran).max(6),
-    kelompok: kolom.optional(),
-    satuan_waktu: skemaSatuanWaktu.optional(),
-    filter: z.array(filter).max(20).optional(),
-    urut: z.enum(['naik', 'turun']).optional(),
-    batas: z.number().int().min(1).max(1000).optional(),
+  const widgetBody = z.strictObject({
+    version: z.literal(1),
+    kind: widgetKindSchema,
+    title: z.string().trim().min(1).max(120),
+    /** Category or time axis. For `kpi`, the time column used by `compare`. */
+    x: column.optional(),
+    /** More than one means several series. Empty for `table`. */
+    measures: z.array(measure).max(6),
+    group_by: column.optional(),
+    time_unit: timeUnitSchema.optional(),
+    filters: z.array(filter).max(20).optional(),
+    sort: z.enum(['asc', 'desc']).optional(),
+    limit: z.number().int().min(1).max(1000).optional(),
     /**
-     * Pembanding dihitung dari filter global `antara` pada kolom `x`.
-     * Tanpa filter itu, pembandingnya `null`.
+     * Computed from the global `between` filter on column `x`. Without that filter the comparison
+     * is `null`.
      */
-    bandingkan: z.enum(['periode_lalu', 'tahun_lalu']).optional(),
-    format: z.enum(['rupiah', 'angka', 'persen']).optional(),
+    compare: z.enum(['previous_period', 'previous_year']).optional(),
+    format: z.enum(['rupiah', 'number', 'percent']).optional(),
   });
 
-  return { filter, ukuranDasar, ukuran, isiWidget };
+  return { filter, baseMeasure, measure, widgetBody };
 }
 
-type BentukWidget = {
-  jenis: JenisWidget;
-  ukuran: unknown[];
+type WidgetShape = {
+  kind: WidgetKind;
+  measures: unknown[];
   x?: string | undefined;
-  kelompok?: string | undefined;
-  bandingkan?: string | undefined;
+  group_by?: string | undefined;
+  compare?: string | undefined;
 };
 
-/** Aturan antar field yang berlaku untuk spec tersimpan dan spec di template. */
-export function periksaBentukWidget(w: BentukWidget, ctx: z.RefinementCtx): void {
-  const salah = (path: string, message: string) =>
+/** Rules across fields, shared by stored specs and template specs. */
+export function checkWidgetShape(w: WidgetShape, ctx: z.RefinementCtx): void {
+  const fail = (path: string, message: string) =>
     ctx.addIssue({ code: 'custom', path: [path], message });
 
-  if (w.jenis === 'tabel') {
-    if (w.ukuran.length > 0) salah('ukuran', 'tabel tidak memakai ukuran');
+  if (w.kind === 'table') {
+    if (w.measures.length > 0) fail('measures', 'table takes no measures');
     return;
   }
-  if (w.ukuran.length === 0) salah('ukuran', `${w.jenis} butuh minimal satu ukuran`);
-  if (w.jenis === 'kpi') {
-    if (w.ukuran.length > 1) salah('ukuran', 'kpi hanya memakai satu ukuran');
-    if (w.kelompok !== undefined) salah('kelompok', 'kpi tidak memakai kelompok');
-    if (w.bandingkan !== undefined && w.x === undefined)
-      salah('x', 'bandingkan butuh kolom waktu di x');
+  if (w.measures.length === 0) fail('measures', `${w.kind} needs at least one measure`);
+  if (w.kind === 'kpi') {
+    if (w.measures.length > 1) fail('measures', 'kpi takes a single measure');
+    if (w.group_by !== undefined) fail('group_by', 'kpi takes no group_by');
+    if (w.compare !== undefined && w.x === undefined) fail('x', 'compare needs a time column in x');
     return;
   }
-  if (w.x === undefined) salah('x', `${w.jenis} butuh kolom x`);
-  if (w.bandingkan !== undefined) salah('bandingkan', 'bandingkan hanya untuk kpi');
-  if (w.kelompok !== undefined && w.ukuran.length > 1)
-    salah('kelompok', 'kelompok hanya bisa dipakai dengan satu ukuran');
-  if ((w.jenis === 'donut' || w.jenis === 'peringkat') && w.ukuran.length > 1)
-    salah('ukuran', `${w.jenis} hanya memakai satu ukuran`);
-  if ((w.jenis === 'donut' || w.jenis === 'peringkat') && w.kelompok !== undefined)
-    salah('kelompok', `${w.jenis} tidak memakai kelompok`);
+  if (w.x === undefined) fail('x', `${w.kind} needs x`);
+  if (w.compare !== undefined) fail('compare', 'compare is only for kpi');
+  if (w.group_by !== undefined && w.measures.length > 1)
+    fail('group_by', 'group_by only works with a single measure');
+  if ((w.kind === 'donut' || w.kind === 'ranking') && w.measures.length > 1)
+    fail('measures', `${w.kind} takes a single measure`);
+  if ((w.kind === 'donut' || w.kind === 'ranking') && w.group_by !== undefined)
+    fail('group_by', `${w.kind} takes no group_by`);
 }
 
-const skema = buatSkemaWidget(skemaKolomId);
+const schemas = createWidgetSchemas(columnIdSchema);
 
-export const skemaFilter = skema.filter;
-export type Filter = z.infer<typeof skemaFilter>;
+export const filterSchema = schemas.filter;
+export type Filter = z.infer<typeof filterSchema>;
 
-export const skemaUkuranDasar = skema.ukuranDasar;
-export type UkuranDasar = z.infer<typeof skemaUkuranDasar>;
+export const baseMeasureSchema = schemas.baseMeasure;
+export type BaseMeasure = z.infer<typeof baseMeasureSchema>;
 
-export const skemaUkuran = skema.ukuran;
-export type Ukuran = z.infer<typeof skemaUkuran>;
+export const measureSchema = schemas.measure;
+export type Measure = z.infer<typeof measureSchema>;
 
-export const skemaWidgetSpec = skema.isiWidget
+export const widgetSpecSchema = schemas.widgetBody
   .extend({ sheet_id: z.string().min(1) })
-  .superRefine(periksaBentukWidget);
-export type WidgetSpec = z.infer<typeof skemaWidgetSpec>;
+  .superRefine(checkWidgetShape);
+export type WidgetSpec = z.infer<typeof widgetSpecSchema>;

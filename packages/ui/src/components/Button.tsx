@@ -8,53 +8,53 @@ export const buttonVariants = cva(
   'inline-flex items-center justify-center gap-2 rounded-pill font-sans font-semibold no-underline transition-colors select-none aria-disabled:cursor-not-allowed disabled:cursor-not-allowed',
   {
     variants: {
-      varian: {
-        utama:
+      variant: {
+        primary:
           'bg-primary text-on-primary hover:bg-primary-hover hover:text-on-primary disabled:bg-surface-200 disabled:text-ink-muted',
-        sekunder:
+        secondary:
           'border border-line-strong bg-transparent text-ink hover:bg-surface-200 hover:text-ink disabled:border-line disabled:text-ink-muted',
         amber:
           'bg-amber text-on-amber hover:bg-amber/85 hover:text-on-amber disabled:bg-surface-200 disabled:text-ink-muted',
-        bahaya:
+        danger:
           'border border-danger bg-surface-000 text-danger hover:bg-surface-200 hover:text-danger disabled:border-line disabled:text-ink-muted',
       },
-      ukuran: {
-        // 48 px: tombol utama di layar. 44 px: tombol kecil. Keduanya memenuhi target sentuh.
+      size: {
+        // 48 px: main button on a screen. 44 px: small button. Both meet the touch target size.
         md: 'min-h-12 px-6 text-body',
         sm: 'min-h-11 px-4.5 text-label',
       },
     },
-    defaultVariants: { varian: 'utama', ukuran: 'md' },
+    defaultVariants: { variant: 'primary', size: 'md' },
   },
 );
 
-type ButtonDasar = VariantProps<typeof buttonVariants> & {
+type ButtonBase = VariantProps<typeof buttonVariants> & {
   ref?: Ref<HTMLButtonElement>;
 };
 
-export type ButtonProps = ButtonDasar &
+export type ButtonProps = ButtonBase &
   (
     | (ButtonHTMLAttributes<HTMLButtonElement> & {
         asChild?: false;
-        /** Saat true: tombol sibuk dan klik diabaikan, tapi tetap bisa difokus. */
-        memuat?: boolean;
-        /** Teks yang dibaca pembaca layar saat memuat. */
-        teksMemuat?: string;
+        /** When true: the button is busy and clicks are ignored, but it can still be focused. */
+        loading?: boolean;
+        /** Text read by screen readers while loading. */
+        loadingText?: string;
       })
     | (Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'disabled'> & {
-        /** Pakai elemen anak (misalnya Link) sebagai tombol. Tidak mendukung `disabled` dan `memuat`. */
+        /** Use the child element (for example Link) as the button. Does not support `disabled` and `loading`. */
         asChild: true;
-        memuat?: never;
+        loading?: never;
         disabled?: never;
-        teksMemuat?: never;
+        loadingText?: never;
       })
   );
 
 export function Button({
-  varian,
-  ukuran,
-  memuat = false,
-  teksMemuat = 'Sedang memuat',
+  variant,
+  size,
+  loading = false,
+  loadingText = 'Sedang memuat',
   asChild = false,
   className,
   children,
@@ -64,18 +64,18 @@ export function Button({
   ref,
   ...rest
 }: ButtonProps) {
-  const kelas = cn(buttonVariants({ varian, ukuran }), className);
+  const classes = cn(buttonVariants({ variant, size }), className);
 
   if (asChild) {
     return (
-      <Slot.Root ref={ref} className={kelas} onClick={onClick} {...rest}>
+      <Slot.Root ref={ref} className={classes} onClick={onClick} {...rest}>
         {children}
       </Slot.Root>
     );
   }
 
-  const tahan = (e: MouseEvent<HTMLButtonElement>) => {
-    if (memuat) {
+  const guard = (e: MouseEvent<HTMLButtonElement>) => {
+    if (loading) {
       e.preventDefault();
       return;
     }
@@ -86,20 +86,20 @@ export function Button({
     <button
       ref={ref}
       type={type}
-      className={kelas}
+      className={classes}
       disabled={disabled}
-      aria-busy={memuat || undefined}
-      aria-disabled={memuat || undefined}
-      onClick={tahan}
+      aria-busy={loading || undefined}
+      aria-disabled={loading || undefined}
+      onClick={guard}
       {...rest}
     >
-      {memuat ? (
+      {loading ? (
         <>
           <LoaderCircle
             aria-hidden="true"
             className="size-5 animate-spin motion-reduce:animate-none"
           />
-          <span className="sr-only">{teksMemuat}</span>
+          <span className="sr-only">{loadingText}</span>
         </>
       ) : null}
       {children}

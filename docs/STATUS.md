@@ -2,14 +2,14 @@
 
 Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKUSI.md`.
 
-**Posisi:** Gelombang 1, tahap 1B (1.3) di branch `gelombang-1`. 1A selesai: 1.6 dan 1.7 dicentang, 1.1 dan 1.2 terbukti lokal dan menunggu pengguna untuk bukti akhir.
+**Posisi:** Gelombang 1 di branch `gelombang-1`. Penggantian kode ke bahasa Inggris (K24) dan 1.3 selesai, belum di-commit. Semua agent memakai `sonnet` atau `haiku` (K23).
 
 ## Yang perlu diketahui
 
 - Supabase CLI 3.6 memakai `supabase/config.jsonc`, bukan `config.toml`
 - `auto_expose_new_tables` dimatikan, jadi setiap tabel butuh grant eksplisit
 - `routeTree.gen.ts` dibuat oleh build, jadi build dijalankan sebelum typecheck
-- `HasilDeteksi.baris` berisi nilai yang belum dikonversi. Konversi lewat `konversiNilai` di core, supaya pengguna bisa mengganti tipe kolom tanpa membaca ulang file
+- `DetectionResult.rows` berisi nilai yang belum dikonversi. Konversi lewat `convertValue` di core, supaya pengguna bisa mengganti tipe kolom tanpa membaca ulang file
 - Persen disimpan sebagai pecahan: 12,5% adalah 0.125
 - Id kolom unik per sheet (`c_...`), bukan global
 - Impor `z` di kontrak selalu dari `contracts/zod.ts`, yang mematikan JIT Zod demi CSP
@@ -17,17 +17,19 @@ Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKU
 - Sel tanggal yang juga berisi jam hanya menyimpan tanggalnya di MVP
 - Batas 100 ribu baris dihitung termasuk baris judul, dan hanya untuk sheet yang terlihat
 - xlsx 10 kolom: 50 ribu baris = 7,1 MB dan 1,6 detik, 100 ribu baris = 14,3 MB dan 3 detik (diukur di Node, bukan browser)
-- Tes: `pnpm test` (unit), `pnpm test:fungsi` (Deno), `pnpm test:browser` (DuckDB di tiga browser, sekitar 2,5 menit)
+- Tes: `pnpm test` (unit), `pnpm test:functions` (Deno), `pnpm test:browser` (DuckDB di tiga browser, sekitar 2,5 menit)
 - 1.1: unduhan pertama sekitar 9,1 MB. Cache file DuckDB dimatikan karena mencampur isi lama dan baru. `vectorFromArray` dan `tableFromArrays` dari Arrow dilarang karena memakai `new Function`
 - 1.2: start dingin 340 sampai 470 ms, CPU di bawah 0,7 detik. Bundel fungsi 30 MB mentah, dan batas Supabase belum pasti menghitung yang mana
 - `functions serve` mengambil alih kontainer edge runtime dan menghapusnya saat berhenti
+- `pnpm supabase test db` menguji skema, `pnpm test:integration` menguji `packages/api`. Keduanya butuh Docker dan tidak ikut `pnpm test`
+- `ai_usage`: secret key hanya boleh `select` dan `insert`. Jika fungsi `ai` perlu mengubah baris, tambah grant `update` beserta tesnya
 - Deploy wajib mengisi `VITE_SUPABASE_URL`, kalau tidak CSP memblokir Supabase
 
 ## Menunggu pengguna
 
 | Hal | Untuk |
 |---|---|
-| API key AI | Bukti akhir 1.2. Caranya di `supabase/README.md`, perintah `bukti asli` |
+| API key AI | Bukti akhir 1.2. Caranya di `supabase/README.md`, perintah `prove real` |
 | Akun Cloudflare | Bukti akhir 1.1 |
 | Akun Supabase | 4.4 |
 

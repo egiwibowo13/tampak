@@ -1,258 +1,256 @@
 import process from 'node:process';
 import { z } from 'zod';
-import { skemaGalat } from '../../../packages/core/src/contracts/galat.ts';
+import { errorBodySchema } from '../../../packages/core/src/contracts/errors.ts';
 import {
-  fetchKeTiruan,
-  JAWABAN_BAIK,
-  jalankanServerTiruan,
-  type Skenario,
-  TOKEN_TIRUAN,
-} from '../../scripts/uji-ai/server-tiruan.ts';
-import { mintaTerstruktur } from './ai.ts';
-import { GalatAi, type SebabGalatAi } from './galat-ai.ts';
-import { buatModel, MODEL, type Penyedia, skemaPenyedia, tebakPenyedia } from './providers.ts';
-import { assertEquals, assertRejects } from './uji.ts';
+  FAKE_TOKENS,
+  fetchToFake,
+  GOOD_ANSWER,
+  type Scenario,
+  startFakeServer,
+} from '../../scripts/prove-ai/fake-server.ts';
+import { requestStructured } from './ai.ts';
+import { AiError, type AiFailureReason } from './ai-errors.ts';
+import { createModel, guessProvider, MODELS, type Provider, providerSchema } from './providers.ts';
+import { assertEquals, assertRejects } from './test-utils.ts';
 
-const SEMUA = skemaPenyedia.options;
-const KEY: Record<Penyedia, string> = {
-  anthropic: 'sk-ant-api03-RAHASIA0anthropic',
-  openai: 'sk-proj-RAHASIA0openai',
-  gemini: 'AIzaRAHASIA0gemini',
-  deepseek: 'sk-RAHASIA0deepseek',
-  glm_global: 'RAHASIA0zai.abcdef',
-  glm_china: 'RAHASIA0bigmodel.abcdef',
-  openrouter: 'sk-or-v1-RAHASIA0openrouter',
+const ALL = providerSchema.options;
+const KEY: Record<Provider, string> = {
+  anthropic: 'sk-ant-api03-SECRET0anthropic',
+  openai: 'sk-proj-SECRET0openai',
+  gemini: 'AIzaSECRET0gemini',
+  deepseek: 'sk-SECRET0deepseek',
+  glm_global: 'SECRET0zai.abcdef',
+  glm_china: 'SECRET0bigmodel.abcdef',
+  openrouter: 'sk-or-v1-SECRET0openrouter',
 };
-const DATA = 'ISIDATA Tgl;Total;12/12/2026;50000';
+const DATA = 'DATACONTENT Tgl;Total;12/12/2026;50000';
 
-const skema = z.strictObject({
-  kolom: z
+const schema = z.strictObject({
+  columns: z
     .array(
       z.strictObject({
-        nama: z.string().min(1).max(200),
-        tipe: z.enum(['teks', 'angka', 'rupiah', 'persen', 'tanggal']),
-        peran: z.enum(['waktu', 'kategori', 'nilai', 'kunci', 'abaikan']),
-        nama_tampil: z.string().nullable(),
+        name: z.string().min(1).max(200),
+        type: z.enum(['text', 'number', 'rupiah', 'percent', 'date']),
+        role: z.enum(['time', 'category', 'value', 'key', 'ignore']),
+        display_name: z.string().nullable(),
       }),
     )
     .max(200),
 });
 
-async function jalankan(
-  penyedia: Penyedia,
-  skenario: Skenario,
-  batasWaktuMs?: number,
-  tingkat?: 'cepat' | 'kuat',
+async function run(
+  provider: Provider,
+  scenario: Scenario,
+  timeoutMs?: number,
+  tier?: 'fast' | 'strong',
 ) {
-  const server = jalankanServerTiruan();
+  const server = startFakeServer();
   try {
-    const siap = buatModel(
-      { penyedia, apiKey: KEY[penyedia], tingkat },
-      fetchKeTiruan(`http://127.0.0.1:${server.port}`, skenario),
+    const ready = createModel(
+      { provider, apiKey: KEY[provider], tier },
+      fetchToFake(`http://127.0.0.1:${server.port}`, scenario),
     );
-    const janji = mintaTerstruktur({
-      siap,
-      skema,
-      instruksi: 'ISIINSTRUKSI',
+    const promise = requestStructured({
+      ready,
+      schema,
+      instructions: 'INSTRUCTIONCONTENT',
       data: DATA,
-      batasWaktuMs,
+      timeoutMs,
     });
-    const hasil = await janji.then(
-      (nilai) => ({ nilai, galat: null }),
-      (galat: unknown) => ({ nilai: null, galat }),
+    const outcome = await promise.then(
+      (value) => ({ value, error: null }),
+      (error: unknown) => ({ value: null, error }),
     );
-    return { ...hasil, tercatat: server.tercatat };
+    return { ...outcome, recorded: server.recorded };
   } finally {
-    await server.tutup();
+    await server.close();
   }
 }
 
-/** Menangkap semua jalan keluar ke log, termasuk peringatan proses milik Node. */
-async function tangkapLog<T>(fn: () => Promise<T>): Promise<{ hasil: T; log: string }> {
-  const baris: string[] = [];
-  const asli = { ...console };
-  const peringatanAsli = process.emitWarning;
-  process.emitWarning = (isi: string | Error) => {
-    baris.push(String(isi));
+/** Captures every way out to the log, including Node process warnings. */
+async function captureLog<T>(fn: () => Promise<T>): Promise<{ result: T; log: string }> {
+  const lines: string[] = [];
+  const original = { ...console };
+  const originalWarning = process.emitWarning;
+  process.emitWarning = (content: string | Error) => {
+    lines.push(String(content));
   };
   for (const k of ['log', 'info', 'warn', 'error', 'debug', 'trace'] as const) {
-    console[k] = (...isi: unknown[]) => {
-      baris.push(
-        isi.map((i) => (typeof i === 'string' ? i : Deno.inspect(i, { depth: 20 }))).join(),
+    console[k] = (...content: unknown[]) => {
+      lines.push(
+        content.map((i) => (typeof i === 'string' ? i : Deno.inspect(i, { depth: 20 }))).join(),
       );
     };
   }
   try {
-    return { hasil: await fn(), log: baris.join('\n') };
+    return { result: await fn(), log: lines.join('\n') };
   } finally {
-    Object.assign(console, asli);
-    process.emitWarning = peringatanAsli;
+    Object.assign(console, original);
+    process.emitWarning = originalWarning;
   }
 }
 
-for (const penyedia of SEMUA) {
-  Deno.test(`${penyedia}: keluaran terstruktur tervalidasi dan token terhitung`, async () => {
-    const { nilai, galat, tercatat } = await jalankan(penyedia, 'baik');
-    assertEquals(galat, null);
-    assertEquals(nilai, { hasil: JAWABAN_BAIK, token: TOKEN_TIRUAN });
-    assertEquals(tercatat.length, 1);
-    const teks = `${tercatat[0]?.jalur} ${tercatat[0]?.teks}`;
-    assertEquals(teks.includes(MODEL[penyedia].cepat), true, 'model cepat terpakai');
-    assertEquals(teks.includes(KEY[penyedia]), false, 'key tidak ada di alamat atau badan');
+for (const provider of ALL) {
+  Deno.test(`${provider}: structured output is validated and tokens are counted`, async () => {
+    const { value, error, recorded } = await run(provider, 'good');
+    assertEquals(error, null);
+    assertEquals(value, { result: GOOD_ANSWER, tokens: FAKE_TOKENS });
+    assertEquals(recorded.length, 1);
+    const text = `${recorded[0]?.path} ${recorded[0]?.text}`;
+    assertEquals(text.includes(MODELS[provider].fast), true, 'fast model is used');
+    assertEquals(text.includes(KEY[provider]), false, 'key is not in the address or body');
   });
 
-  Deno.test(`${penyedia}: model kuat terpakai jika diminta`, async () => {
-    const { nilai, tercatat } = await jalankan(penyedia, 'baik', undefined, 'kuat');
-    assertEquals(nilai?.hasil, JAWABAN_BAIK);
-    const teks = `${tercatat[0]?.jalur} ${tercatat[0]?.teks}`;
-    assertEquals(teks.includes(MODEL[penyedia].kuat), true);
+  Deno.test(`${provider}: strong model is used when asked`, async () => {
+    const { value, recorded } = await run(provider, 'good', undefined, 'strong');
+    assertEquals(value?.result, GOOD_ANSWER);
+    const text = `${recorded[0]?.path} ${recorded[0]?.text}`;
+    assertEquals(text.includes(MODELS[provider].strong), true);
   });
 
-  Deno.test(`${penyedia}: jawaban salah diulang sekali lalu berhasil, token dijumlah`, async () => {
-    const { nilai, tercatat } = await jalankan(penyedia, 'salah_lalu_baik');
-    assertEquals(nilai?.hasil, JAWABAN_BAIK);
-    assertEquals(nilai?.token, { masuk: TOKEN_TIRUAN.masuk * 2, keluar: TOKEN_TIRUAN.keluar * 2 });
-    assertEquals(tercatat.length, 2);
+  Deno.test(`${provider}: a wrong answer is retried once, then succeeds, tokens are summed`, async () => {
+    const { value, recorded } = await run(provider, 'wrong_then_good');
+    assertEquals(value?.result, GOOD_ANSWER);
+    assertEquals(value?.tokens, { input: FAKE_TOKENS.input * 2, output: FAKE_TOKENS.output * 2 });
+    assertEquals(recorded.length, 2);
   });
 
-  const KASUS: [Skenario, SebabGalatAi, number][] = [
-    ['key_salah', 'key_ditolak', 1],
+  const CASES: [Scenario, AiFailureReason, number][] = [
+    ['wrong_key', 'key_rejected', 1],
     [
-      'akses_ditolak',
-      penyedia === 'anthropic' || penyedia === 'gemini' ? 'key_ditolak' : 'akses_ditolak',
+      'access_denied',
+      provider === 'anthropic' || provider === 'gemini' ? 'key_rejected' : 'access_denied',
       1,
     ],
-    ['kena_batas', 'kena_batas', 1],
-    ['saldo_habis', 'saldo_habis', 1],
-    ['galat_500', 'lainnya', 1],
-    ['badan_html', 'lainnya', 1],
-    ['redirect', 'alamat_ditolak', 1],
-    ['bukan_json', 'jawaban_tidak_valid', 2],
-    ['salah_skema', 'jawaban_tidak_valid', 2],
-    ['kosong', 'jawaban_tidak_valid', 2],
-    ['terpotong', 'jawaban_tidak_valid', 1],
-    ['lambat', 'waktu_habis', 1],
-    ['badan_lambat', 'waktu_habis', 1],
+    ['rate_limited', 'rate_limited', 1],
+    ['balance_exhausted', 'balance_exhausted', 1],
+    ['error_500', 'other', 1],
+    ['html_body', 'other', 1],
+    ['redirect', 'address_rejected', 1],
+    ['not_json', 'invalid_response', 2],
+    ['wrong_schema', 'invalid_response', 2],
+    ['empty', 'invalid_response', 2],
+    ['truncated', 'invalid_response', 1],
+    ['slow', 'timeout', 1],
+    ['slow_body', 'timeout', 1],
   ];
-  for (const [skenario, sebab, panggilan] of KASUS) {
-    Deno.test(`${penyedia}: ${skenario} menjadi ${sebab} tanpa bocor`, async () => {
-      const lambat = skenario.endsWith('lambat');
-      const mulai = performance.now();
-      const { hasil, log } = await tangkapLog(() =>
-        jalankan(penyedia, skenario, lambat ? 300 : undefined),
+  for (const [scenario, reason, calls] of CASES) {
+    Deno.test(`${provider}: ${scenario} becomes ${reason} without leaking`, async () => {
+      const slow = scenario.startsWith('slow');
+      const start = performance.now();
+      const { result, log } = await captureLog(() =>
+        run(provider, scenario, slow ? 300 : undefined),
       );
-      const { galat, tercatat } = hasil;
-      if (!(galat instanceof GalatAi)) throw new Error('harus GalatAi');
-      assertEquals(galat.rincian.sebab, sebab);
-      assertEquals(tercatat.length, panggilan, 'jumlah panggilan');
-      if (lambat) assertEquals(performance.now() - mulai < 2_000, true, 'berhenti tepat waktu');
+      const { error, recorded } = result;
+      if (!(error instanceof AiError)) throw new Error('must be AiError');
+      assertEquals(error.detail.reason, reason);
+      assertEquals(recorded.length, calls, 'number of calls');
+      if (slow) assertEquals(performance.now() - start < 2_000, true, 'stops on time');
 
-      const kode =
-        sebab === 'key_ditolak'
-          ? 'key_ditolak'
-          : sebab === 'jawaban_tidak_valid'
-            ? 'jawaban_ai_tidak_valid'
-            : 'penyedia_gagal';
-      assertEquals(skemaGalat.parse({ kode: galat.kode, pesan: galat.message }).kode, kode);
+      const code =
+        reason === 'key_rejected'
+          ? 'key_rejected'
+          : reason === 'invalid_response'
+            ? 'invalid_ai_response'
+            : 'provider_failed';
+      assertEquals(errorBodySchema.parse({ code: error.code, message: error.message }).code, code);
 
-      // Server tiruan memantulkan key dan isi permintaan di badan dan header galat.
-      const keluar = [Deno.inspect(galat, { depth: 20, showHidden: true }), galat.stack, log];
-      for (const teks of keluar) {
-        for (const rahasia of ['RAHASIA0', 'ISIDATA', 'ISIINSTRUKSI']) {
-          assertEquals(teks?.includes(rahasia), false, `${rahasia} bocor`);
+      // The fake server echoes the key and the request content in error bodies and headers.
+      const output = [Deno.inspect(error, { depth: 20, showHidden: true }), error.stack, log];
+      for (const text of output) {
+        for (const secret of ['SECRET0', 'DATACONTENT', 'INSTRUCTIONCONTENT']) {
+          assertEquals(text?.includes(secret), false, `${secret} leaked`);
         }
       }
-      assertEquals(galat.cause, undefined);
+      assertEquals(error.cause, undefined);
     });
   }
 }
 
-Deno.test('tidak ada yang tercetak ke log saat berhasil', async () => {
-  for (const penyedia of SEMUA) {
-    const { log } = await tangkapLog(() => jalankan(penyedia, 'baik'));
-    assertEquals(log, '', penyedia);
+Deno.test('nothing is printed to the log on success', async () => {
+  for (const provider of ALL) {
+    const { log } = await captureLog(() => run(provider, 'good'));
+    assertEquals(log, '', provider);
   }
 });
 
-Deno.test('alamat tidak bisa dibelokkan lewat variabel lingkungan milik SDK', async () => {
-  for (const nama of ['OPENAI_BASE_URL', 'ANTHROPIC_BASE_URL'])
-    Deno.env.set(nama, 'https://evil.com');
+Deno.test('the address cannot be redirected through SDK environment variables', async () => {
+  for (const name of ['OPENAI_BASE_URL', 'ANTHROPIC_BASE_URL'])
+    Deno.env.set(name, 'https://evil.com');
   try {
-    for (const penyedia of ['openai', 'anthropic'] as const) {
-      const { nilai } = await jalankan(penyedia, 'baik');
-      assertEquals(nilai?.hasil, JAWABAN_BAIK);
+    for (const provider of ['openai', 'anthropic'] as const) {
+      const { value } = await run(provider, 'good');
+      assertEquals(value?.result, GOOD_ANSWER);
     }
   } finally {
-    for (const nama of ['OPENAI_BASE_URL', 'ANTHROPIC_BASE_URL']) Deno.env.delete(nama);
+    for (const name of ['OPENAI_BASE_URL', 'ANTHROPIC_BASE_URL']) Deno.env.delete(name);
   }
 });
 
-Deno.test('penjaga alamat tetap aktif saat fetchDasar diganti', async () => {
-  Deno.env.set('AI_HOST_DIIZINKAN', 'openrouter.ai');
+Deno.test('the address guard stays active when baseFetch is replaced', async () => {
+  Deno.env.set('AI_ALLOWED_HOSTS', 'openrouter.ai');
   try {
-    const { galat, tercatat } = await jalankan('openai', 'baik');
-    assertEquals((galat as GalatAi).rincian?.sebab, 'alamat_ditolak');
-    assertEquals(tercatat.length, 0);
+    const { error, recorded } = await run('openai', 'good');
+    assertEquals((error as AiError).detail?.reason, 'address_rejected');
+    assertEquals(recorded.length, 0);
   } finally {
-    Deno.env.delete('AI_HOST_DIIZINKAN');
+    Deno.env.delete('AI_ALLOWED_HOSTS');
   }
 });
 
-Deno.test('K3: key sk- tanpa penanda lain tidak pernah dipilihkan', () => {
-  assertEquals(tebakPenyedia('sk-abcdef123456'), ['openai', 'deepseek']);
-  for (const penyedia of SEMUA) {
-    const tebakan = tebakPenyedia(KEY[penyedia]);
-    assertEquals(tebakan.length === 0 || tebakan.includes(penyedia), true, penyedia);
+Deno.test('K3: an sk- key with no other marker is never chosen for the user', () => {
+  assertEquals(guessProvider('sk-abcdef123456'), ['openai', 'deepseek']);
+  for (const provider of ALL) {
+    const guesses = guessProvider(KEY[provider]);
+    assertEquals(guesses.length === 0 || guesses.includes(provider), true, provider);
   }
 });
 
-Deno.test('key milik penyedia lain ditolak sebelum dikirim', async () => {
-  for (const penyedia of SEMUA) {
-    for (const lain of SEMUA) {
-      if (penyedia === lain || tebakPenyedia(KEY[lain]).length !== 1) continue;
-      const galat = await assertRejects(
-        async () => buatModel({ penyedia, apiKey: KEY[lain] }),
+Deno.test('a key that belongs to another provider is rejected before sending', async () => {
+  for (const provider of ALL) {
+    for (const other of ALL) {
+      if (provider === other || guessProvider(KEY[other]).length !== 1) continue;
+      const error = await assertRejects(
+        async () => createModel({ provider, apiKey: KEY[other] }),
         Error,
       );
-      assertEquals(galat.name, 'GalatTampak:key_ditolak', `${lain} ke ${penyedia}`);
-      assertEquals(Deno.inspect(galat).includes('RAHASIA0'), false);
+      assertEquals(error.name, 'AppError:key_rejected', `${other} to ${provider}`);
+      assertEquals(Deno.inspect(error).includes('SECRET0'), false);
     }
   }
 });
 
-Deno.test('key yang tidak aman di header ditolak tanpa menampilkan isinya', async () => {
-  for (const apiKey of [
-    '',
-    'pendek',
-    'RAHASIA0\r\nx-jahat: 1',
-    'RAHASIA0 spasi',
-    'R'.repeat(600),
-  ]) {
-    const galat = await assertRejects(
-      async () => buatModel({ penyedia: 'glm_global', apiKey }),
+Deno.test('a key that is unsafe in a header is rejected without showing its content', async () => {
+  for (const apiKey of ['', 'short', 'SECRET0\r\nx-evil: 1', 'SECRET0 space', 'S'.repeat(600)]) {
+    const error = await assertRejects(
+      async () => createModel({ provider: 'glm_global', apiKey }),
       Error,
     );
-    assertEquals(galat.name, 'GalatTampak:key_ditolak');
-    assertEquals(Deno.inspect(galat).includes('RAHASIA0'), false);
+    assertEquals(error.name, 'AppError:key_rejected');
+    assertEquals(Deno.inspect(error).includes('SECRET0'), false);
   }
 });
 
-Deno.test('versi paket sama di setiap deno.json, dan zod sama dengan workspace', async () => {
-  const baca = async (u: string) =>
+Deno.test('package versions match in every deno.json, and zod matches the workspace', async () => {
+  const read = async (u: string) =>
     JSON.parse(await Deno.readTextFile(new URL(u, import.meta.url)));
-  const acuan = (await baca('./deno.json')).imports as Record<string, string>;
-  const core = await baca('../../../packages/core/package.json');
-  assertEquals(acuan.zod, `npm:zod@${core.dependencies.zod}`);
+  const reference = (await read('./deno.json')).imports as Record<string, string>;
+  const core = await read('../../../packages/core/package.json');
+  assertEquals(reference.zod, `npm:zod@${core.dependencies.zod}`);
 
-  const daftar = ['../../scripts/uji-ai/supabase/functions/uji-ai/deno.json'];
+  const files = ['../../scripts/prove-ai/supabase/functions/prove-ai/deno.json'];
   for await (const f of Deno.readDir(new URL('..', import.meta.url))) {
-    if (f.isDirectory && !f.name.startsWith('_')) daftar.push(`../${f.name}/deno.json`);
+    if (f.isDirectory && !f.name.startsWith('_')) files.push(`../${f.name}/deno.json`);
   }
-  for (const berkas of daftar) {
-    for (const [nama, versi] of Object.entries((await baca(berkas)).imports as typeof acuan)) {
-      if (!versi.startsWith('npm:')) continue;
-      assertEquals(/@\d+\.\d+\.\d+$/.test(versi), true, `${berkas} ${nama} harus versi persis`);
-      if (acuan[nama]) assertEquals(versi, acuan[nama], `${berkas} ${nama}`);
+  for (const file of files) {
+    for (const [name, version] of Object.entries((await read(file)).imports as typeof reference)) {
+      if (!version.startsWith('npm:')) continue;
+      assertEquals(
+        /@\d+\.\d+\.\d+$/.test(version),
+        true,
+        `${file} ${name} must be an exact version`,
+      );
+      if (reference[name]) assertEquals(version, reference[name], `${file} ${name}`);
     }
   }
 });

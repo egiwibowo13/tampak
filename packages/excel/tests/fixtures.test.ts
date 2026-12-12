@@ -2,77 +2,77 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { skemaSheetMentah } from '@tampak/core';
+import { rawSheetSchema } from '@tampak/core';
 import { afterAll, describe, expect, it } from 'vitest';
 import * as XLSX from 'xlsx';
 import { readWorkbook } from '../src';
-import { berkas, ZONA_WAKTU } from './pembantu';
+import { TIME_ZONES, toFile } from './helpers';
 
 const FOLDER = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'fixtures');
-const TZ_AWAL = process.env.TZ;
+const TZ_BEFORE = process.env.TZ;
 afterAll(() => {
-  if (TZ_AWAL === undefined) delete process.env.TZ;
-  else process.env.TZ = TZ_AWAL;
+  if (TZ_BEFORE === undefined) delete process.env.TZ;
+  else process.env.TZ = TZ_BEFORE;
 });
 
-type Harapan = {
-  berkas: string;
-  jenis: string;
-  bacaan: {
-    sheet: {
-      nama: string;
-      indeks: number;
-      tersembunyi: boolean;
-      jumlah_baris: number;
-      gabungan: string[];
-      sel_awal: unknown[][];
-      gaya_awal: unknown[][];
-      sel_akhir: { mulai_baris: number; sel: unknown[][]; gaya: unknown[][] };
-      sidik: string;
-    }[];
-  };
+type ExpectedSheet = {
+  name: string;
+  index: number;
+  hidden: boolean;
+  row_count: number;
+  merges: string[];
+  head_cells: unknown[][];
+  head_styles: unknown[][];
+  tail: { start_row: number; cells: unknown[][]; styles: unknown[][] };
+  fingerprint: string;
 };
 
-const daftar = readdirSync(FOLDER).filter((f) => f.endsWith('.harapan.json'));
+type Expected = {
+  file: string;
+  kind: string;
+  reading: { sheets: ExpectedSheet[] };
+};
+
+const files = readdirSync(FOLDER).filter((f) => f.endsWith('.expected.json'));
 
 describe('fixture', () => {
-  it('ada lima fixture atau lebih', () => {
-    expect(daftar.length).toBeGreaterThanOrEqual(5);
+  it('has five fixtures or more', () => {
+    expect(files.length).toBeGreaterThanOrEqual(5);
   });
 
-  describe.each(daftar)('%s', (nama) => {
-    const harapan = JSON.parse(readFileSync(join(FOLDER, nama), 'utf8')) as Harapan;
-    const data = readFileSync(join(FOLDER, harapan.berkas));
+  describe.each(files)('%s', (name) => {
+    const expected = JSON.parse(readFileSync(join(FOLDER, name), 'utf8')) as Expected;
+    const data = readFileSync(join(FOLDER, expected.file));
 
-    it.each(ZONA_WAKTU)('hasil bacaan sesuai harapan dengan TZ %s', async (zona) => {
-      process.env.TZ = zona;
-      const hasil = await readWorkbook(berkas(data, harapan.berkas));
-      expect(hasil.map((s) => s.nama)).toEqual(harapan.bacaan.sheet.map((s) => s.nama));
+    it.each(TIME_ZONES)('reading matches expected with TZ %s', async (zone) => {
+      process.env.TZ = zone;
+      const result = await readWorkbook(toFile(data, expected.file));
+      expect(result.map((s) => s.name)).toEqual(expected.reading.sheets.map((s) => s.name));
 
-      hasil.forEach((s, i) => {
-        const h = harapan.bacaan.sheet[i] as Harapan['bacaan']['sheet'][number];
-        expect(skemaSheetMentah.safeParse(s).success).toBe(true);
-        expect(s.indeks).toBe(h.indeks);
-        expect(s.tersembunyi).toBe(h.tersembunyi);
-        expect(s.sel.length).toBe(h.jumlah_baris);
-        expect(s.gaya.length).toBe(h.jumlah_baris);
+      result.forEach((s, i) => {
+        const h = expected.reading.sheets[i] as ExpectedSheet;
+        expect(rawSheetSchema.safeParse(s).success).toBe(true);
+        expect(s.index).toBe(h.index);
+        expect(s.hidden).toBe(h.hidden);
+        expect(s.cells.length).toBe(h.row_count);
+        expect(s.styles.length).toBe(h.row_count);
         expect(
-          s.gabungan.map((g) =>
+          s.merges.map((g) =>
             XLSX.utils.encode_range({
-              s: { r: g.baris_awal, c: g.kolom_awal },
-              e: { r: g.baris_akhir, c: g.kolom_akhir },
+              s: { r: g.row_start, c: g.col_start },
+              e: { r: g.row_end, c: g.col_end },
             }),
           ),
-        ).toEqual(h.gabungan);
-        expect(s.sel.slice(0, h.sel_awal.length)).toEqual(h.sel_awal);
-        expect(s.gaya.slice(0, h.gaya_awal.length)).toEqual(h.gaya_awal);
-        expect(s.sel.slice(h.sel_akhir.mulai_baris - 1)).toEqual(h.sel_akhir.sel);
-        expect(s.gaya.slice(h.sel_akhir.mulai_baris - 1)).toEqual(h.sel_akhir.gaya);
-        // Seluruh isi sheet, bukan hanya contoh.
-        const sidik = createHash('sha256')
-          .update(JSON.stringify({ sel: s.sel, gaya: s.gaya }))
+        ).toEqual(h.merges);
+        expect(s.cells.slice(0, h.head_cells.length)).toEqual(h.head_cells);
+        expect(s.styles.slice(0, h.head_styles.length)).toEqual(h.head_styles);
+        expect(s.cells.slice(h.tail.start_row - 1)).toEqual(h.tail.cells);
+        expect(s.styles.slice(h.tail.start_row - 1)).toEqual(h.tail.styles);
+        // The whole sheet, not only the samples.
+        const fingerprint = createHash('sha256')
+          .update(JSON.stringify({ cells: s.cells, styles: s.styles }))
           .digest('hex');
-        expect(sidik).toBe(h.sidik);
+        expect(fingerprint).toBe(h.fingerprint);
       });
     });
   });

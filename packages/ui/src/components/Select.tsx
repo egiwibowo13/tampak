@@ -6,18 +6,18 @@ import { cn } from '../lib/cn';
 export type SelectOption = { value: string; label: string; disabled?: boolean };
 
 export type SelectProps = {
-  /** Label wajib. Dibaca pembaca layar walaupun disembunyikan. */
+  /** Required label. Screen readers read it even when it is hidden. */
   label: string;
-  sembunyikanLabel?: boolean;
+  hideLabel?: boolean;
   options: SelectOption[];
   value?: string;
   onValueChange?: (value: string) => void;
   placeholder?: string;
-  petunjuk?: string;
-  /** Pesan galat: apa yang terjadi dan apa yang harus dilakukan. */
-  galat?: string;
-  /** "perhatian": tepi amber 2 px, untuk pilihan yang perlu dicek pengguna. */
-  nada?: 'normal' | 'perhatian';
+  hint?: string;
+  /** Error message: what happened and what to do. */
+  error?: string;
+  /** "attention": 2 px amber border, for choices the user should check. */
+  tone?: 'normal' | 'attention';
   disabled?: boolean;
   name?: string;
   id?: string;
@@ -26,46 +26,41 @@ export type SelectProps = {
 
 export function Select({
   label,
-  sembunyikanLabel,
+  hideLabel,
   options,
   value,
   onValueChange,
   placeholder = 'Pilih salah satu',
-  petunjuk,
-  galat,
-  nada = 'normal',
+  hint,
+  error,
+  tone = 'normal',
   disabled,
   name,
   id,
   className,
 }: SelectProps) {
-  const otomatis = useId();
-  const selectId = id ?? otomatis;
-  const petunjukId = `${selectId}-petunjuk`;
-  const galatId = `${selectId}-galat`;
-  const deskripsi = [galat ? galatId : null, petunjuk ? petunjukId : null]
-    .filter(Boolean)
-    .join(' ');
+  const autoId = useId();
+  const selectId = id ?? autoId;
+  const hintId = `${selectId}-hint`;
+  const errorId = `${selectId}-error`;
+  const describedBy = [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(' ');
 
   return (
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
-      <label
-        htmlFor={selectId}
-        className={cn('text-label text-ink', sembunyikanLabel && 'sr-only')}
-      >
+      <label htmlFor={selectId} className={cn('text-label text-ink', hideLabel && 'sr-only')}>
         {label}
       </label>
       <RadixSelect.Root value={value} onValueChange={onValueChange} disabled={disabled} name={name}>
         <RadixSelect.Trigger
           id={selectId}
-          aria-invalid={galat ? true : undefined}
-          aria-describedby={deskripsi || undefined}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy || undefined}
           className={cn(
             'inline-flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-md bg-surface-000 px-3 font-sans text-small text-ink',
             'data-[placeholder]:text-ink-muted disabled:cursor-not-allowed disabled:bg-surface-200 disabled:text-ink-muted',
-            galat
+            error
               ? 'border-2 border-danger'
-              : nada === 'perhatian'
+              : tone === 'attention'
                 ? 'border-2 border-focus'
                 : 'border border-line-strong',
           )}
@@ -99,14 +94,14 @@ export function Select({
           </RadixSelect.Content>
         </RadixSelect.Portal>
       </RadixSelect.Root>
-      {galat ? (
-        <p id={galatId} className="m-0 text-[13px] leading-5 text-danger">
-          {galat}
+      {error ? (
+        <p id={errorId} className="m-0 text-[13px] leading-5 text-danger">
+          {error}
         </p>
       ) : null}
-      {petunjuk ? (
-        <p id={petunjukId} className="m-0 text-[13px] leading-5 text-ink-muted">
-          {petunjuk}
+      {hint ? (
+        <p id={hintId} className="m-0 text-[13px] leading-5 text-ink-muted">
+          {hint}
         </p>
       ) : null}
     </div>

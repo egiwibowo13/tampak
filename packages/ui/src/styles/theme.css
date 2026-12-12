@@ -1,6 +1,6 @@
-/* Token dari design/tokens.json, tema Terang. Dicek oleh theme.test.ts supaya tidak melenceng.
-   Blok spacing sengaja tidak disalin (plan 2.1 nomor 4): pakai skala bawaan Tailwind.
-   Tema Malam belum aktif. Nanti cukup menimpa --color-* dan --shadow-* di bawah selector tema. */
+/* Tokens from design/tokens.json, light theme. Checked by theme.test.ts so they do not drift.
+   The spacing block is intentionally not copied (plan 2.1 item 4): use Tailwind's default scale.
+   The night theme is not active yet. Later it is enough to override --color-* and --shadow-* under a theme selector. */
 @theme {
   --color-*: initial;
   --color-surface-000: #ffffff;

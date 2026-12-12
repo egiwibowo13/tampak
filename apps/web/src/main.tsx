@@ -12,10 +12,10 @@ declare module '@tanstack/react-router' {
   }
 }
 
-const akar = document.getElementById('root');
-if (!akar) throw new Error('Elemen #root tidak ada di index.html');
+const rootElement = document.getElementById('root');
+if (!rootElement) throw new Error('Element #root is missing from index.html');
 
-createRoot(akar).render(
+createRoot(rootElement).render(
   <StrictMode>
     <RouterProvider router={router} />
   </StrictMode>,

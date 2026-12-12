@@ -1,120 +1,118 @@
 import { describe, expect, it } from 'vitest';
 import {
-  bacaGalat,
-  GalatTampak,
-  kunciDipakai,
-  skemaFilter,
-  skemaHasilWidget,
-  skemaKolomId,
-  skemaTemplate,
-  skemaUkuran,
-  skemaWidgetSpec,
-} from './index';
+  AppError,
+  columnIdSchema,
+  filterSchema,
+  measureSchema,
+  readAppError,
+  templateSchema,
+  usedKeys,
+  widgetResultSchema,
+  widgetSpecSchema,
+} from './index.ts';
 
 const kpi = {
-  versi: 1,
-  jenis: 'kpi',
-  judul: 'Omzet',
+  version: 1,
+  kind: 'kpi',
+  title: 'Omzet',
   sheet_id: 's1',
-  ukuran: [{ hitung: 'jumlah', kolom: 'c_total' }],
+  measures: [{ agg: 'sum', column: 'c_total' }],
 };
 
-describe('kolom id', () => {
-  it.each(['c_1', 'c_total', 'c_0f9a'])('menerima %s', (id) => {
-    expect(skemaKolomId.safeParse(id).success).toBe(true);
+describe('column id', () => {
+  it.each(['c_1', 'c_total', 'c_0f9a'])('accepts %s', (id) => {
+    expect(columnIdSchema.safeParse(id).success).toBe(true);
   });
-  it.each(['total', 'c_', 'c_a"b', 'c_a b', 'c_A', 'c_1; drop table x'])('menolak %s', (id) => {
-    expect(skemaKolomId.safeParse(id).success).toBe(false);
+  it.each(['total', 'c_', 'c_a"b', 'c_a b', 'c_A', 'c_1; drop table x'])('rejects %s', (id) => {
+    expect(columnIdSchema.safeParse(id).success).toBe(false);
   });
 });
 
 describe('filter', () => {
   it.each([
-    { kolom: 'c_1', op: 'salah_satu', nilai: ['Jakarta'] },
-    { kolom: 'c_1', op: 'antara', dari: '2026-11-01', sampai: '2026-11-30' },
-    { kolom: 'c_1', op: 'lte', nilai: 10 },
-    { kolom: 'c_1', op: 'lte', kolom_pembanding: 'c_2' },
-  ])('menerima $op', (f) => {
-    expect(skemaFilter.parse(f)).toEqual(f);
+    { column: 'c_1', op: 'in', values: ['Jakarta'] },
+    { column: 'c_1', op: 'between', from: '2026-11-01', to: '2026-11-30' },
+    { column: 'c_1', op: 'lte', value: 10 },
+    { column: 'c_1', op: 'lte', other_column: 'c_2' },
+  ])('accepts $op', (f) => {
+    expect(filterSchema.parse(f)).toEqual(f);
   });
-  it('menolak pembanding ganda dan daftar kosong', () => {
+  it('rejects two comparison targets and an empty list', () => {
     expect(
-      skemaFilter.safeParse({ kolom: 'c_1', op: 'lte', nilai: 1, kolom_pembanding: 'c_2' }).success,
+      filterSchema.safeParse({ column: 'c_1', op: 'lte', value: 1, other_column: 'c_2' }).success,
     ).toBe(false);
-    expect(skemaFilter.safeParse({ kolom: 'c_1', op: 'salah_satu', nilai: [] }).success).toBe(
-      false,
-    );
+    expect(filterSchema.safeParse({ column: 'c_1', op: 'in', values: [] }).success).toBe(false);
   });
 });
 
-describe('ukuran', () => {
-  it('menerima rasio satu tingkat, menolak yang bersarang', () => {
-    const dasar = { hitung: 'jumlah_baris' };
-    const rasio = { hitung: 'rasio', a: dasar, b: dasar };
-    expect(skemaUkuran.safeParse(rasio).success).toBe(true);
-    expect(skemaUkuran.safeParse({ hitung: 'rasio', a: rasio, b: dasar }).success).toBe(false);
+describe('measure', () => {
+  it('accepts a one level ratio, rejects a nested one', () => {
+    const base = { agg: 'count' };
+    const ratio = { agg: 'ratio', a: base, b: base };
+    expect(measureSchema.safeParse(ratio).success).toBe(true);
+    expect(measureSchema.safeParse({ agg: 'ratio', a: ratio, b: base }).success).toBe(false);
   });
 });
 
 describe('WidgetSpec', () => {
-  it('menerima kpi dan mempertahankan isinya', () => {
-    expect(skemaWidgetSpec.parse(kpi)).toEqual(kpi);
+  it('accepts a kpi and keeps its content', () => {
+    expect(widgetSpecSchema.parse(kpi)).toEqual(kpi);
   });
   it.each([
-    ['jenis fase 3', { ...kpi, jenis: 'heatmap' }],
-    ['field asing seperti sql', { ...kpi, sql: 'select 1' }],
-    ['kpi dengan dua ukuran', { ...kpi, ukuran: [...kpi.ukuran, ...kpi.ukuran] }],
-    ['kpi tanpa ukuran', { ...kpi, ukuran: [] }],
-    ['bandingkan tanpa kolom waktu', { ...kpi, bandingkan: 'periode_lalu' }],
-    ['garis tanpa x', { ...kpi, jenis: 'garis' }],
-    ['tabel dengan ukuran', { ...kpi, jenis: 'tabel' }],
-    ['batas 0', { ...kpi, batas: 0 }],
+    ['a phase 3 kind', { ...kpi, kind: 'heatmap' }],
+    ['unknown fields such as sql', { ...kpi, sql: 'select 1' }],
+    ['a kpi with two measures', { ...kpi, measures: [...kpi.measures, ...kpi.measures] }],
+    ['a kpi without measures', { ...kpi, measures: [] }],
+    ['compare without a time column', { ...kpi, compare: 'previous_period' }],
+    ['a line without x', { ...kpi, kind: 'line' }],
+    ['a table with measures', { ...kpi, kind: 'table' }],
+    ['limit 0', { ...kpi, limit: 0 }],
     [
-      'kelompok dengan dua ukuran',
+      'group_by with two measures',
       {
         ...kpi,
-        jenis: 'batang',
+        kind: 'bar',
         x: 'c_1',
-        kelompok: 'c_2',
-        ukuran: [...kpi.ukuran, ...kpi.ukuran],
+        group_by: 'c_2',
+        measures: [...kpi.measures, ...kpi.measures],
       },
     ],
-  ])('menolak %s', (_nama, spec) => {
-    expect(skemaWidgetSpec.safeParse(spec).success).toBe(false);
+  ])('rejects %s', (_name, spec) => {
+    expect(widgetSpecSchema.safeParse(spec).success).toBe(false);
   });
 });
 
 describe('template', () => {
   const template = {
     id: 'stok-gudang',
-    versi: 1,
-    nama: 'Stok gudang',
-    bidang: 'Stok',
-    deskripsi: 'Barang yang hampir habis.',
-    kolom: [
-      { kunci: 'stok', nama: 'Stok', tipe: 'angka', peran: 'nilai', wajib: true },
-      { kunci: 'minimum', nama: 'Minimum', tipe: 'angka', peran: 'nilai', wajib: false },
+    version: 1,
+    name: 'Stok gudang',
+    industry: 'Stok',
+    description: 'Barang yang hampir habis.',
+    columns: [
+      { key: 'stock', name: 'Stok', type: 'number', role: 'value', required: true },
+      { key: 'minimum', name: 'Minimum', type: 'number', role: 'value', required: false },
     ],
     dashboard: {
-      halaman: [
+      pages: [
         {
-          judul: 'Ringkasan',
-          widget: [
+          title: 'Ringkasan',
+          widgets: [
             {
-              versi: 1,
-              jenis: 'kpi',
-              judul: 'Stok menipis',
-              ukuran: [
+              version: 1,
+              kind: 'kpi',
+              title: 'Stok menipis',
+              measures: [
                 {
-                  hitung: 'jumlah_baris',
-                  filter: [{ kolom: 'stok', op: 'lte', kolom_pembanding: 'minimum' }],
+                  agg: 'count',
+                  filters: [{ column: 'stock', op: 'lte', other_column: 'minimum' }],
                 },
               ],
-              cadangan: {
-                versi: 1,
-                jenis: 'kpi',
-                judul: 'Total stok',
-                ukuran: [{ hitung: 'jumlah', kolom: 'stok' }],
+              fallback: {
+                version: 1,
+                kind: 'kpi',
+                title: 'Total stok',
+                measures: [{ agg: 'sum', column: 'stock' }],
               },
             },
           ],
@@ -123,45 +121,45 @@ describe('template', () => {
     },
   };
 
-  it('menerima template dengan cadangan', () => {
-    expect(skemaTemplate.safeParse(template).error).toBeUndefined();
+  it('accepts a template with a fallback', () => {
+    expect(templateSchema.safeParse(template).error).toBeUndefined();
   });
-  it('menemukan kolom pembanding di dalam filter ukuran', () => {
-    const t = skemaTemplate.parse(template);
-    const w = t.dashboard.halaman[0]?.widget[0];
-    expect(w && kunciDipakai(w)).toEqual(['stok', 'minimum']);
+  it('finds the compared column inside a measure filter', () => {
+    const t = templateSchema.parse(template);
+    const w = t.dashboard.pages[0]?.widgets[0];
+    expect(w && usedKeys(w)).toEqual(['stock', 'minimum']);
   });
-  it('menolak widget yang merujuk kolom di luar template', () => {
-    const salah = { ...template, kolom: [template.kolom[0]] };
-    expect(skemaTemplate.safeParse(salah).error?.issues[0]?.message).toContain('minimum');
+  it('rejects a widget that uses a column outside the template', () => {
+    const broken = { ...template, columns: [template.columns[0]] };
+    expect(templateSchema.safeParse(broken).error?.issues[0]?.message).toContain('minimum');
   });
-  it('menolak kunci kembar', () => {
-    const kembar = { ...template, kolom: [...template.kolom, template.kolom[0]] };
-    expect(skemaTemplate.safeParse(kembar).success).toBe(false);
-  });
-});
-
-describe('HasilWidget', () => {
-  it('menerima null sebagai belum ada data', () => {
-    const hasil = { bentuk: 'angka', nilai: null, pembanding: null };
-    expect(skemaHasilWidget.parse(hasil)).toEqual(hasil);
-  });
-  it('menolak NaN dan Infinity', () => {
-    for (const nilai of [Number.NaN, Number.POSITIVE_INFINITY])
-      expect(skemaHasilWidget.safeParse({ bentuk: 'angka', nilai, pembanding: null }).success).toBe(
-        false,
-      );
+  it('rejects duplicate keys', () => {
+    const duplicate = { ...template, columns: [...template.columns, template.columns[0]] };
+    expect(templateSchema.safeParse(duplicate).success).toBe(false);
   });
 });
 
-describe('galat', () => {
-  it('kode tetap terbaca setelah melewati batas worker', () => {
-    const asli = new GalatTampak('file_terkunci', 'File ini terkunci kata sandi.');
-    const tiruan = Object.assign(new Error(asli.message), { name: asli.name });
-    expect(bacaGalat(tiruan)).toEqual({ kode: 'file_terkunci', pesan: asli.message });
+describe('WidgetResult', () => {
+  it('accepts null as no data', () => {
+    const result = { shape: 'number', value: null, comparison: null };
+    expect(widgetResultSchema.parse(result)).toEqual(result);
   });
-  it('mengabaikan galat lain', () => {
-    expect(bacaGalat(new Error('x'))).toBeNull();
-    expect(bacaGalat('x')).toBeNull();
+  it('rejects NaN and Infinity', () => {
+    for (const value of [Number.NaN, Number.POSITIVE_INFINITY])
+      expect(
+        widgetResultSchema.safeParse({ shape: 'number', value, comparison: null }).success,
+      ).toBe(false);
+  });
+});
+
+describe('errors', () => {
+  it('keeps the code across the worker boundary', () => {
+    const original = new AppError('file_locked', 'File ini terkunci kata sandi.');
+    const copy = Object.assign(new Error(original.message), { name: original.name });
+    expect(readAppError(copy)).toEqual({ code: 'file_locked', message: original.message });
+  });
+  it('ignores other errors', () => {
+    expect(readAppError(new Error('x'))).toBeNull();
+    expect(readAppError('x')).toBeNull();
   });
 });

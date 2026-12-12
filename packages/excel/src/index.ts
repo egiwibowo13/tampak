@@ -1,3 +1,3 @@
-export { bacaByte, readWorkbook } from './baca';
-export type { HasilJenis, Jenis } from './jenis';
-export { tentukanJenis } from './jenis';
+export type { FileKind, FileKindResult } from './kind';
+export { detectFileKind } from './kind';
+export { readBytes, readWorkbook } from './read';

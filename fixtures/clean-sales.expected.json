@@ -1,0 +1,349 @@
+{
+  "version": 1,
+  "file": "clean-sales.xlsx",
+  "kind": "xlsx",
+  "pattern": "Clean table from A1, one header row, formula with a stored result, date and rupiah formats, codes with a leading zero, !ref much larger than the content",
+  "notes": [
+    "!ref in the file is A1:J400, the actual content is A1:G301",
+    "Total is the formula ROUND(D*E*(1-F)): the reader must use its last result",
+    "Sum of all Total: 21073400"
+  ],
+  "reading": {
+    "sheets": [
+      {
+        "name": "Penjualan",
+        "index": 0,
+        "hidden": false,
+        "row_count": 301,
+        "merges": [],
+        "head_cells": [
+          [
+            "Tanggal",
+            "Kode",
+            "Produk",
+            "Qty",
+            "Harga",
+            "Diskon",
+            "Total"
+          ],
+          [
+            "2026-09-01",
+            "KP-003",
+            "Teh Tarik",
+            1,
+            14000,
+            0,
+            14000
+          ],
+          [
+            "2026-09-01",
+            "SN-100",
+            "Kentang Goreng",
+            2,
+            16000,
+            0,
+            32000
+          ],
+          [
+            "2026-09-01",
+            "P0012",
+            "Paket Hemat Berdua",
+            3,
+            45000,
+            0,
+            135000
+          ],
+          [
+            "2026-09-01",
+            "KP-001",
+            "Kopi Susu Gula Aren",
+            4,
+            18000,
+            0.05,
+            68400
+          ],
+          [
+            "2026-09-02",
+            "SN-100",
+            "Kentang Goreng",
+            3,
+            16000,
+            0,
+            48000
+          ],
+          [
+            "2026-09-02",
+            "KP-001",
+            "Kopi Susu Gula Aren",
+            4,
+            18000,
+            0,
+            72000
+          ],
+          [
+            "2026-09-02",
+            "SN-100",
+            "Kentang Goreng",
+            3,
+            16000,
+            0,
+            48000
+          ],
+          [
+            "2026-09-03",
+            "SN-100",
+            "Kentang Goreng",
+            3,
+            16000,
+            0,
+            48000
+          ],
+          [
+            "2026-09-03",
+            "KP-001",
+            "Kopi Susu Gula Aren",
+            1,
+            18000,
+            0,
+            18000
+          ],
+          [
+            "2026-09-03",
+            "MK-010",
+            "Roti Bakar Cokelat",
+            2,
+            22000,
+            0.05,
+            41800
+          ],
+          [
+            "2026-09-03",
+            "MK-011",
+            "Nasi Goreng Kampung",
+            2,
+            28000,
+            0,
+            56000
+          ]
+        ],
+        "head_styles": [
+          [
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "date",
+            "general",
+            "general",
+            "general",
+            "currency",
+            "percent",
+            "currency"
+          ],
+          [
+            "date",
+            "general",
+            "general",
+            "general",
+            "currency",
+            "percent",
+            "currency"
+          ],
+          [
+            "date",
+            "general",
+            "general",
+            "general",
+            "currency",
+            "percent",
+            "currency"
+          ],
+          [
+            "date",
+            "general",
+            "general",
+            "general",
+            "currency",
+            "percent",
+            "currency"
+          ],
+          [
+            "date",
+            "general",
+            "general",
+            "general",
+            "currency",
+            "percent",
+            "currency"
+          ],
+          [
+            "date",
+            "general",
+            "general",
+            "general",
+            "currency",
+            "percent",
+            "currency"
+          ],
+          [
+            "date",
+            "general",
+            "general",
+            "general",
+            "currency",
+            "percent",
+            "currency"
+          ],
+          [
+            "date",
+            "general",
+            "general",
+            "general",
+            "currency",
+            "percent",
+            "currency"
+          ],
+          [
+            "date",
+            "general",
+            "general",
+            "general",
+            "currency",
+            "percent",
+            "currency"
+          ],
+          [
+            "date",
+            "general",
+            "general",
+            "general",
+            "currency",
+            "percent",
+            "currency"
+          ],
+          [
+            "date",
+            "general",
+            "general",
+            "general",
+            "currency",
+            "percent",
+            "currency"
+          ]
+        ],
+        "tail": {
+          "start_row": 299,
+          "cells": [
+            [
+              "2026-11-27",
+              "SN-100",
+              "Kentang Goreng",
+              2,
+              16000,
+              0,
+              32000
+            ],
+            [
+              "2026-11-27",
+              "KP-001",
+              "Kopi Susu Gula Aren",
+              4,
+              18000,
+              0.1,
+              64800
+            ],
+            [
+              "2026-11-27",
+              "KP-003",
+              "Teh Tarik",
+              2,
+              14000,
+              0,
+              28000
+            ]
+          ],
+          "styles": [
+            [
+              "date",
+              "general",
+              "general",
+              "general",
+              "currency",
+              "percent",
+              "currency"
+            ],
+            [
+              "date",
+              "general",
+              "general",
+              "general",
+              "currency",
+              "percent",
+              "currency"
+            ],
+            [
+              "date",
+              "general",
+              "general",
+              "general",
+              "currency",
+              "percent",
+              "currency"
+            ]
+          ]
+        },
+        "fingerprint": "916b91cb96f2a864f697800a5d580e80ee47cdf8dbed16129b8433b2d7147a65"
+      }
+    ]
+  },
+  "detection": {
+    "main_sheet": "Penjualan",
+    "area": "A1:G301",
+    "header_row": 1,
+    "header_row_count": 1,
+    "data_row_count": 300,
+    "columns": [
+      {
+        "source_column": "A",
+        "original_name": "Tanggal",
+        "type": "date"
+      },
+      {
+        "source_column": "B",
+        "original_name": "Kode",
+        "type": "text"
+      },
+      {
+        "source_column": "C",
+        "original_name": "Produk",
+        "type": "text"
+      },
+      {
+        "source_column": "D",
+        "original_name": "Qty",
+        "type": "number"
+      },
+      {
+        "source_column": "E",
+        "original_name": "Harga",
+        "type": "rupiah"
+      },
+      {
+        "source_column": "F",
+        "original_name": "Diskon",
+        "type": "percent"
+      },
+      {
+        "source_column": "G",
+        "original_name": "Total",
+        "type": "rupiah"
+      }
+    ],
+    "discarded": []
+  }
+}

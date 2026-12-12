@@ -1,33 +1,33 @@
-import { BATAS, type GayaSel, type NilaiSel, type SheetMentah, uraiCsv } from '@tampak/core';
-import { galat } from './galat';
+import { type CellStyle, type CellValue, LIMITS, parseCsv, type RawSheet } from '@tampak/core';
+import { fileError } from './errors';
 
-/** Semua sel CSV tetap teks mentah. Menafsirkan angka dan tanggal adalah tugas deteksi. */
-export function csvKeSheet(teks: string, nama: string): SheetMentah {
-  const { baris } = uraiCsv(teks);
-  const sel: NilaiSel[][] = [];
-  const gaya: (GayaSel | null)[][] = [];
-  let terakhir = 0;
+/** Every CSV cell stays raw text. Reading numbers and dates is the job of detection. */
+export function csvToSheet(text: string, name: string): RawSheet {
+  const { rows } = parseCsv(text);
+  const cells: CellValue[][] = [];
+  const styles: (CellStyle | null)[][] = [];
+  let last = 0;
 
-  for (let r = 0; r < baris.length; r++) {
-    const sumber = baris[r] as string[];
-    const nilai: NilaiSel[] = [];
-    const g: (GayaSel | null)[] = [];
-    let akhir = -1;
-    for (let c = 0; c < sumber.length; c++) {
-      const v = sumber[c] as string;
-      const isi = v.trim() === '' ? null : v;
-      nilai.push(isi);
-      g.push(isi === null ? null : 'umum');
-      if (isi !== null) akhir = c;
+  for (let r = 0; r < rows.length; r++) {
+    const source = rows[r] as string[];
+    const values: CellValue[] = [];
+    const rowStyles: (CellStyle | null)[] = [];
+    let end = -1;
+    for (let c = 0; c < source.length; c++) {
+      const v = source[c] as string;
+      const content = v.trim() === '' ? null : v;
+      values.push(content);
+      rowStyles.push(content === null ? null : 'general');
+      if (content !== null) end = c;
     }
-    nilai.length = akhir + 1;
-    g.length = akhir + 1;
-    if (akhir >= 0) terakhir = r + 1;
-    sel.push(nilai);
-    gaya.push(g);
+    values.length = end + 1;
+    rowStyles.length = end + 1;
+    if (end >= 0) last = r + 1;
+    cells.push(values);
+    styles.push(rowStyles);
   }
-  sel.length = terakhir;
-  gaya.length = terakhir;
-  if (terakhir > BATAS.jumlahBaris) throw galat.terlaluBanyakBaris(nama);
-  return { nama, indeks: 0, tersembunyi: false, sel, gaya, gabungan: [] };
+  cells.length = last;
+  styles.length = last;
+  if (last > LIMITS.rowCount) throw fileError.tooManyRows(name);
+  return { name, index: 0, hidden: false, cells, styles, merges: [] };
 }

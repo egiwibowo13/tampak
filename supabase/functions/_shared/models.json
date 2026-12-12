@@ -1,9 +1,9 @@
 {
-  "anthropic": { "cepat": "claude-haiku-5-5", "kuat": "claude-opus-5-5" },
-  "openai": { "cepat": "gpt-6-luna", "kuat": "gpt-6.3-astra" },
-  "gemini": { "cepat": "gemini-3.5-flash-lite", "kuat": "gemini-4-hydrogen" },
-  "deepseek": { "cepat": "deepseek-flash", "kuat": "deepseek-v4-pro" },
-  "glm_global": { "cepat": "glm-5.3-flash", "kuat": "glm-5.4" },
-  "glm_china": { "cepat": "glm-5.3-flash", "kuat": "glm-5.4" },
-  "openrouter": { "cepat": "openai/gpt-6-luna", "kuat": "anthropic/claude-opus-5.5" }
+  "anthropic": { "fast": "claude-haiku-5-5", "strong": "claude-opus-5-5" },
+  "openai": { "fast": "gpt-6-luna", "strong": "gpt-6.3-astra" },
+  "gemini": { "fast": "gemini-3.5-flash-lite", "strong": "gemini-4-hydrogen" },
+  "deepseek": { "fast": "deepseek-flash", "strong": "deepseek-v4-pro" },
+  "glm_global": { "fast": "glm-5.3-flash", "strong": "glm-5.4" },
+  "glm_china": { "fast": "glm-5.3-flash", "strong": "glm-5.4" },
+  "openrouter": { "fast": "openai/gpt-6-luna", "strong": "anthropic/claude-opus-5.5" }
 }

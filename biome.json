@@ -10,7 +10,7 @@
       "!**/*.gen.ts",
       "!**/database.types.ts",
       "!supabase/snippets",
-      "!fixtures/**/*.harapan.json"
+      "!fixtures/**/*.expected.json"
     ]
   },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },

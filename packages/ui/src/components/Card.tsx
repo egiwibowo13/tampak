@@ -4,24 +4,24 @@ import { cn } from '../lib/cn';
 
 const cardVariants = cva('rounded-lg', {
   variants: {
-    nada: {
-      terang: 'border border-line bg-surface-000 text-ink',
-      malam: 'bg-night text-on-night',
+    tone: {
+      light: 'border border-line bg-surface-000 text-ink',
+      night: 'bg-night text-on-night',
     },
-    isi: {
-      tanpa: '',
+    padding: {
+      none: '',
       md: 'px-6 py-5',
       lg: 'p-6',
     },
   },
-  defaultVariants: { nada: 'terang', isi: 'md' },
+  defaultVariants: { tone: 'light', padding: 'md' },
 });
 
 export type CardProps = HTMLAttributes<HTMLElement> &
   VariantProps<typeof cardVariants> & { as?: ElementType };
 
-export function Card({ nada, isi, as: Tag = 'div', className, ...rest }: CardProps) {
-  return <Tag className={cn(cardVariants({ nada, isi }), className)} {...rest} />;
+export function Card({ tone, padding, as: Tag = 'div', className, ...rest }: CardProps) {
+  return <Tag className={cn(cardVariants({ tone, padding }), className)} {...rest} />;
 }
 
 export function CardTitle({

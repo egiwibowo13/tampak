@@ -6,7 +6,7 @@ import { Badge } from './Badge';
 export type SegmentedTabItem = {
   value: string;
   label: string;
-  /** Penanda kecil di samping label, misalnya "Disarankan". */
+  /** Small marker next to the label, for example "Disarankan". */
   badge?: string;
 };
 
@@ -14,9 +14,9 @@ export type SegmentedTabsProps = {
   items: SegmentedTabItem[];
   value: string;
   onValueChange: (value: string) => void;
-  /** Nama kelompok tab untuk pembaca layar. */
+  /** Name of the tab group for screen readers. */
   label: string;
-  /** Isi panel. Pakai SegmentedTabsPanel untuk tiap panel. */
+  /** Panel content. Use SegmentedTabsPanel for each panel. */
   children?: ReactNode;
   className?: string;
 };
@@ -46,7 +46,7 @@ export function SegmentedTabs({
           >
             {item.label}
             {item.badge ? (
-              <Badge varian="sorot" className="px-2 py-0 text-[11px] font-bold">
+              <Badge variant="highlight" className="px-2 py-0 text-[11px] font-bold">
                 {item.badge}
               </Badge>
             ) : null}

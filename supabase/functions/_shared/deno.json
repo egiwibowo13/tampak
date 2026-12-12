@@ -1,11 +1,10 @@
 {
   "tasks": {
-    "cek": "deno check . ../../scripts/uji-ai",
-    "tes": "deno test --frozen --allow-net=127.0.0.1 --allow-env --allow-read --allow-sys=hostname .",
-    "bukti": "deno run --config deno.json --frozen --allow-net=0.0.0.0,127.0.0.1 --allow-env --allow-read --allow-run=pnpm,docker --allow-sys=hostname ../../scripts/uji-ai/buktikan.ts"
+    "check": "deno check . ../../scripts/prove-ai",
+    "test": "deno test --frozen --allow-net=127.0.0.1 --allow-env --allow-read --allow-sys=hostname .",
+    "prove": "deno run --config deno.json --frozen --allow-net=0.0.0.0,127.0.0.1 --allow-env --allow-read --allow-run=pnpm,docker --allow-sys=hostname ../../scripts/prove-ai/prove.ts"
   },
   "imports": {
-    "../../../packages/core/src/contracts/zod": "../../../packages/core/src/contracts/zod.ts",
     "@ai-sdk/anthropic": "npm:@ai-sdk/anthropic@4.0.119",
     "@ai-sdk/google": "npm:@ai-sdk/google@4.0.138",
     "@ai-sdk/openai": "npm:@ai-sdk/openai@4.0.133",

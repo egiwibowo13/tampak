@@ -16,12 +16,12 @@ export type ToggleProps = {
 };
 
 export function Toggle({ label, id, className, ...rest }: ToggleProps) {
-  const otomatis = useId();
-  const tid = id ?? otomatis;
+  const autoId = useId();
+  const toggleId = id ?? autoId;
   return (
     <div className={cn('flex min-h-11 items-center gap-3', className)}>
       <Switch.Root
-        id={tid}
+        id={toggleId}
         className="relative inline-flex h-6 w-11 flex-none cursor-pointer items-center rounded-pill border border-line-strong bg-surface-200 transition-colors data-[state=checked]:border-primary data-[state=checked]:bg-primary disabled:cursor-not-allowed disabled:opacity-60"
         {...rest}
       >
@@ -33,7 +33,7 @@ export function Toggle({ label, id, className, ...rest }: ToggleProps) {
           />
         </Switch.Thumb>
       </Switch.Root>
-      <label htmlFor={tid} className="cursor-pointer font-sans text-label text-ink">
+      <label htmlFor={toggleId} className="cursor-pointer font-sans text-label text-ink">
         {label}
       </label>
     </div>

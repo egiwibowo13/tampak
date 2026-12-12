@@ -1,91 +1,91 @@
-import { BATAS } from '@tampak/core';
+import { LIMITS } from '@tampak/core';
 import { CircleAlert, Upload } from 'lucide-react';
 import { type ChangeEvent, type DragEvent, useId, useState } from 'react';
 import { cn } from '../lib/cn';
 
-export type AlasanTolak = 'jenis' | 'ukuran' | 'banyak';
+export type RejectReason = 'type' | 'size' | 'count';
 
 export type DropzoneProps = {
-  /** Daftar ekstensi yang diterima, huruf kecil dengan titik. */
-  terima?: string[];
-  maksBytes?: number;
+  /** List of accepted extensions, lowercase with the dot. */
+  extensions?: string[];
+  maxBytes?: number;
   onFile: (file: File) => void;
-  onTolak?: (alasan: AlasanTolak, file?: File) => void;
-  /** Saat true: tidak menerima file baru. */
-  nonaktif?: boolean;
+  onReject?: (reason: RejectReason, file?: File) => void;
+  /** When true: no new file is accepted. */
+  disabled?: boolean;
   className?: string;
 };
 
-const TERIMA_BAWAAN = ['.xlsx', '.xls', '.csv'];
+const DEFAULT_EXTENSIONS = ['.xlsx', '.xls', '.csv'];
 
-// Formatter lokal sementara. Ganti dengan fungsi format bersama di packages/core saat tersedia.
+// Temporary local formatter. Replace it with the shared format function in packages/core when available.
 function formatMb(bytes: number) {
   return (Math.round((bytes / (1024 * 1024)) * 10) / 10).toString().replace('.', ',');
 }
 
-function daftarEkstensi(terima: string[]) {
-  if (terima.length < 2) return terima.join('');
-  return `${terima.slice(0, -1).join(', ')}, atau ${terima[terima.length - 1]}`;
+function extensionList(extensions: string[]) {
+  if (extensions.length < 2) return extensions.join('');
+  return `${extensions.slice(0, -1).join(', ')}, atau ${extensions[extensions.length - 1]}`;
 }
 
 export function Dropzone({
-  terima = TERIMA_BAWAAN,
-  maksBytes = BATAS.ukuranFile,
+  extensions = DEFAULT_EXTENSIONS,
+  maxBytes = LIMITS.fileSize,
   onFile,
-  onTolak,
-  nonaktif,
+  onReject,
+  disabled,
   className,
 }: DropzoneProps) {
   const inputId = useId();
-  const galatId = `${inputId}-galat`;
-  const [galat, setGalat] = useState<string | null>(null);
-  const [diatas, setDiatas] = useState(false);
+  const errorId = `${inputId}-error`;
+  const [error, setError] = useState<string | null>(null);
+  const [isOver, setIsOver] = useState(false);
 
-  const tolak = (alasan: AlasanTolak, pesan: string, file?: File) => {
-    setGalat(pesan);
-    onTolak?.(alasan, file);
+  const reject = (reason: RejectReason, message: string, file?: File) => {
+    setError(message);
+    onReject?.(reason, file);
   };
 
-  const periksa = (files: FileList | File[] | null | undefined) => {
-    const daftar = files ? Array.from(files) : [];
-    const file = daftar[0];
+  const check = (files: FileList | File[] | null | undefined) => {
+    const list = files ? Array.from(files) : [];
+    const file = list[0];
     if (!file) return;
-    if (daftar.length > 1) {
-      tolak('banyak', 'Upload satu file saja. Pilih file yang ingin dibuat jadi dashboard.', file);
+    if (list.length > 1) {
+      reject('count', 'Upload satu file saja. Pilih file yang ingin dibuat jadi dashboard.', file);
       return;
     }
-    const nama = file.name.toLowerCase();
-    if (!terima.some((e) => nama.endsWith(e))) {
-      tolak(
-        'jenis',
-        `File ini bukan format yang bisa dibaca. Pilih file ${daftarEkstensi(terima)}.`,
+    const name = file.name.toLowerCase();
+    if (!extensions.some((e) => name.endsWith(e))) {
+      reject(
+        'type',
+        `File ini bukan format yang bisa dibaca. Pilih file ${extensionList(extensions)}.`,
         file,
       );
       return;
     }
-    if (file.size > maksBytes) {
-      tolak(
-        'ukuran',
-        `File ini berukuran ${formatMb(file.size)} MB. Batas upload adalah ${formatMb(maksBytes)} MB. Kurangi isinya di Excel, lalu upload lagi.`,
+    if (file.size > maxBytes) {
+      reject(
+        'size',
+        `File ini berukuran ${formatMb(file.size)} MB. Batas upload adalah ${formatMb(maxBytes)} MB. Kurangi isinya di Excel, lalu upload lagi.`,
         file,
       );
       return;
     }
-    setGalat(null);
+    setError(null);
     onFile(file);
   };
 
-  const saatPilih = (e: ChangeEvent<HTMLInputElement>) => {
-    periksa(e.target.files);
-    // Supaya file yang sama bisa dipilih ulang setelah diperbaiki.
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    check(e.target.files);
+    // So the same file can be picked again after it is fixed.
     e.target.value = '';
   };
 
-  const saatLepas = (e: DragEvent<HTMLLabelElement>) => {
+  const handleDrop = (e: DragEvent<HTMLLabelElement>) => {
     e.preventDefault();
-    setDiatas(false);
-    if (nonaktif) return;
-    periksa(e.dataTransfer?.files);
+    setIsOver(false);
+    if (disabled) return;
+    check(e.dataTransfer?.files);
   };
 
   return (
@@ -94,16 +94,16 @@ export function Dropzone({
         htmlFor={inputId}
         onDragOver={(e) => {
           e.preventDefault();
-          if (!nonaktif) setDiatas(true);
+          if (!disabled) setIsOver(true);
         }}
-        onDragLeave={() => setDiatas(false)}
-        onDrop={saatLepas}
+        onDragLeave={() => setIsOver(false)}
+        onDrop={handleDrop}
         className={cn(
           'relative flex cursor-pointer flex-col items-center gap-3 rounded-lg border-2 border-dashed px-6 py-12 text-center',
           'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
-          diatas ? 'border-teal bg-teal-soft' : 'border-line-strong bg-surface-000',
-          galat && 'border-danger',
-          nonaktif && 'cursor-not-allowed opacity-60',
+          isOver ? 'border-teal bg-teal-soft' : 'border-line-strong bg-surface-000',
+          error && 'border-danger',
+          disabled && 'cursor-not-allowed opacity-60',
         )}
       >
         <span
@@ -116,7 +116,7 @@ export function Dropzone({
           Seret file ke sini atau pilih dari perangkat
         </strong>
         <span className="text-small text-ink-muted">
-          Format {daftarEkstensi(terima)}. Maksimal {formatMb(maksBytes)} MB.
+          Format {extensionList(extensions)}. Maksimal {formatMb(maxBytes)} MB.
         </span>
         <span className="inline-flex min-h-11 items-center rounded-pill border border-line-strong px-5 text-label text-ink">
           Pilih file
@@ -124,17 +124,17 @@ export function Dropzone({
         <input
           id={inputId}
           type="file"
-          accept={terima.join(',')}
-          disabled={nonaktif}
-          aria-describedby={galat ? galatId : undefined}
-          onChange={saatPilih}
+          accept={extensions.join(',')}
+          disabled={disabled}
+          aria-describedby={error ? errorId : undefined}
+          onChange={handleChange}
           className="sr-only"
         />
       </label>
-      {galat ? (
-        <p id={galatId} role="alert" className="mt-3 flex items-start gap-2 text-small text-danger">
+      {error ? (
+        <p id={errorId} role="alert" className="mt-3 flex items-start gap-2 text-small text-danger">
           <CircleAlert aria-hidden="true" className="mt-0.5 size-4 flex-none" />
-          {galat}
+          {error}
         </p>
       ) : null}
     </div>

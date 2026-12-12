@@ -1,5 +1,5 @@
-/* Dibuat dari paket @fontsource-variable/*. Hanya subset latin dan latin ext (cukup untuk bahasa Indonesia).
-   Nama keluarga huruf disamakan dengan design/tokens.json. Tidak ada permintaan ke pihak ketiga. */
+/* Built from the @fontsource-variable/* packages. Only the latin and latin ext subsets (enough for Indonesian).
+   Font family names match design/tokens.json. No requests to third parties. */
 
 /* fraunces-latin-ext-opsz-normal */
 @font-face {

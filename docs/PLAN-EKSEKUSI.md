@@ -36,7 +36,8 @@ Fakta teknis di bagian 2 dicek pada 12 Desember 2026.
 | K20 | Email commit | `32433634+egiwibowo13@users.noreply.github.com`. Riwayat yang memakai alamat lain diganti sebelum push pertama |
 | K21 | Cara masuk | Email dan kata sandi, langsung masuk setelah daftar tanpa konfirmasi email. Tanpa login Google dan link email. Ini mengganti RI 1.2, 3, 14, dan 18.1. Pemulihan kata sandi belum ada, jadi jangan tampilkan tautan "Lupa kata sandi", dan beri tahu pengguna saat mendaftar |
 | K22 | Anti bot | Turnstile dipasang di 4.4, bukan di 1.4a. Sampai saat itu hanya pembatasan bawaan Supabase |
-| K23 | Model | 1.4a dan 1.5 memakai `sonnet`, mengganti tabel di skill `team`. Keduanya tetap diperiksa `tampak-reviewer` (`opus`) di akhir gelombang |
+| K23 | Model | Semua agent memakai `sonnet`, termasuk reviewer, dan `haiku` untuk pekerjaan mekanis yang dijaga tes. `opus` tidak dipakai. Ini mengganti tabel di skill `team` dan `model` di `.claude/agents` |
+| K24 | Bahasa kode | Semua kode berbahasa Inggris, termasuk istilah domain dan kolom database. Nama berbahasa Indonesia di RI, skill, dan bagian lain plan ini dibaca lewat daftar istilah di bagian 3 |
 
 Angka K6 dan K7 menggantikan RI 2.4, 7.4, 16, dan 17.
 
@@ -120,61 +121,61 @@ Desain dibuat saat Tampak masih aplikasi desktop. Sekarang data disimpan di serv
 
 ## 3. Kontrak bersama
 
-Ditulis lead di `packages/core/src/contracts/` (Zod) sebelum agent lain mulai. Hanya lead yang mengubahnya.
+Ada di `packages/core/src/contracts/` (Zod). Hanya lead yang mengubahnya. File itu sumber kebenaran, bagian ini hanya ringkasannya.
 
 ```ts
-type Tipe  = 'teks' | 'angka' | 'rupiah' | 'persen' | 'tanggal';
-type Peran = 'waktu' | 'kategori' | 'nilai' | 'kunci' | 'abaikan';
+type ColumnType = 'text' | 'number' | 'rupiah' | 'percent' | 'date';
+type ColumnRole = 'time' | 'category' | 'value' | 'key' | 'ignore';
 
 type Filter =
-  | { kolom: string; op: 'salah_satu'; nilai: string[] }
-  | { kolom: string; op: 'antara'; dari: string | number; sampai: string | number }
-  | { kolom: string; op: 'lt' | 'lte' | 'gt' | 'gte'; nilai: number | string }
-  | { kolom: string; op: 'lt' | 'lte' | 'gt' | 'gte'; kolom_pembanding: string }; // stok <= minimum
+  | { column: string; op: 'in'; values: string[]; loose?: boolean }
+  | { column: string; op: 'between'; from: string | number; to: string | number }
+  | { column: string; op: 'lt' | 'lte' | 'gt' | 'gte'; value: number | string }
+  | { column: string; op: 'lt' | 'lte' | 'gt' | 'gte'; other_column: string }; // stok <= minimum
 
-type UkuranDasar =
-  | { hitung: 'jumlah' | 'rata_rata' | 'min' | 'maks' | 'hitung_unik'; kolom: string; filter?: Filter[] }
-  | { hitung: 'jumlah_baris'; filter?: Filter[] };
+type BaseMeasure =
+  | { agg: 'sum' | 'avg' | 'min' | 'max' | 'count_distinct'; column: string; filters?: Filter[] }
+  | { agg: 'count'; filters?: Filter[] };
 
-type Ukuran =
-  | UkuranDasar
-  | { hitung: 'rasio' | 'selisih'; a: UkuranDasar; b: UkuranDasar }; // satu tingkat saja
+type Measure = BaseMeasure | { agg: 'ratio' | 'difference'; a: BaseMeasure; b: BaseMeasure }; // satu tingkat saja
 
 type WidgetSpec = {
-  versi: 1;
-  jenis: 'kpi' | 'garis' | 'area' | 'batang' | 'batang_mendatar' | 'donut' | 'peringkat' | 'tabel';
-  judul: string;
+  version: 1;
+  kind: 'kpi' | 'line' | 'area' | 'bar' | 'bar_horizontal' | 'donut' | 'ranking' | 'table';
+  title: string;
   sheet_id: string;
   x?: string;
-  ukuran: Ukuran[];           // lebih dari satu = beberapa seri. Kosong untuk tabel
-  kelompok?: string;
-  satuan_waktu?: 'hari' | 'minggu' | 'bulan' | 'tahun';
-  filter?: Filter[];
-  urut?: 'naik' | 'turun';
-  batas?: number;
-  bandingkan?: 'periode_lalu' | 'tahun_lalu';
-  format?: 'rupiah' | 'angka' | 'persen';
+  measures: Measure[]; // lebih dari satu = beberapa seri. Kosong untuk table
+  group_by?: string;
+  time_unit?: 'day' | 'week' | 'month' | 'year';
+  filters?: Filter[];
+  sort?: 'asc' | 'desc';
+  limit?: number;
+  compare?: 'previous_period' | 'previous_year';
+  format?: 'rupiah' | 'number' | 'percent';
 };
 ```
 
-- Template memakai bentuk yang sama, tapi kolomnya berupa `kunci` template. Fungsi `ikatTemplate(template, pemetaan)` di `core` mengubahnya menjadi id kolom dan membuang widget yang kolomnya tidak ada
-- Kolom status di template punya `nilai_dikenal`, misalnya `{ "hadir": ["hadir", "h", "masuk"] }`. Tanpa ini persentase hadir dan tunggakan SPP meleset
-- `rasio` dengan pembagi 0 menghasilkan `null` dan ditampilkan sebagai "Belum ada data"
+- Template memakai bentuk yang sama, tapi kolomnya berupa `key` template. `bindTemplate(template, mapping, sheetId)` di `core` mengubahnya menjadi id kolom dan membuang widget yang kolomnya tidak ada, atau memakai `fallback`
+- Kolom status di template punya `known_values`, misalnya `{ "present": ["hadir", "h", "masuk"] }`. Tanpa ini persentase hadir dan tunggakan SPP meleset
+- `ratio` dengan pembagi 0 menghasilkan `null` dan ditampilkan sebagai "Belum ada data"
 
-Antarmuka antar paket:
+Antarmuka antar paket (`interfaces.ts`): `readWorkbook` di excel; `detectSheet`, `matchTemplates`, `bindTemplate`, `autoDashboard`, `convertValue` di core; `toParquet`, `loadSheet`, `queryWidget`, `queryTable` di data.
 
-```ts
-// excel (worker)
-readWorkbook(file: File): Promise<SheetMentah[]>
-// core (fungsi murni, tanpa I/O)
-deteksiSheet(s: SheetMentah, paksa?: { barisJudul?: number; area?: string }): HasilDeteksi
-cocokkanTemplate(kolom: Kolom[], t: Template[], sinonim: Sinonim): HasilCocok[]
-dashboardOtomatis(kolom: Kolom[], sheetId: string): WidgetSpec[]
-// data (worker)
-toParquet(hasil: HasilDeteksi, kolom: Kolom[]): Promise<Uint8Array>
-loadSheet(sheetId: string, versi: number): Promise<void>
-queryWidget(spec: WidgetSpec, filterGlobal: Filter[]): Promise<HasilWidget>
-```
+**Daftar istilah** untuk membaca RI, skill, dan bagian lain plan:
+
+| Indonesia | Kode |
+|---|---|
+| tipe, peran, ukuran, hitung | `type`, `role`, `measure`, `agg` |
+| kolom, baris, sel, judul, satuan waktu | `column`, `row`, `cell`, `title` (baris judul: `header_row`), `time_unit` |
+| sidik jari, sinonim, pemetaan, cadangan widget, nilai dikenal | `fingerprint`, `synonyms`, `mapping`, `fallback`, `known_values` |
+| bidang, wajib, kunci template | `industry`, `required`, `key` |
+| nama, kuota_mb, dibuat_pada, diubah_pada | `name`, `quota_mb`, `created_at`, `updated_at` |
+| versi_data, ukuran_bytes, jumlah_baris, area_tabel | `data_version`, `size_bytes`, `row_count`, `table_area` |
+| penyedia, versi_kunci, empat_terakhir, fitur, token_masuk, token_keluar | `provider`, `key_version`, `last_four`, `feature`, `input_tokens`, `output_tokens` |
+| `padatkan_sheet`, fungsi `akun` | `compact_sheet`, fungsi `account` |
+| `GalatTampak`, `{ kode, pesan }`, `BATAS` | `AppError`, `{ code, message }`, `LIMITS` |
+| `<nama>.harapan.json` | `<name>.expected.json` |
 
 ---
 
@@ -274,7 +275,7 @@ Alasan: 1.6 dan 1.7 tetap terpakai walaupun 1.1 gagal, jadi aman jalan bersamaan
 
 - [ ] 1.1 **Risiko:** DuckDB WASM dengan `.wasm.gz`, ekstensi parquet sendiri, dan CSP aktif. Uji Chrome, Firefox, Safari (WebKit)
 - [ ] 1.2 **Risiko:** Vercel AI SDK di Edge Function untuk setiap penyedia
-- [ ] 1.3 Migrasi awal, RLS, kebijakan Storage, pgTAP, klien dan tipe di `packages/api`
+- [x] 1.3 Migrasi awal, RLS, kebijakan Storage, pgTAP, klien dan tipe di `packages/api`
 - [ ] 1.4a Auth email dan kata sandi (K21), trigger `profiles`
 - [ ] 1.4b Layar Masuk dan penjaga rute
 - [ ] 1.5 Fungsi `ai-key`: enkripsi, tes, hapus

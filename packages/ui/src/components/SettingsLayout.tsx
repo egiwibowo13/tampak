@@ -4,46 +4,46 @@ import { cn } from '../lib/cn';
 export type SettingsNavItem = { id: string; label: string; href: string };
 
 export type SettingsLayoutProps = {
-  /** Judul kecil di atas menu, misalnya "Pengaturan". Ditampilkan huruf kapital. */
-  judulMenu: string;
-  /** Nama menu untuk pembaca layar. */
-  labelMenu?: string;
+  /** Small title above the menu, for example "Pengaturan". Shown in uppercase. */
+  menuTitle: string;
+  /** Menu name for screen readers. */
+  menuLabel?: string;
   items: SettingsNavItem[];
-  /** Id item yang sedang dibuka. */
-  aktif: string;
-  /** Komponen tautan, misalnya Link dari router. Bawaan: elemen a. */
-  tautan?: ElementType;
+  /** Id of the item that is open. */
+  current: string;
+  /** Link component, for example Link from the router. Default: a element. */
+  linkComponent?: ElementType;
   children: ReactNode;
 };
 
 export function SettingsLayout({
-  judulMenu,
-  labelMenu,
+  menuTitle,
+  menuLabel,
   items,
-  aktif,
-  tautan: Tautan = 'a',
+  current,
+  linkComponent: LinkComponent = 'a',
   children,
 }: SettingsLayoutProps) {
   return (
     <div className="mx-auto flex max-w-page flex-wrap items-start gap-8 px-5 pt-12 pb-24 md:px-8">
-      <nav aria-label={labelMenu ?? judulMenu} className="flex flex-[1_1_200px] flex-col gap-1">
-        <span className="px-3 pb-2 text-eyebrow text-amber-text uppercase">{judulMenu}</span>
+      <nav aria-label={menuLabel ?? menuTitle} className="flex flex-[1_1_200px] flex-col gap-1">
+        <span className="px-3 pb-2 text-eyebrow text-amber-text uppercase">{menuTitle}</span>
         {items.map((item) => {
-          const sekarang = item.id === aktif;
+          const isCurrent = item.id === current;
           return (
-            <Tautan
+            <LinkComponent
               key={item.id}
               href={item.href}
-              aria-current={sekarang ? 'page' : undefined}
+              aria-current={isCurrent ? 'page' : undefined}
               className={cn(
                 'flex min-h-11 items-center rounded-md px-3.5 font-sans text-label no-underline',
-                sekarang
+                isCurrent
                   ? 'border border-line bg-surface-000 font-bold text-ink'
                   : 'border border-transparent text-ink hover:bg-surface-200 hover:text-ink',
               )}
             >
               {item.label}
-            </Tautan>
+            </LinkComponent>
           );
         })}
       </nav>

@@ -1,0 +1,83 @@
+import { type ErrorBody, readAppError } from '@tampak/core';
+import { expose } from 'comlink';
+import { loadEngine } from '../../src';
+
+const violations: string[] = [];
+self.addEventListener('securitypolicyviolation', (e) => {
+  violations.push(`${e.effectiveDirective} ${e.blockedURI}`);
+});
+
+const toRows = (table: { toArray(): { toJSON(): object }[] }) =>
+  table.toArray().map((b) => b.toJSON());
+
+const harness = {
+  violations: () => violations,
+
+  /** Time to load in ms, or the error the caller received. */
+  async load(): Promise<{ ms?: number; error?: ErrorBody | null; cause?: string }> {
+    const start = performance.now();
+    try {
+      await loadEngine();
+      return { ms: Math.round(performance.now() - start) };
+    } catch (e) {
+      return { error: readAppError(e), cause: String((e as Error).cause ?? e) };
+    }
+  },
+
+  async isSameInstance(): Promise<boolean> {
+    const [a, b] = await Promise.all([loadEngine(), loadEngine()]);
+    return a === b && a === (await loadEngine());
+  },
+
+  async versions() {
+    const db = await loadEngine();
+    const conn = await db.connect();
+    const result = await conn.query(`
+      SELECT version() AS engine, extension_version AS parquet, install_mode AS mode
+      FROM duckdb_extensions() WHERE extension_name = 'parquet' AND loaded`);
+    await conn.close();
+    return toRows(result);
+  },
+
+  /** The table from `content` is written to Parquet, read back from its bytes, then `sql` runs on it. */
+  async roundTrip(content: string, sql: string, parameters: unknown[] = []) {
+    const db = await loadEngine();
+    const conn = await db.connect();
+    try {
+      const start = performance.now();
+      await conn.query(`COPY (${content}) TO 'write.parquet' (FORMAT parquet, COMPRESSION zstd)`);
+      const bytes = await db.copyFileToBuffer('write.parquet');
+      await db.dropFile('write.parquet');
+      const writeMs = Math.round(performance.now() - start);
+      const size = bytes.byteLength;
+      const marker = String.fromCharCode(...bytes.slice(0, 4), ...bytes.slice(-4));
+      await db.registerFileBuffer('read.parquet', bytes);
+      const queryStart = performance.now();
+      const ready = await conn.prepare(sql);
+      const rows = toRows(await ready.query(...parameters));
+      const queryMs = Math.round(performance.now() - queryStart);
+      await ready.close();
+      return { marker, size, rows, writeMs, queryMs };
+    } finally {
+      await db.dropFile('read.parquet');
+      await conn.close();
+    }
+  },
+
+  /** Deliberately makes the DuckDB worker download from another origin. */
+  async loadFromOutside(address: string): Promise<string> {
+    const conn = await (await loadEngine()).connect();
+    try {
+      await conn.query(`SET custom_extension_repository = '${address}'`);
+      await conn.query('LOAD json');
+      return 'success';
+    } catch (e) {
+      return String(e);
+    } finally {
+      await conn.close();
+    }
+  },
+};
+
+export type Harness = typeof harness;
+expose(harness);

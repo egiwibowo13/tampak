@@ -4,7 +4,7 @@ description: Mesin data browser Tampak. Pakai untuk DuckDB WASM, Web Worker, Par
 skills:
   - duckdb-wasm
   - cek-selesai
-model: opus
+model: sonnet
 color: blue
 ---
 

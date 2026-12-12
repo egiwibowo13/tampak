@@ -1,0 +1,45 @@
+// Separate workdir for the proof only, so `prove-ai` never goes with the project's `functions deploy`.
+// `project_id` must match so the stack that is already running is used. One slug per provider makes
+// every provider start from a fresh worker.
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "tampak",
+  "functions": {
+    "prove-ai": { "enabled": false },
+    "prove-anthropic": {
+      "entrypoint": "./functions/prove-ai/index.ts",
+      "import_map": "./functions/prove-ai/deno.json",
+      "verify_jwt": false
+    },
+    "prove-openai": {
+      "entrypoint": "./functions/prove-ai/index.ts",
+      "import_map": "./functions/prove-ai/deno.json",
+      "verify_jwt": false
+    },
+    "prove-gemini": {
+      "entrypoint": "./functions/prove-ai/index.ts",
+      "import_map": "./functions/prove-ai/deno.json",
+      "verify_jwt": false
+    },
+    "prove-deepseek": {
+      "entrypoint": "./functions/prove-ai/index.ts",
+      "import_map": "./functions/prove-ai/deno.json",
+      "verify_jwt": false
+    },
+    "prove-glm_global": {
+      "entrypoint": "./functions/prove-ai/index.ts",
+      "import_map": "./functions/prove-ai/deno.json",
+      "verify_jwt": false
+    },
+    "prove-glm_china": {
+      "entrypoint": "./functions/prove-ai/index.ts",
+      "import_map": "./functions/prove-ai/deno.json",
+      "verify_jwt": false
+    },
+    "prove-openrouter": {
+      "entrypoint": "./functions/prove-ai/index.ts",
+      "import_map": "./functions/prove-ai/deno.json",
+      "verify_jwt": false
+    }
+  }
+}

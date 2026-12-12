@@ -1,8 +1,8 @@
 import { type ClassValue, clsx } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
 
-// Ukuran huruf dari token (`text-label`, `text-small`) harus dikenali sebagai ukuran,
-// bukan warna, supaya `cn('text-small', 'text-ink')` tidak saling menghapus.
+// Font size tokens (`text-label`, `text-small`) must be recognized as sizes, not colors,
+// so that `cn('text-small', 'text-ink')` does not remove one another.
 const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {

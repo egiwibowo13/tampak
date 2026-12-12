@@ -1,5 +1,5 @@
 import tailwindcss from '@tailwindcss/vite';
-import { tampakData } from '@tampak/data/vite';
+import { tampakDataPlugin } from '@tampak/data/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
@@ -9,7 +9,7 @@ export default defineConfig({
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     react(),
     tailwindcss(),
-    tampakData(),
+    tampakDataPlugin(),
   ],
   worker: { format: 'es' },
 });

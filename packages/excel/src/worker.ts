@@ -1,6 +1,6 @@
-import type { PembacaExcel } from '@tampak/core';
+import type { ExcelReader } from '@tampak/core';
 import { expose } from 'comlink';
-import { readWorkbook } from './baca';
+import { readWorkbook } from './read';
 
-const pembaca: PembacaExcel = { readWorkbook };
-expose(pembaca);
+const reader: ExcelReader = { readWorkbook };
+expose(reader);

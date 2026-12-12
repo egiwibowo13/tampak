@@ -1,0 +1,366 @@
+{
+  "version": 1,
+  "file": "csv-semicolon.csv",
+  "kind": "csv",
+  "pattern": "Semicolon CSV in Windows 1252 (é, en dash, em dash), numbers \"1.500.000\", \"Rp 980.000,-\", \"(500.000)\", Qty \"12,5\", phone numbers with a leading 0, day/month/year dates, cells with quotes and line breaks",
+  "notes": [
+    "All cells stay raw text with style general, empty cells or cells with only spaces become null",
+    "Negative totals are written as (1.500.000) on return rows"
+  ],
+  "reading": {
+    "sheets": [
+      {
+        "name": "Sheet1",
+        "index": 0,
+        "hidden": false,
+        "row_count": 121,
+        "merges": [],
+        "head_cells": [
+          [
+            "Tanggal",
+            "Nama Pelanggan",
+            "Telepon",
+            "Produk",
+            "Qty",
+            "Harga",
+            "Total",
+            "Keterangan"
+          ],
+          [
+            "01/10/2026",
+            "Ratna Permata",
+            "081200047775",
+            "Es Teh – Jumbo",
+            "6",
+            "12.000",
+            "72.000"
+          ],
+          [
+            "01/10/2026",
+            "Maya Pratama",
+            "081200089648",
+            "Es Teh – Jumbo",
+            "2",
+            "12.000",
+            "24.000"
+          ],
+          [
+            "01/10/2026",
+            "Nia Halim",
+            "081200051008",
+            "Kopi Café Senja",
+            "6",
+            "35.000",
+            "210.000"
+          ],
+          [
+            "02/10/2026",
+            "Siti Santoso",
+            "081200098927",
+            "Beras Pandan Wangi (kg)",
+            "17,5",
+            "14.500",
+            "253.750"
+          ],
+          [
+            "02/10/2026",
+            "Dimas Setiawan",
+            null,
+            "Beras Pandan Wangi (kg)",
+            "4,5",
+            "14.500",
+            "65.250"
+          ],
+          [
+            "02/10/2026",
+            "Nia Rahman",
+            "081200027576",
+            "Rendang — porsi spesial",
+            "4",
+            "Rp 58.000,-",
+            "Rp 232.000,-"
+          ],
+          [
+            "03/10/2026",
+            "Dewi Lubis",
+            "081200083114",
+            "Cabai Rawit (kg)",
+            "9",
+            "62.000",
+            "558.000"
+          ],
+          [
+            "03/10/2026",
+            "Yuni Rahman",
+            "081200080736",
+            "Telur Ayam (kg)",
+            "4",
+            "31.000",
+            "124.000"
+          ],
+          [
+            "04/10/2026",
+            "Hendra Kusuma",
+            "081200090473",
+            "Paket Catering Kantor",
+            "4",
+            "1.500.000",
+            "6.000.000"
+          ],
+          [
+            "04/10/2026",
+            "Wawan Permata",
+            "081200091982",
+            "Beras Pandan Wangi (kg)",
+            "12,5",
+            "14.500",
+            "181.250"
+          ],
+          [
+            "04/10/2026",
+            "Dimas Nasution",
+            "081200056464",
+            "Telur Ayam (kg)",
+            "1,5",
+            "31.000",
+            "46.500"
+          ]
+        ],
+        "head_styles": [
+          [
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "general",
+            "general",
+            null,
+            "general",
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general"
+          ]
+        ],
+        "tail": {
+          "start_row": 119,
+          "cells": [
+            [
+              "15/11/2026",
+              "Budi Rahman",
+              "081200054992",
+              "Rendang — porsi spesial",
+              "1",
+              "58.000",
+              "58.000"
+            ],
+            [
+              "15/11/2026",
+              "Wawan Hartono",
+              "081200046668",
+              "Paket Catering Kantor",
+              "2",
+              "1.500.000",
+              "3.000.000"
+            ],
+            [
+              "15/11/2026",
+              "Lestari Halim",
+              "081200031167",
+              "Kopi Café Senja",
+              "3",
+              "35.000",
+              "105.000"
+            ]
+          ],
+          "styles": [
+            [
+              "general",
+              "general",
+              "general",
+              "general",
+              "general",
+              "general",
+              "general"
+            ],
+            [
+              "general",
+              "general",
+              "general",
+              "general",
+              "general",
+              "general",
+              "general"
+            ],
+            [
+              "general",
+              "general",
+              "general",
+              "general",
+              "general",
+              "general",
+              "general"
+            ]
+          ]
+        },
+        "fingerprint": "3363775fe5341307a16a34808d7c53f7dabcb8e6e3163c260b2f3230ece17555"
+      }
+    ]
+  },
+  "detection": {
+    "main_sheet": "Sheet1",
+    "header_row": 1,
+    "header_row_count": 1,
+    "data_row_count": 120,
+    "columns": [
+      {
+        "source_column": "A",
+        "original_name": "Tanggal",
+        "type": "date",
+        "text_format": {
+          "date_order": "day_first"
+        }
+      },
+      {
+        "source_column": "B",
+        "original_name": "Nama Pelanggan",
+        "type": "text"
+      },
+      {
+        "source_column": "C",
+        "original_name": "Telepon",
+        "type": "text"
+      },
+      {
+        "source_column": "D",
+        "original_name": "Produk",
+        "type": "text"
+      },
+      {
+        "source_column": "E",
+        "original_name": "Qty",
+        "type": "number",
+        "text_format": {
+          "decimal": ","
+        }
+      },
+      {
+        "source_column": "F",
+        "original_name": "Harga",
+        "type": "rupiah",
+        "text_format": {
+          "decimal": ","
+        }
+      },
+      {
+        "source_column": "G",
+        "original_name": "Total",
+        "type": "rupiah",
+        "text_format": {
+          "decimal": ","
+        }
+      },
+      {
+        "source_column": "H",
+        "original_name": "Keterangan",
+        "type": "text"
+      }
+    ],
+    "discarded": []
+  }
+}

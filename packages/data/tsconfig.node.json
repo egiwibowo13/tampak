@@ -4,5 +4,5 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
     "types": ["node"]
   },
-  "include": ["vite", "tests", "uji/*.ts", "playwright.config.ts"]
+  "include": ["vite", "tests", "browser-tests/*.ts", "playwright.config.ts"]
 }

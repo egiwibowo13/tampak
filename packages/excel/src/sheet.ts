@@ -1,114 +1,114 @@
 import {
-  BATAS,
-  bacaFormat,
-  type GayaSel,
-  type NilaiSel,
-  type Rentang,
-  type SheetMentah,
-  serialKeJam,
-  serialKeTanggal,
+  type CellRange,
+  type CellStyle,
+  type CellValue,
+  LIMITS,
+  type RawSheet,
+  readFormat,
+  serialToDate,
+  serialToTime,
 } from '@tampak/core';
 import type { CellObject, WorkSheet } from 'xlsx';
 import { SSF } from 'xlsx';
-import { galat } from './galat';
+import { fileError } from './errors';
 
-type Sel = { nilai: NilaiSel; gaya: GayaSel | null };
+type ConvertedCell = { value: CellValue; style: CellStyle | null };
 
-function teksFormat(z: CellObject['z']): string | undefined {
+function formatText(z: CellObject['z']): string | undefined {
   if (typeof z === 'number') return SSF.get_table()[z];
   return z;
 }
 
-const KOSONG: Sel = { nilai: null, gaya: null };
+const EMPTY: ConvertedCell = { value: null, style: null };
 
-function ubahSel(sel: CellObject | undefined, date1904: boolean): Sel {
-  if (!sel) return KOSONG;
-  switch (sel.t) {
+function convertCell(cell: CellObject | undefined, date1904: boolean): ConvertedCell {
+  if (!cell) return EMPTY;
+  switch (cell.t) {
     case 'e':
-      return { nilai: null, gaya: 'galat' };
+      return { value: null, style: 'error' };
     case 'b':
-      return { nilai: Boolean(sel.v), gaya: 'umum' };
+      return { value: Boolean(cell.v), style: 'general' };
     case 's': {
-      const v = sel.v;
-      if (typeof v !== 'string' || v.trim() === '') return KOSONG;
-      return { nilai: v, gaya: 'umum' };
+      const v = cell.v;
+      if (typeof v !== 'string' || v.trim() === '') return EMPTY;
+      return { value: v, style: 'general' };
     }
     case 'n': {
-      const v = sel.v;
-      if (typeof v !== 'number' || !Number.isFinite(v)) return KOSONG;
-      const format = bacaFormat(teksFormat(sel.z));
-      // Jika tidak bisa diubah (misalnya nomor 60 atau di luar jangkauan), angkanya dibiarkan.
-      if (format.gaya === 'tanggal') {
-        const t = serialKeTanggal(v, date1904);
-        return t === null ? { nilai: v, gaya: 'umum' } : { nilai: t, gaya: 'tanggal' };
+      const v = cell.v;
+      if (typeof v !== 'number' || !Number.isFinite(v)) return EMPTY;
+      const format = readFormat(formatText(cell.z));
+      // If it cannot be converted (for example serial 60 or out of range), the number is kept as is.
+      if (format.style === 'date') {
+        const d = serialToDate(v, date1904);
+        return d === null ? { value: v, style: 'general' } : { value: d, style: 'date' };
       }
-      if (format.gaya === 'jam') {
-        const j = serialKeJam(v, format.berlalu);
-        return j === null ? { nilai: v, gaya: 'umum' } : { nilai: j, gaya: 'jam' };
+      if (format.style === 'time') {
+        const t = serialToTime(v, format.elapsed);
+        return t === null ? { value: v, style: 'general' } : { value: t, style: 'time' };
       }
-      return { nilai: v, gaya: format.gaya };
+      return { value: v, style: format.style };
     }
     default:
-      // Sel kosong bergaya ('z') atau tipe yang tidak dikenal.
-      return KOSONG;
+      // Empty styled cell ('z') or an unknown type.
+      return EMPTY;
   }
 }
 
 /**
- * Sheet SheetJS (mode `dense`) menjadi `SheetMentah`. Area dihitung dari sel yang terisi, bukan
- * `!ref`. Nilai sel gabungan tidak disebar.
+ * SheetJS sheet (`dense` mode) to `RawSheet`. The area is counted from filled cells, not `!ref`.
+ * The value of a merged cell is not copied to the other cells.
  */
-export function ubahSheet(
+export function convertSheet(
   ws: WorkSheet,
-  nama: string,
-  indeks: number,
-  tersembunyi: boolean,
+  name: string,
+  index: number,
+  hidden: boolean,
   date1904: boolean,
-): SheetMentah {
+): RawSheet {
   const data = (ws['!data'] ?? []) as (CellObject | undefined)[][];
-  // Sheet tersembunyi dilewati, jadi ukurannya tidak boleh menggagalkan seluruh file.
-  if (tersembunyi && data.length > BATAS.jumlahBaris) {
-    return { nama, indeks, tersembunyi, sel: [], gaya: [], gabungan: [] };
+  // A hidden sheet is skipped, so its size must not make the whole file fail.
+  if (hidden && data.length > LIMITS.rowCount) {
+    return { name, index, hidden, cells: [], styles: [], merges: [] };
   }
-  const sel: NilaiSel[][] = [];
-  const gaya: (GayaSel | null)[][] = [];
-  let baris = 0;
+  const cells: CellValue[][] = [];
+  const styles: (CellStyle | null)[][] = [];
+  let rowCount = 0;
 
   for (let r = 0; r < data.length; r++) {
-    const sumber = data[r];
-    const nilai: NilaiSel[] = [];
-    const g: (GayaSel | null)[] = [];
-    if (sumber) {
-      let akhir = -1;
-      for (let c = 0; c < sumber.length; c++) {
-        const s = ubahSel(sumber[c], date1904);
-        nilai.push(s.nilai);
-        g.push(s.gaya);
-        if (s.gaya !== null) akhir = c;
+    const source = data[r];
+    const values: CellValue[] = [];
+    const rowStyles: (CellStyle | null)[] = [];
+    if (source) {
+      let end = -1;
+      for (let c = 0; c < source.length; c++) {
+        const converted = convertCell(source[c], date1904);
+        values.push(converted.value);
+        rowStyles.push(converted.style);
+        if (converted.style !== null) end = c;
       }
-      nilai.length = akhir + 1;
-      g.length = akhir + 1;
-      if (akhir >= 0) baris = r + 1;
+      values.length = end + 1;
+      rowStyles.length = end + 1;
+      if (end >= 0) rowCount = r + 1;
     }
-    sel.push(nilai);
-    gaya.push(g);
+    cells.push(values);
+    styles.push(rowStyles);
   }
-  sel.length = baris;
-  gaya.length = baris;
-  if (baris > BATAS.jumlahBaris && tersembunyi) {
-    return { nama, indeks, tersembunyi, sel: [], gaya: [], gabungan: [] };
+  cells.length = rowCount;
+  styles.length = rowCount;
+  if (rowCount > LIMITS.rowCount && hidden) {
+    return { name, index, hidden, cells: [], styles: [], merges: [] };
   }
-  if (baris > BATAS.jumlahBaris) throw galat.terlaluBanyakBaris(nama);
+  if (rowCount > LIMITS.rowCount) throw fileError.tooManyRows(name);
 
-  const gabungan: Rentang[] = [];
+  const merges: CellRange[] = [];
   for (const m of ws['!merges'] ?? []) {
     if (m.s.r === m.e.r && m.s.c === m.e.c) continue;
-    gabungan.push({
-      baris_awal: m.s.r,
-      kolom_awal: m.s.c,
-      baris_akhir: m.e.r,
-      kolom_akhir: m.e.c,
+    merges.push({
+      row_start: m.s.r,
+      col_start: m.s.c,
+      row_end: m.e.r,
+      col_end: m.e.c,
     });
   }
-  return { nama, indeks, tersembunyi, sel, gaya, gabungan };
+  return { name, index, hidden, cells, styles, merges };
 }

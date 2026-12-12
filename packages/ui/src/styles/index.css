@@ -2,7 +2,7 @@
 @import "./fonts.css";
 @import "./theme.css";
 
-/* Tailwind perlu tahu lokasi sumber paket ini, karena aplikasi mengimpornya lewat node_modules. */
+/* Tailwind needs to know where this package's sources are, because the app imports it through node_modules. */
 @source "../";
 
 @layer base {
@@ -13,13 +13,13 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  /* Beda sengaja dari desain: spasi Plus Jakarta Sans hanya 0,175em dan kata terbaca menempel.
-     Ditambah 0,05em untuk teks sans. Tidak berlaku untuk mono dan display. */
+  /* Intentionally different from the design: Plus Jakarta Sans word spacing is only 0.175em and words run together.
+     Added 0.05em for sans text. Does not apply to mono and display. */
   html {
     word-spacing: 0.05em;
   }
 
-  /* Gaya bawaan browser mengatur ulang word-spacing di kontrol form. */
+  /* Browser default styles reset word-spacing on form controls. */
   button,
   input,
   select,
@@ -42,7 +42,7 @@
     line-height: 26px;
   }
 
-  /* Cincin fokus keyboard: garis solid 2px dengan jarak 2px (tokens.json, "focus"). */
+  /* Keyboard focus ring: solid 2px line with a 2px offset (tokens.json, "focus"). */
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
@@ -52,13 +52,13 @@
     color: var(--color-amber-text);
   }
 
-  /* Hover tautan dari desain. Satu satunya hex di luar token. */
+  /* Link hover from the design. The only hex outside the tokens. */
   a:hover {
     color: #6e3f07;
   }
 }
 
-/* Di luar @layer supaya menang atas utilitas Tailwind tanpa !important. */
+/* Outside @layer so it wins over Tailwind utilities without !important. */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

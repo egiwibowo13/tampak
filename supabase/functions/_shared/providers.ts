@@ -4,12 +4,12 @@ import { createOpenAI } from '@ai-sdk/openai';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import type { LanguageModel } from 'ai';
 import { z } from 'zod';
-import { GalatTampak } from '../../../packages/core/src/contracts/galat.ts';
-import { bacaHostDiizinkan, buatFetchAman, type FetchDasar } from './fetch-aman.ts';
-import daftarModel from './models.json' with { type: 'json' };
+import { AppError } from '../../../packages/core/src/contracts/errors.ts';
+import modelList from './models.json' with { type: 'json' };
+import { type BaseFetch, createSafeFetch, readAllowedHosts } from './safe-fetch.ts';
 
-/** Key Z.ai (global) dan BigModel (China) tidak bisa saling dipakai, jadi dianggap dua penyedia. */
-export const skemaPenyedia = z.enum([
+/** Z.ai (global) and BigModel (China) keys cannot be used on each other, so they count as two. */
+export const providerSchema = z.enum([
   'anthropic',
   'openai',
   'gemini',
@@ -18,13 +18,13 @@ export const skemaPenyedia = z.enum([
   'glm_china',
   'openrouter',
 ]);
-export type Penyedia = z.infer<typeof skemaPenyedia>;
+export type Provider = z.infer<typeof providerSchema>;
 
 /**
- * Alamat selalu ditulis di sini dan selalu dikirim ke SDK. Jika kosong, SDK membaca
- * `OPENAI_BASE_URL` atau `ANTHROPIC_BASE_URL` dari lingkungan.
+ * Addresses are always written here and always passed to the SDK. If empty, the SDK reads
+ * `OPENAI_BASE_URL` or `ANTHROPIC_BASE_URL` from the environment.
  */
-const ALAMAT: Record<Penyedia, string> = {
+const BASE_URLS: Record<Provider, string> = {
   anthropic: 'https://api.anthropic.com/v1',
   openai: 'https://api.openai.com/v1',
   gemini: 'https://generativelanguage.googleapis.com/v1beta',
@@ -34,9 +34,9 @@ const ALAMAT: Record<Penyedia, string> = {
   openrouter: 'https://openrouter.ai/api/v1',
 };
 
-export const MODEL: Record<Penyedia, { cepat: string; kuat: string }> = daftarModel;
+export const MODELS: Record<Provider, { fast: string; strong: string }> = modelList;
 
-export const NAMA_PENYEDIA: Record<Penyedia, string> = {
+export const PROVIDER_NAMES: Record<Provider, string> = {
   anthropic: 'Anthropic',
   openai: 'OpenAI',
   gemini: 'Google Gemini',
@@ -46,17 +46,17 @@ export const NAMA_PENYEDIA: Record<Penyedia, string> = {
   openrouter: 'OpenRouter',
 };
 
-/** Karakter yang aman di header HTTP. Panjangnya dibatasi karena nilainya datang dari browser. */
-const skemaApiKey = z
+/** Characters that are safe in an HTTP header. Length is capped because the value comes from the browser. */
+const apiKeySchema = z
   .string()
   .trim()
   .regex(/^[\x21-\x7e]{8,512}$/);
 
 /**
- * Satu hasil berarti pasti, lebih dari satu berarti pengguna harus memilih (K3), dan kosong
- * berarti formatnya tidak dikenal. Jangan pernah mencoba key ke setiap hasil.
+ * One result means certain, more than one means the user must choose (K3), and none means the
+ * format is unknown. Never try the key on every result.
  */
-export function tebakPenyedia(apiKey: string): Penyedia[] {
+export function guessProvider(apiKey: string): Provider[] {
   const key = apiKey.trim();
   if (key.startsWith('sk-ant-')) return ['anthropic'];
   if (key.startsWith('sk-or-')) return ['openrouter'];
@@ -66,94 +66,96 @@ export function tebakPenyedia(apiKey: string): Penyedia[] {
   return [];
 }
 
-type OpsiPenyedia = Record<string, Record<string, string | boolean | Record<string, boolean>>>;
+type ProviderOptions = Record<string, Record<string, string | boolean | Record<string, boolean>>>;
 
-export type ModelSiap = {
-  penyedia: Penyedia;
+export type ReadyModel = {
+  provider: Provider;
   model: Exclude<LanguageModel, string>;
-  opsiPenyedia: OpsiPenyedia;
-  /** Penyedia hanya punya mode `json_object`, jadi skemanya harus ditulis di instruksi. */
-  skemaDiInstruksi: boolean;
+  providerOptions: ProviderOptions;
+  /** The provider only has `json_object` mode, so the schema must be written in the instructions. */
+  schemaInInstructions: boolean;
 };
 
-export type PilihanModel = {
-  penyedia: Penyedia;
+export type ModelChoice = {
+  provider: Provider;
   apiKey: string;
-  /** Id model tidak diterima dari luar. Di Gemini id itu menjadi bagian alamat. */
-  tingkat?: 'cepat' | 'kuat';
+  /** A model id is never accepted from outside. At Gemini the id becomes part of the address. */
+  tier?: 'fast' | 'strong';
 };
 
-/** Key yang jelas milik penyedia lain ditolak di sini, supaya tidak pernah terkirim ke sana. */
-function periksaKey({ penyedia, apiKey }: PilihanModel): string {
-  const nama = NAMA_PENYEDIA[penyedia];
-  const key = skemaApiKey.safeParse(apiKey);
+/** A key that clearly belongs to another provider is rejected here, so it is never sent there. */
+function checkKey({ provider, apiKey }: ModelChoice): string {
+  const name = PROVIDER_NAMES[provider];
+  const key = apiKeySchema.safeParse(apiKey);
   if (!key.success) {
-    throw new GalatTampak(
-      'key_ditolak',
-      `API key ini tidak lengkap. Salin lagi dari situs ${nama}, lalu tempel ulang.`,
+    throw new AppError(
+      'key_rejected',
+      `API key ini tidak lengkap. Salin lagi dari situs ${name}, lalu tempel ulang.`,
     );
   }
-  const tebakan = tebakPenyedia(key.data);
-  if (tebakan.length > 0 && !tebakan.includes(penyedia)) {
-    throw new GalatTampak(
-      'key_ditolak',
-      `API key ini bukan milik ${nama}. Pilih penyedia yang sesuai, lalu coba lagi.`,
+  const guesses = guessProvider(key.data);
+  if (guesses.length > 0 && !guesses.includes(provider)) {
+    throw new AppError(
+      'key_rejected',
+      `API key ini bukan milik ${name}. Pilih penyedia yang sesuai, lalu coba lagi.`,
     );
   }
   return key.data;
 }
 
-/** `fetchDasar` hanya untuk tes. Alamat tetap diperiksa sebelum fungsi itu dipanggil. */
-export function buatModel(pilihan: PilihanModel, fetchDasar?: FetchDasar): ModelSiap {
-  const { penyedia } = pilihan;
-  const idModel = MODEL[penyedia][pilihan.tingkat ?? 'cepat'];
-  const umum = {
-    apiKey: periksaKey(pilihan),
-    baseURL: ALAMAT[penyedia],
-    fetch: buatFetchAman(bacaHostDiizinkan(Deno.env.get('AI_HOST_DIIZINKAN')), fetchDasar),
+/** `baseFetch` is for tests only. The address is still checked before that function is called. */
+export function createModel(choice: ModelChoice, baseFetch?: BaseFetch): ReadyModel {
+  const { provider } = choice;
+  const modelId = MODELS[provider][choice.tier ?? 'fast'];
+  const common = {
+    apiKey: checkKey(choice),
+    baseURL: BASE_URLS[provider],
+    fetch: createSafeFetch(readAllowedHosts(Deno.env.get('AI_ALLOWED_HOSTS')), baseFetch),
   };
 
-  switch (penyedia) {
+  switch (provider) {
     case 'anthropic':
       return {
-        penyedia,
-        model: createAnthropic(umum)(idModel),
-        opsiPenyedia: {},
-        skemaDiInstruksi: false,
+        provider,
+        model: createAnthropic(common)(modelId),
+        providerOptions: {},
+        schemaInInstructions: false,
       };
     case 'openai':
       return {
-        penyedia,
-        model: createOpenAI(umum)(idModel),
-        // Bawaan Responses API menyimpan isi permintaan di akun OpenAI.
-        opsiPenyedia: { openai: { store: false } },
-        skemaDiInstruksi: false,
+        provider,
+        model: createOpenAI(common)(modelId),
+        // The Responses API stores request content in the OpenAI account by default.
+        providerOptions: { openai: { store: false } },
+        schemaInInstructions: false,
       };
     case 'gemini':
       return {
-        penyedia,
-        model: createGoogle(umum)(idModel),
-        opsiPenyedia: {},
-        skemaDiInstruksi: false,
+        provider,
+        model: createGoogle(common)(modelId),
+        providerOptions: {},
+        schemaInInstructions: false,
       };
     case 'openrouter':
       return {
-        penyedia,
-        model: createOpenAICompatible({ ...umum, name: penyedia, supportsStructuredOutputs: true })(
-          idModel,
-        ),
-        // Tanpa ini OpenRouter boleh memilih endpoint yang mengabaikan skema.
-        opsiPenyedia: { openrouter: { provider: { require_parameters: true } } },
-        skemaDiInstruksi: false,
+        provider,
+        model: createOpenAICompatible({
+          ...common,
+          name: provider,
+          supportsStructuredOutputs: true,
+        })(modelId),
+        // Without this OpenRouter may pick an endpoint that ignores the schema.
+        providerOptions: { openrouter: { provider: { require_parameters: true } } },
+        schemaInInstructions: false,
       };
     case 'deepseek':
     case 'glm_global':
     case 'glm_china':
       return {
-        penyedia,
-        model: createOpenAICompatible({ ...umum, name: penyedia })(idModel),
-        opsiPenyedia: {},
-        skemaDiInstruksi: true,
+        provider,
+        model: createOpenAICompatible({ ...common, name: provider })(modelId),
+        providerOptions: {},
+        schemaInInstructions: true,
       };
   }
 }

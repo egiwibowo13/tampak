@@ -3,10 +3,10 @@ export { Button, type ButtonProps, buttonVariants } from './components/Button';
 export { Card, type CardProps, CardTitle } from './components/Card';
 export { Checkbox, type CheckboxProps } from './components/Checkbox';
 export { Dialog, type DialogProps } from './components/Dialog';
-export { type AlasanTolak, Dropzone, type DropzoneProps } from './components/Dropzone';
+export { Dropzone, type DropzoneProps, type RejectReason } from './components/Dropzone';
 export { EmptyState, type EmptyStateProps } from './components/EmptyState';
 export { Input, type InputProps } from './components/Input';
-export { INFO_PERAN, RoleBadge, type RoleBadgeProps } from './components/RoleBadge';
+export { ROLE_INFO, RoleBadge, type RoleBadgeProps } from './components/RoleBadge';
 export {
   type SegmentedTabItem,
   SegmentedTabs,

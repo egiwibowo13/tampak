@@ -10,7 +10,7 @@
   },
   "scripts": {
     "typecheck": "tsc -p . && tsc -p tsconfig.node.json",
-    "uji:browser": "playwright test"
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@duckdb/duckdb-wasm": "1.33.1-dev57.0",

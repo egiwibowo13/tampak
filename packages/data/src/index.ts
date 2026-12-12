@@ -1,1 +1,1 @@
-export { muatMesin } from './mesin';
+export { loadEngine } from './engine';

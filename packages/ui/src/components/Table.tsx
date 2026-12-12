@@ -2,19 +2,19 @@ import type { HTMLAttributes, TdHTMLAttributes, ThHTMLAttributes } from 'react';
 import { cn } from '../lib/cn';
 
 export type TableProps = HTMLAttributes<HTMLTableElement> & {
-  /** Nama tabel untuk pembaca layar. Wajib karena wadahnya bisa digulir dengan keyboard. */
+  /** Table name for screen readers. Required because the wrapper can be scrolled with the keyboard. */
   label: string;
-  /** Lebar minimal tabel. Di bawah ini wadah menggulir, halaman tidak ikut bergeser. */
-  lebarMin?: number;
+  /** Minimum table width. Below this the wrapper scrolls, and the page does not shift. */
+  minWidth?: number;
 };
 
-export function Table({ label, lebarMin = 480, className, style, ...rest }: TableProps) {
+export function Table({ label, minWidth = 480, className, style, ...rest }: TableProps) {
   return (
-    // biome-ignore lint/a11y/noNoninteractiveTabindex: wadah yang menggulir harus bisa difokus agar bisa digulir dengan keyboard
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: the scrolling wrapper must be focusable so it can be scrolled with the keyboard
     <section aria-label={label} tabIndex={0} className="max-w-full overflow-x-auto">
       <table
         className={cn('w-full border-collapse text-left font-sans text-small', className)}
-        style={{ minWidth: lebarMin, ...style }}
+        style={{ minWidth, ...style }}
         {...rest}
       />
     </section>
@@ -30,15 +30,15 @@ export function TableBody({ className, ...rest }: HTMLAttributes<HTMLTableSectio
 }
 
 export function TableRow({
-  perhatian,
+  attention,
   className,
   ...rest
-}: HTMLAttributes<HTMLTableRowElement> & { perhatian?: boolean }) {
+}: HTMLAttributes<HTMLTableRowElement> & { attention?: boolean }) {
   return (
     <tr
       className={cn(
         'border-t border-line first:border-t-0',
-        perhatian && 'bg-amber-soft/40',
+        attention && 'bg-amber-soft/40',
         className,
       )}
       {...rest}
@@ -47,31 +47,31 @@ export function TableRow({
 }
 
 export function TableHeaderCell({
-  rata,
+  align,
   className,
   scope = 'col',
   ...rest
-}: ThHTMLAttributes<HTMLTableCellElement> & { rata?: 'kiri' | 'kanan' }) {
+}: ThHTMLAttributes<HTMLTableCellElement> & { align?: 'left' | 'right' }) {
   return (
     <th
       scope={scope}
-      className={cn('px-6 py-2.5 text-label', rata === 'kanan' && 'text-right', className)}
+      className={cn('px-6 py-2.5 text-label', align === 'right' && 'text-right', className)}
       {...rest}
     />
   );
 }
 
 export function TableCell({
-  rata,
+  align,
   mono,
   className,
   ...rest
-}: TdHTMLAttributes<HTMLTableCellElement> & { rata?: 'kiri' | 'kanan'; mono?: boolean }) {
+}: TdHTMLAttributes<HTMLTableCellElement> & { align?: 'left' | 'right'; mono?: boolean }) {
   return (
     <td
       className={cn(
         'px-6 py-3',
-        rata === 'kanan' && 'text-right',
+        align === 'right' && 'text-right',
         mono && 'font-mono text-mono',
         className,
       )}
