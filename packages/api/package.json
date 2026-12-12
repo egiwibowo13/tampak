@@ -1,0 +1,17 @@
+{
+  "name": "@tampak/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
+    "@tampak/core": "workspace:*"
+  }
+}
