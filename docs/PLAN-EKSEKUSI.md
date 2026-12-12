@@ -34,7 +34,9 @@ Fakta teknis di bagian 2 dicek pada 12 Desember 2026.
 | K18 | Hapus dashboard | Satu upload = satu dashboard, dengan satu halaman per sheet. Menghapus dashboard menghapus datanya juga (baris, edit, dan file Storage), permanen, setelah dialog konfirmasi |
 | K19 | Penyedia "Lainnya" | Hanya OpenRouter. `AI_HOST_DIIZINKAN` bawaan: host kelima penyedia utama ditambah `openrouter.ai` |
 | K20 | Email commit | `32433634+egiwibowo13@users.noreply.github.com`. Riwayat yang memakai alamat lain diganti sebelum push pertama |
-| K21 | Cara masuk | Hanya link email. Login Google tidak dibuat di MVP. Ini mengganti RI 1.2, 3, 14, dan 18.1 |
+| K21 | Cara masuk | Email dan kata sandi, langsung masuk setelah daftar tanpa konfirmasi email. Tanpa login Google dan link email. Ini mengganti RI 1.2, 3, 14, dan 18.1. Pemulihan kata sandi belum ada, jadi jangan tampilkan tautan "Lupa kata sandi", dan beri tahu pengguna saat mendaftar |
+| K22 | Anti bot | Turnstile dipasang di 4.4, bukan di 1.4a. Sampai saat itu hanya pembatasan bawaan Supabase |
+| K23 | Model | 1.4a dan 1.5 memakai `sonnet`, mengganti tabel di skill `team`. Keduanya tetap diperiksa `tampak-reviewer` (`opus`) di akhir gelombang |
 
 Angka K6 dan K7 menggantikan RI 2.4, 7.4, 16, dan 17.
 
@@ -44,7 +46,8 @@ Angka K6 dan K7 menggantikan RI 2.4, 7.4, 16, dan 17.
 |---|---|---|
 | T1 | Alamat email proyek untuk `[EMAIL]` | Sebelum tahap 4D |
 | T2 | Nama Tampak tersedia di GitHub? Akun atau organisasi apa untuk `[USERNAME]`? | Sebelum tahap 4D |
-| T3 | Domain sendiri atau tetap `*.pages.dev` saat rilis? Karena masuk hanya lewat email (K21), pengirim email butuh domain yang terverifikasi, dan `*.pages.dev` tidak bisa dipakai untuk itu | Sebelum tahap 4D |
+| T3 | Domain sendiri atau tetap `*.pages.dev` saat rilis? | Sebelum tahap 4D |
+| T6 | Pemulihan kata sandi (K21): pasang layanan email sebelum rilis? Pengirim email umumnya butuh domain sendiri, jadi dijawab bersama T3 | Sebelum tahap 4D |
 | T5 | OpenRouter: wajibkan hanya penyedia yang tidak mengumpulkan data (`data_collection: "deny"`)? Lebih aman untuk data usaha, tapi pilihan modelnya bisa berkurang | Sebelum Gelombang 3 |
 
 T5 menahan Gelombang 3. Gelombang 1 dan 2 tidak tertahan.
@@ -56,7 +59,7 @@ T5 menahan Gelombang 3. Gelombang 1 dan 2 tidak tertahan.
 | Docker Desktop aktif di WSL | 0.4, dan semua tugas backend |
 | API key AI untuk uji coba | Bukti akhir 1.2 |
 | Akun Cloudflare | Bukti akhir 1.1 |
-| Akun Supabase dan Resend | 4.4 |
+| Akun Supabase | 4.4. Resend hanya jika T6 dijawab ya |
 
 ---
 
@@ -107,7 +110,7 @@ Desain dibuat saat Tampak masih aplikasi desktop. Sekarang data disimpan di serv
 | Layar | Teks lama | Pengganti |
 |---|---|---|
 | 00 | "datamu tetap di komputermu" | "datamu tersimpan aman di akunmu" |
-| 00 | "Tanpa akun", "Unduh untuk Windows, Mac, Linux", panduan Docker | "Masuk dengan link email", "Mulai gratis", panduan pasang sendiri |
+| 00 | "Tanpa akun", "Unduh untuk Windows, Mac, Linux", panduan Docker | "Daftar dengan email", "Mulai gratis", panduan pasang sendiri |
 | 01 | "Semua data tersimpan di komputermu sendiri." | "Datamu tersimpan aman di akunmu." |
 | 04 | "data tidak dikirim ke kami" | "Hanya nama kolom dan 20 baris contoh yang dikirim ke penyedia AI." |
 | 10 | "terenkripsi di servermu sendiri" | "API key disimpan terenkripsi dan tidak pernah ditampilkan lagi." |
@@ -272,7 +275,7 @@ Alasan: 1.6 dan 1.7 tetap terpakai walaupun 1.1 gagal, jadi aman jalan bersamaan
 - [ ] 1.1 **Risiko:** DuckDB WASM dengan `.wasm.gz`, ekstensi parquet sendiri, dan CSP aktif. Uji Chrome, Firefox, Safari (WebKit)
 - [ ] 1.2 **Risiko:** Vercel AI SDK di Edge Function untuk setiap penyedia
 - [ ] 1.3 Migrasi awal, RLS, kebijakan Storage, pgTAP, klien dan tipe di `packages/api`
-- [ ] 1.4a Auth link email (K21), Turnstile, trigger `profiles`
+- [ ] 1.4a Auth email dan kata sandi (K21), trigger `profiles`
 - [ ] 1.4b Layar Masuk dan penjaga rute
 - [ ] 1.5 Fungsi `ai-key`: enkripsi, tes, hapus
 - [x] 1.6 Token jadi `@theme` Tailwind, font dibundel, komponen dasar
@@ -344,14 +347,14 @@ Alasan: mesin dan server dikerjakan dulu, layarnya menyusul tanpa data tiruan. D
 | 4A | **Paralel** (2) | engine: 4.1 · dokumen: 4.5 | 10 file uji (K17) berhasil |
 | 4B | **Serial** | data: 4.2 | Target tercapai |
 | 4C | **Serial** | reviewer: 4.3 → perbaikan → reviewer | Tanpa temuan "blokir" |
-| 4D | **Serial** | lead bersama pengguna: 4.4 | T1 sampai T3 terjawab |
+| 4D | **Serial** | lead bersama pengguna: 4.4 | T1, T2, T3, dan T6 terjawab |
 
 Alasan: perbaikan performa bisa mengubah kode, jadi tinjauan keamanan dilakukan setelahnya, pada kode yang benar benar akan dirilis.
 
 - [ ] 4.1 10 file uji sesuai K17 jadi dashboard tanpa bantuan. Setiap kegagalan menjadi fixture
 - [ ] 4.2 Performa: 50 ribu baris sampai Cek data di bawah 5 detik, query di bawah 300 ms, 100 ribu baris tidak kehabisan memori
 - [ ] 4.3 Tinjauan keamanan penuh dan aksesibilitas
-- [ ] 4.4 Staging, produksi, backup mingguan, dan uji pemulihan backup
+- [ ] 4.4 Turnstile (K22), staging, produksi, backup mingguan, dan uji pemulihan backup
 - [ ] 4.5 README, panduan pengguna, SECURITY, CONTRIBUTING
 
 Fase 2 dan 3 mengikuti RI bagian 16. Susun gelombangnya setelah MVP dipakai orang.

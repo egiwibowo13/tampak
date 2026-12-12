@@ -29,7 +29,7 @@ Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKU
 |---|---|
 | API key AI | Bukti akhir 1.2. Caranya di `supabase/README.md`, perintah `bukti asli` |
 | Akun Cloudflare | Bukti akhir 1.1 |
-| Akun Supabase dan Resend | 4.4 |
+| Akun Supabase | 4.4 |
 
 ## Masalah terbuka
 
