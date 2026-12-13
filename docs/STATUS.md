@@ -2,7 +2,7 @@
 
 Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKUSI.md`.
 
-**Posisi:** Gelombang 3 di branch `gelombang-1`. 3A dan 3B selesai (semua cek lulus), berikutnya 3C. Bukti akhir 1.1 dan 1.2 masih menunggu akun pengguna. Semua agent memakai `sonnet` atau `haiku` (K23). Reviewer akhir gelombang 2 belum dijalankan.
+**Posisi:** Gelombang 3 di branch `gelombang-1`. 3A, 3B, dan 3C selesai, berikutnya 3D (3.8 dan reviewer). Bukti akhir 1.1 dan 1.2 masih menunggu akun pengguna. Semua agent memakai `sonnet` atau `haiku` (K23). Reviewer akhir gelombang 2 belum dijalankan.
 
 ## Yang perlu diketahui
 
@@ -40,6 +40,8 @@ Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKU
 
 - Layar 3B belum punya e2e sendiri, itu tugas 3.8. Ganti data belum diuji pada 100 ribu baris. Edit belum dimatikan saat offline (3.6)
 - Aplikasi belum menautkan kebijakan privasi (alamat landing belum ada) dan email data pribadi (T1)
+
+- PWA (3.6): service worker tulisan sendiri di `apps/web/pwa`, salinan data per akun di Cache Storage (`lib/offline.ts`). Hanya diuji di Chromium, pengguna menguji offline sendiri. e2e 3C tidak dijalankan di Firefox dan WebKit
 
 ## Menunggu pengguna
 

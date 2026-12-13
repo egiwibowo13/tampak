@@ -340,9 +340,9 @@ Alasan: mesin dan server dikerjakan dulu, layarnya menyusul tanpa data tiruan. D
 - [x] 3.4c Layar 09
 - [x] 3.5a Fungsi `akun` (hapus)
 - [x] 3.5b Menu akun dan dialog hapus akun
-- [ ] 3.6 PWA. Saat offline, dashboard yang sudah di cache bisa dibaca tapi tidak bisa diedit
+- [x] 3.6 PWA. Saat offline, dashboard yang sudah di cache bisa dibaca tapi tidak bisa diedit
 - [x] 3.7a Landing dan kebijakan privasi
-- [ ] 3.7b `/demo`
+- [x] 3.7b `/demo`
 - [ ] 3.8 E2E edit, export, cadangan, AI (penyedia tiruan), hapus akun
 
 **Gerbang 3:** semua alur MVP lulus e2e, dan temuan "blokir" dan "penting" dari reviewer sudah beres.

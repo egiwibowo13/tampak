@@ -10,6 +10,7 @@ import {
 import { AppError, LIMITS, readAppError } from '@tampak/core';
 import { toEditData } from '@tampak/data/input';
 import { requireClient } from './client';
+import { sheetEdits } from './offline';
 import {
   applyEdits,
   dataApi,
@@ -69,6 +70,8 @@ async function save(
     // The edit is stored. Loading the sheet again picks it up.
     resetDataWorker();
   }
+  // Keeps the offline copy up to date. The edit is saved, so a failure here does not matter.
+  void sheetEdits(sheet.id, sheet.data_version).catch(() => {});
   const count = (pending.get(sheet.id) ?? 0) + 1;
   pending.set(sheet.id, count);
   return { full: count >= COMPACT_AFTER_EDITS };

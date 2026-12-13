@@ -147,9 +147,15 @@ function useMonths(sheet: SavedSheet, column: string | undefined) {
   });
 }
 
-type WidgetsProps = { sheet: SavedSheet; items: Item[]; onEditsFull: () => void };
+type WidgetsProps = {
+  sheet: SavedSheet;
+  items: Item[];
+  /** Why the data cannot be changed here. Without it the table is editable. */
+  readOnly?: string;
+  onEditsFull?: () => void;
+};
 
-export function Widgets({ sheet, items, onEditsFull }: WidgetsProps) {
+export function Widgets({ sheet, items, readOnly, onEditsFull }: WidgetsProps) {
   const [month, setMonth] = useState('all');
   const [compare, setCompare] = useState(true);
   const dateColumn = sheet.columns.find((c) => c.role === 'time' && c.type === 'date')?.id;
@@ -214,6 +220,7 @@ export function Widgets({ sheet, items, onEditsFull }: WidgetsProps) {
         sheet={sheet}
         title={table?.spec.title ?? `Data ${sheet.name}`}
         filters={filters}
+        readOnly={readOnly}
         onEditsFull={onEditsFull}
       />
     </div>

@@ -1,4 +1,3 @@
-import { downloadParquet, listRowEdits } from '@tampak/api';
 import type {
   Column,
   DetectionResult,
@@ -15,7 +14,7 @@ import DataWorker from '@tampak/data/worker?worker';
 import type { ExcelWorkerApi } from '@tampak/excel/worker';
 import ExcelWorker from '@tampak/excel/worker?worker';
 import { proxy, type Remote, wrap } from 'comlink';
-import { requireClient } from './client';
+import { sheetEdits, sheetFile } from './offline';
 
 /** A new worker per file, so the memory of a big workbook is given back right away. */
 async function withExcel<T>(run: (api: Remote<ExcelWorkerApi>) => Promise<T>): Promise<T> {
@@ -36,6 +35,11 @@ export const writeExcel = (sheets: Parameters<ExcelWorkerApi['exportWorkbook']>[
 
 let data: { worker: Worker; api: Promise<Remote<DataWorkerApi>> } | undefined;
 
+/** Sheets that only exist in this tab (the demo). Nothing is asked of the server for them. */
+const localSheets = new Map<string, Uint8Array>();
+export const keepLocalSheet = (sheetId: string, bytes: Uint8Array) =>
+  localSheets.set(sheetId, bytes);
+
 export function dataApi(): Promise<Remote<DataWorkerApi>> {
   if (!data) {
     const worker = new DataWorker();
@@ -44,12 +48,12 @@ export function dataApi(): Promise<Remote<DataWorkerApi>> {
       worker,
       api: api
         .connect(
-          proxy((sheetId: string, version: number) =>
-            downloadParquet(requireClient(), { sheet_id: sheetId, version }),
-          ),
-          proxy((sheetId: string, version: number) =>
-            listRowEdits(requireClient(), sheetId, version),
-          ),
+          proxy(async (sheetId: string, version: number) => {
+            return localSheets.get(sheetId) ?? sheetFile(sheetId, version);
+          }),
+          proxy(async (sheetId: string, version: number) => {
+            return localSheets.has(sheetId) ? [] : sheetEdits(sheetId, version);
+          }),
         )
         .then(() => api),
     };

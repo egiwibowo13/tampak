@@ -1,14 +1,15 @@
-import { getSignedInUser, PASSWORD_MIN_LENGTH, signIn, signUp } from '@tampak/api';
+import { PASSWORD_MIN_LENGTH, signIn, signUp } from '@tampak/api';
 import { Button, Card, Input } from '@tampak/ui';
-import { createFileRoute, redirect, useRouter } from '@tanstack/react-router';
+import { createFileRoute, Link, redirect, useRouter } from '@tanstack/react-router';
 import { CircleAlert } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
-import { client, requireClient } from '../lib/client';
+import { requireClient } from '../lib/client';
 import { errorMessage } from '../lib/messages';
+import { currentUser } from '../lib/offline';
 
 export const Route = createFileRoute('/masuk')({
   beforeLoad: async () => {
-    if (client && (await getSignedInUser(client).catch(() => null))) throw redirect({ to: '/' });
+    if (await currentUser()) throw redirect({ to: '/' });
   },
   component: SignInPage,
 });
@@ -80,6 +81,11 @@ function SignInPage() {
       >
         {isNew ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar'}
       </Button>
+      <p className="m-0 text-center text-small">
+        <Link to="/demo" className="inline-flex min-h-11 items-center">
+          Coba demo tanpa daftar
+        </Link>
+      </p>
       <p className="m-0 text-center text-small text-ink-muted">Datamu tersimpan aman di akunmu.</p>
     </main>
   );

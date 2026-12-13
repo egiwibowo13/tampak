@@ -30,11 +30,13 @@ type Props = {
   sheet: SavedSheet;
   title: string;
   filters: Filter[];
+  /** Why the data cannot be changed here. Without it the table is editable. */
+  readOnly?: string;
   /** Enough edits are stored to merge them into the file. */
-  onEditsFull: () => void;
+  onEditsFull?: () => void;
 };
 
-export function SheetTable({ sheet, title, filters, onEditsFull }: Props) {
+export function SheetTable({ sheet, title, filters, readOnly, onEditsFull }: Props) {
   const [offset, setOffset] = useState(0);
   const [adding, setAdding] = useState(false);
   const queryClient = useQueryClient();
@@ -52,7 +54,7 @@ export function SheetTable({ sheet, title, filters, onEditsFull }: Props) {
         queryClient.invalidateQueries({ queryKey: [name, sheet.id] }),
       ),
     );
-    if (full) onEditsFull();
+    if (full) onEditsFull?.();
   };
 
   if (rows.isPending) return <p className="m-0 text-small">Menghitung data</p>;
@@ -96,12 +98,16 @@ export function SheetTable({ sheet, title, filters, onEditsFull }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
         <div className="min-w-0">
           <h2 className="m-0 text-body-lg font-bold break-words">{title}</h2>
-          <p className="m-0 text-small text-ink-muted">Klik sebuah isian untuk mengubahnya.</p>
+          <p className="m-0 text-small text-ink-muted">
+            {readOnly ?? 'Klik sebuah isian untuk mengubahnya.'}
+          </p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
-          <Plus aria-hidden="true" className="size-4" />
-          Tambah baris
-        </Button>
+        {readOnly ? null : (
+          <Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
+            <Plus aria-hidden="true" className="size-4" />
+            Tambah baris
+          </Button>
+        )}
       </div>
       <Table label={title} minWidth={sheet.columns.length * 140}>
         <TableHead>
@@ -116,20 +122,31 @@ export function SheetTable({ sheet, title, filters, onEditsFull }: Props) {
         <TableBody>
           {rows.data.rows.map((row, i) => (
             <TableRow key={row.row_id} attention={row.source === 'web'}>
-              {sheet.columns.map((c) => (
-                <TableCell key={c.id} className="px-3 py-0.5">
-                  <EditableCell
-                    column={c.display_name}
-                    row={offset + i + 1}
-                    shown={formatCell(row.values[c.id] ?? null, c.type)}
-                    initial={editText(row.values[c.id] ?? null, c.type)}
-                    numeric={isNumeric(c.type)}
-                    onSave={async (typed) =>
-                      changed(await saveCell(sheet, row.row_id, c.id, typed))
-                    }
-                  />
-                </TableCell>
-              ))}
+              {sheet.columns.map((c) =>
+                readOnly ? (
+                  <TableCell
+                    key={c.id}
+                    align={isNumeric(c.type) ? 'right' : 'left'}
+                    mono={isNumeric(c.type)}
+                    className={isNumeric(c.type) ? 'whitespace-nowrap' : undefined}
+                  >
+                    {formatCell(row.values[c.id] ?? null, c.type)}
+                  </TableCell>
+                ) : (
+                  <TableCell key={c.id} className="px-3 py-0.5">
+                    <EditableCell
+                      column={c.display_name}
+                      row={offset + i + 1}
+                      shown={formatCell(row.values[c.id] ?? null, c.type)}
+                      initial={editText(row.values[c.id] ?? null, c.type)}
+                      numeric={isNumeric(c.type)}
+                      onSave={async (typed) =>
+                        changed(await saveCell(sheet, row.row_id, c.id, typed))
+                      }
+                    />
+                  </TableCell>
+                ),
+              )}
             </TableRow>
           ))}
         </TableBody>
@@ -160,7 +177,7 @@ export function SheetTable({ sheet, title, filters, onEditsFull }: Props) {
           </Button>
         </div>
       </div>
-      {adding ? (
+      {adding && !readOnly ? (
         <AddRowDialog sheet={sheet} onClose={() => setAdding(false)} onAdded={added} />
       ) : null}
     </Card>

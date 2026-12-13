@@ -4,6 +4,7 @@ import { fillHeaders, tampakDataPlugin } from '@tampak/data/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
+import { serviceWorkerPlugin } from './pwa/vite.ts';
 
 /** `vite preview` sends the same CSP as production, so the end to end tests run under it. */
 function previewCsp(mode: string): Record<string, string> {
@@ -20,6 +21,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     tailwindcss(),
     tampakDataPlugin(),
+    serviceWorkerPlugin(),
   ],
   worker: { format: 'es' },
   preview: { headers: previewCsp(mode) },

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as DemoRouteImport } from './routes/demo'
 import { Route as MasukRouteImport } from './routes/masuk'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppCekRouteImport } from './routes/_app.cek'
@@ -24,6 +25,11 @@ import { Route as AppPengaturanTentangRouteImport } from './routes/_app.pengatur
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MasukRoute = MasukRouteImport.update({
@@ -84,6 +90,7 @@ const AppPengaturanTentangRoute = AppPengaturanTentangRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/demo': typeof DemoRoute
   '/masuk': typeof MasukRoute
   '/cek': typeof AppCekRoute
   '/pengaturan': typeof AppPengaturanRouteWithChildren
@@ -96,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/pengaturan/': typeof AppPengaturanIndexRoute
 }
 export interface FileRoutesByTo {
+  '/demo': typeof DemoRoute
   '/masuk': typeof MasukRoute
   '/cek': typeof AppCekRoute
   '/template': typeof AppTemplateRoute
@@ -110,6 +118,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/demo': typeof DemoRoute
   '/masuk': typeof MasukRoute
   '/_app/cek': typeof AppCekRoute
   '/_app/pengaturan': typeof AppPengaturanRouteWithChildren
@@ -126,6 +135,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/demo'
     | '/masuk'
     | '/cek'
     | '/pengaturan'
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/pengaturan/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/demo'
     | '/masuk'
     | '/cek'
     | '/template'
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/demo'
     | '/masuk'
     | '/_app/cek'
     | '/_app/pengaturan'
@@ -166,6 +178,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  DemoRoute: typeof DemoRoute
   MasukRoute: typeof MasukRoute
   DevComponentsRoute: typeof DevComponentsRoute
 }
@@ -177,6 +190,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/masuk': {
@@ -297,6 +317,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  DemoRoute: DemoRoute,
   MasukRoute: MasukRoute,
   DevComponentsRoute: DevComponentsRoute,
 }

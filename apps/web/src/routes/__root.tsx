@@ -1,11 +1,13 @@
 import { ToastProvider } from '@tampak/ui';
-import { createRootRoute, Link, Outlet } from '@tanstack/react-router';
+import { createRootRoute, Link, Outlet, useLocation } from '@tanstack/react-router';
 import { client } from '../lib/client';
 
-export const Route = createRootRoute({
-  component: () => (
+function Root() {
+  // The demo needs no server.
+  const demo = useLocation({ select: (l) => l.pathname === '/demo' });
+  return (
     <ToastProvider>
-      {client || import.meta.env.DEV ? (
+      {client || demo || import.meta.env.DEV ? (
         <Outlet />
       ) : (
         <main className="mx-auto max-w-content px-4 py-16 text-center">
@@ -16,7 +18,11 @@ export const Route = createRootRoute({
         </main>
       )}
     </ToastProvider>
-  ),
+  );
+}
+
+export const Route = createRootRoute({
+  component: Root,
   notFoundComponent: () => (
     <main className="mx-auto max-w-content px-4 py-16 text-center">
       <h1 className="m-0 text-title">Halaman tidak ditemukan</h1>

@@ -5,6 +5,7 @@ import { useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
 import { requireClient } from '../../lib/client';
 import { errorMessage } from '../../lib/messages';
+import { forgetUser } from '../../lib/offline';
 import { BackupStatus } from './BackupStatus';
 import { ErrorNote, Loading } from './ErrorNote';
 import { useBackupDownload } from './useBackupDownload';
@@ -19,6 +20,7 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
   const remove = useMutation({
     mutationFn: () => deleteAccount(requireClient()),
     onSuccess: async () => {
+      await forgetUser();
       toast({ title: 'Akunmu sudah dihapus', tone: 'success' });
       await router.navigate({ to: '/masuk' });
     },
