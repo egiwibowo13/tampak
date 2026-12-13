@@ -49,12 +49,15 @@ pnpm supabase start
 pnpm supabase status
 ```
 
-Salin `API URL` dan `Publishable key` dari keluaran terakhir ke `apps/web/.env.local`:
+Salin contoh variabel aplikasi:
 
+```bash
+cp apps/web/.env.example apps/web/.env.local
+pnpm supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY)='
 ```
-VITE_SUPABASE_URL=http://127.0.0.1:54321
-VITE_SUPABASE_PUBLISHABLE_KEY=<publishable key>
-```
+
+Isikan `API_URL` ke `VITE_SUPABASE_URL` dan `PUBLISHABLE_KEY` ke `VITE_SUPABASE_PUBLISHABLE_KEY`
+di `apps/web/.env.local`.
 
 Lalu:
 
