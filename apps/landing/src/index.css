@@ -1,1 +1,65 @@
-@import "tailwindcss";
+@import "@tampak/ui/styles.css";
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  p,
+  ul,
+  ol {
+    margin: 0;
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-page px-5 lg:px-8;
+  }
+  .section {
+    @apply py-16 lg:py-24;
+  }
+  .eyebrow {
+    @apply mb-3 text-eyebrow text-amber-text;
+  }
+  .section-title {
+    @apply max-w-content font-display text-display-md lg:text-display-lg;
+  }
+  .card {
+    @apply min-w-0 rounded-lg border border-line bg-surface-000 p-6;
+  }
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center rounded-pill px-6 font-semibold no-underline;
+  }
+  .btn-primary {
+    @apply bg-primary text-on-primary hover:bg-primary-hover hover:text-on-primary;
+  }
+  .btn-secondary {
+    @apply border border-line-strong text-ink hover:bg-surface-200 hover:text-ink;
+  }
+  .nav-link {
+    @apply inline-flex min-h-11 items-center text-ink no-underline hover:underline;
+  }
+  .step-number {
+    @apply inline-flex size-10 items-center justify-center rounded-pill bg-amber font-bold text-on-amber;
+  }
+  .chip {
+    @apply rounded-pill border border-line bg-surface-000 px-5 py-2.5 text-label;
+  }
+  .prose-page h2 {
+    @apply mt-12 mb-3 font-display text-heading;
+  }
+  .prose-page h3 {
+    @apply mt-6 mb-2 text-body font-bold;
+  }
+  .prose-page p,
+  .prose-page ul {
+    @apply mb-4;
+  }
+  .prose-page ul {
+    @apply list-disc pl-5;
+  }
+  /* Something the owner still has to fill in before release. */
+  .todo {
+    @apply rounded-sm bg-amber-soft px-1 font-mono text-mono text-ink;
+  }
+}

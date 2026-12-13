@@ -1,123 +1,126 @@
-import { z } from 'zod';
-import { skemaKolomId, skemaKunci, skemaPeran, skemaTipe } from './dasar';
-import { skemaCaraHitung } from './deteksi';
-import { buatSkemaWidget, periksaBentukWidget } from './widget';
+import { columnIdSchema, columnRoleSchema, columnTypeSchema, templateKeySchema } from './base.ts';
+import { aggregationSchema } from './detection.ts';
+import { checkWidgetShape, createWidgetSchemas } from './widget.ts';
+import { z } from './zod.ts';
 
-/** 60 untuk alias yang jelas, 40 untuk yang ambigu. */
-export const skemaBobotSinonim = z.union([z.literal(40), z.literal(60)]);
+/** 60 for a clear alias, 40 for an ambiguous one. */
+export const synonymWeightSchema = z.union([z.literal(40), z.literal(60)]);
 
-const skemaAlias = z.record(z.string().min(1), skemaBobotSinonim);
+const aliasSchema = z.record(z.string().min(1), synonymWeightSchema);
 
-/** Kunci kolom template ke daftar alias beserta bobotnya. */
-export const skemaSinonim = z.record(skemaKunci, skemaAlias);
-export type Sinonim = z.infer<typeof skemaSinonim>;
+/** Template column key to its aliases and their weights. */
+export const synonymsSchema = z.record(templateKeySchema, aliasSchema);
+export type Synonyms = z.infer<typeof synonymsSchema>;
 
-export const skemaKolomTemplate = z.strictObject({
-  kunci: skemaKunci,
-  nama: z.string().min(1),
-  tipe: skemaTipe,
-  peran: skemaPeran,
-  cara_hitung: skemaCaraHitung.optional(),
-  wajib: z.boolean(),
-  /** Menimpa kamus bersama untuk alias yang sama, hanya di template ini. */
-  sinonim: skemaAlias.optional(),
-  /** Nama nilai baku ke semua tulisan yang dianggap sama. */
-  nilai_dikenal: z.record(z.string(), z.array(z.string().min(1)).min(1)).optional(),
+export const templateColumnSchema = z.strictObject({
+  key: templateKeySchema,
+  name: z.string().min(1),
+  type: columnTypeSchema,
+  role: columnRoleSchema,
+  aggregation: aggregationSchema.optional(),
+  required: z.boolean(),
+  /** Overrides the shared dictionary for the same alias, in this template only. */
+  synonyms: aliasSchema.optional(),
+  /** Canonical value to every spelling treated as the same. */
+  known_values: z.record(z.string(), z.array(z.string().min(1)).min(1)).optional(),
 });
-export type KolomTemplate = z.infer<typeof skemaKolomTemplate>;
+export type TemplateColumn = z.infer<typeof templateColumnSchema>;
 
-const skema = buatSkemaWidget(skemaKunci);
+const schemas = createWidgetSchemas(templateKeySchema);
 
-const skemaWidgetCadangan = skema.isiWidget.superRefine(periksaBentukWidget);
+const fallbackWidgetSchema = schemas.widgetBody.superRefine(checkWidgetShape);
 
-export const skemaWidgetTemplate = skema.isiWidget
+export const templateWidgetSchema = schemas.widgetBody
   .extend({
-    /** Dipakai jika ada kolom widget ini yang tidak terpetakan. */
-    cadangan: skemaWidgetCadangan.optional(),
+    /** Used when a column of this widget is not mapped. */
+    fallback: fallbackWidgetSchema.optional(),
   })
-  .superRefine(periksaBentukWidget);
-export type WidgetTemplate = z.infer<typeof skemaWidgetTemplate>;
+  .superRefine(checkWidgetShape);
+export type TemplateWidget = z.infer<typeof templateWidgetSchema>;
 
-type Rujukan = z.infer<typeof skemaWidgetCadangan>;
+type WidgetBody = z.infer<typeof fallbackWidgetSchema>;
 
-/** Semua kunci kolom yang dirujuk sebuah widget template, tanpa `cadangan`. */
-export function kunciDipakai(w: Rujukan): string[] {
-  const kunci = new Set<string>();
-  const filter = (daftar: Rujukan['filter']) => {
-    for (const f of daftar ?? []) {
-      kunci.add(f.kolom);
-      if ('kolom_pembanding' in f) kunci.add(f.kolom_pembanding);
+/** Every column key a template widget refers to, without its `fallback`. */
+export function usedKeys(w: WidgetBody): string[] {
+  const keys = new Set<string>();
+  const addFilters = (filters: WidgetBody['filters']) => {
+    for (const f of filters ?? []) {
+      keys.add(f.column);
+      if ('other_column' in f) keys.add(f.other_column);
     }
   };
-  if (w.x !== undefined) kunci.add(w.x);
-  if (w.kelompok !== undefined) kunci.add(w.kelompok);
-  filter(w.filter);
-  for (const u of w.ukuran) {
-    for (const d of 'a' in u ? [u.a, u.b] : [u]) {
-      if ('kolom' in d) kunci.add(d.kolom);
-      filter(d.filter);
+  if (w.x !== undefined) keys.add(w.x);
+  if (w.group_by !== undefined) keys.add(w.group_by);
+  addFilters(w.filters);
+  for (const m of w.measures) {
+    for (const base of 'a' in m ? [m.a, m.b] : [m]) {
+      if ('column' in base) keys.add(base.column);
+      addFilters(base.filters);
     }
   }
-  return [...kunci];
+  return [...keys];
 }
 
-export const skemaTemplate = z
+export const templateSchema = z
   .strictObject({
     id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
-    versi: z.number().int().min(1),
-    nama: z.string().min(1),
-    bidang: z.string().min(1),
-    deskripsi: z.string().min(1),
-    kolom: z.array(skemaKolomTemplate).min(1),
+    version: z.number().int().min(1),
+    name: z.string().min(1),
+    industry: z.string().min(1),
+    description: z.string().min(1),
+    columns: z.array(templateColumnSchema).min(1),
     dashboard: z.strictObject({
-      halaman: z
+      pages: z
         .array(
-          z.strictObject({ judul: z.string().min(1), widget: z.array(skemaWidgetTemplate).min(1) }),
+          z.strictObject({
+            title: z.string().min(1),
+            widgets: z.array(templateWidgetSchema).min(1),
+          }),
         )
         .min(1),
     }),
-    contoh_file: z.string().optional(),
+    sample_file: z.string().optional(),
   })
   .superRefine((t, ctx) => {
-    const dikenal = new Set(t.kolom.map((k) => k.kunci));
-    if (dikenal.size !== t.kolom.length)
-      ctx.addIssue({ code: 'custom', path: ['kolom'], message: 'kunci kolom tidak boleh kembar' });
-    t.dashboard.halaman.forEach((h, i) => {
-      h.widget.forEach((w, j) => {
-        for (const bagian of w.cadangan ? [w, w.cadangan] : [w]) {
-          for (const kunci of kunciDipakai(bagian)) {
-            if (!dikenal.has(kunci))
+    const known = new Set(t.columns.map((c) => c.key));
+    if (known.size !== t.columns.length)
+      ctx.addIssue({ code: 'custom', path: ['columns'], message: 'duplicate column key' });
+    t.dashboard.pages.forEach((page, i) => {
+      page.widgets.forEach((w, j) => {
+        for (const body of w.fallback ? [w, w.fallback] : [w]) {
+          for (const key of usedKeys(body)) {
+            if (!known.has(key))
               ctx.addIssue({
                 code: 'custom',
-                path: ['dashboard', 'halaman', i, 'widget', j],
-                message: `kolom "${kunci}" tidak ada di template`,
+                path: ['dashboard', 'pages', i, 'widgets', j],
+                message: `column "${key}" is not in the template`,
               });
           }
         }
       });
     });
   });
-export type Template = z.infer<typeof skemaTemplate>;
+export type Template = z.infer<typeof templateSchema>;
 
-/** `cocok` mulai skor 80, `perlu_dicek` 50 sampai 79, sisanya `belum_dipilih`. */
-export const skemaStatusCocok = z.enum(['cocok', 'perlu_dicek', 'belum_dipilih']);
-export type StatusCocok = z.infer<typeof skemaStatusCocok>;
+/** `matched` from score 80, `needs_review` from 50 to 79, otherwise `unselected`. */
+export const matchStatusSchema = z.enum(['matched', 'needs_review', 'unselected']);
+export type MatchStatus = z.infer<typeof matchStatusSchema>;
 
-export const skemaPemetaan = z.array(
+export const mappingSchema = z.array(
   z.strictObject({
-    kunci: skemaKunci,
-    kolom_id: skemaKolomId.nullable(),
-    skor: z.number().min(0).max(100),
-    status: skemaStatusCocok,
+    key: templateKeySchema,
+    column_id: columnIdSchema.nullable(),
+    score: z.number().min(0).max(100),
+    status: matchStatusSchema,
   }),
 );
-export type Pemetaan = z.infer<typeof skemaPemetaan>;
+export type Mapping = z.infer<typeof mappingSchema>;
 
-export const skemaHasilCocok = z.strictObject({
+export const matchResultSchema = z.strictObject({
   template_id: z.string(),
-  template_versi: z.number().int().min(1),
-  skor: z.number().min(0).max(100),
-  disarankan: z.boolean(),
-  pemetaan: skemaPemetaan,
+  template_version: z.number().int().min(1),
+  score: z.number().min(0).max(100),
+  recommended: z.boolean(),
+  mapping: mappingSchema,
 });
-export type HasilCocok = z.infer<typeof skemaHasilCocok>;
+export type MatchResult = z.infer<typeof matchResultSchema>;

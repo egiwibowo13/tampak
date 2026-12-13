@@ -2,7 +2,7 @@
 name: tampak-reviewer
 description: Pemeriksa Tampak, hanya baca. Pakai di akhir setiap gelombang atau sebelum merge untuk memeriksa keamanan, kebenaran angka, kontrak, dan kesesuaian desain.
 tools: Read, Grep, Glob, Bash, Skill
-model: opus
+model: sonnet
 color: red
 ---
 

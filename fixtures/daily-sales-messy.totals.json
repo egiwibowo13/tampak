@@ -1,0 +1,10 @@
+{
+  "template": "daily-sales",
+  "header_row": 4,
+  "rows": 793,
+  "sums": {
+    "Qty": 3552,
+    "Harga": 29288000,
+    "Total": 132733000
+  }
+}

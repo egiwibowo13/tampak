@@ -1,0 +1,42 @@
+-- Included with \ir by every test file, inside its transaction. Not a test file.
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
+
+create function pg_temp.a() returns uuid language sql immutable as
+  $$ select '00000000-0000-4000-8000-00000000000a'::uuid $$;
+create function pg_temp.b() returns uuid language sql immutable as
+  $$ select '00000000-0000-4000-8000-00000000000b'::uuid $$;
+
+create function pg_temp.act_as(p_user uuid) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
+  perform set_config('role', 'authenticated', true);
+end $$;
+
+create function pg_temp.act_as_anon() returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  perform set_config('role', 'anon', true);
+end $$;
+
+create function pg_temp.act_as_admin() returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', '', true);
+  perform set_config('role', 'postgres', true);
+end $$;
+
+-- Number of rows touched, or the error code.
+create function pg_temp.run(p_sql text) returns text language plpgsql as $$
+declare v_count bigint;
+begin
+  execute p_sql;
+  get diagnostics v_count = row_count;
+  return v_count::text;
+exception when others then
+  return sqlstate;
+end $$;
+
+insert into auth.users (id, email) values
+  (pg_temp.a(), 'a@test.test'),
+  (pg_temp.b(), 'b@test.test');

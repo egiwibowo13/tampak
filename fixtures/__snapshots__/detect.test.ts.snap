@@ -1,0 +1,144 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`detectSheet on the fixtures > clean-sales.xlsx 1`] = `
+[
+  {
+    "area": "A1:G301",
+    "columns": [
+      "Tanggal:date:time",
+      "Kode:text:key",
+      "Produk:text:category",
+      "Qty:number:value",
+      "Harga:rupiah:value",
+      "Diskon:percent:value",
+      "Total:rupiah:value",
+    ],
+    "confidence": 100,
+    "discarded": [],
+    "header_row": 1,
+    "rows": 300,
+    "sheet": "Penjualan",
+    "warnings": [],
+  },
+]
+`;
+
+exports[`detectSheet on the fixtures > csv-semicolon.csv 1`] = `
+[
+  {
+    "area": "A1:H121",
+    "columns": [
+      "Tanggal:date:time",
+      "Nama Pelanggan:text:category",
+      "Telepon:text:key",
+      "Produk:text:category",
+      "Qty:number:value",
+      "Harga:rupiah:value",
+      "Total:rupiah:value",
+      "Keterangan:text:ignore",
+    ],
+    "confidence": 100,
+    "discarded": [],
+    "header_row": 1,
+    "rows": 120,
+    "sheet": "Sheet1",
+    "warnings": [],
+  },
+]
+`;
+
+exports[`detectSheet on the fixtures > report-title-subtotal.xlsx 1`] = `
+[
+  {
+    "area": "A5:F29",
+    "columns": [
+      "Produk:text:category",
+      "Kategori:text:category",
+      "Tanggal:date:time",
+      "Qty:number:value",
+      "Harga Satuan:rupiah:value",
+      "Jumlah:rupiah:value",
+    ],
+    "confidence": 100,
+    "discarded": [
+      {
+        "reason": "total",
+        "row": 16,
+      },
+      {
+        "reason": "total",
+        "row": 30,
+      },
+      {
+        "reason": "total",
+        "row": 32,
+      },
+      {
+        "reason": "note",
+        "row": 34,
+      },
+    ],
+    "header_row": 5,
+    "rows": 22,
+    "sheet": "Laporan",
+    "warnings": [],
+  },
+]
+`;
+
+exports[`detectSheet on the fixtures > workbook-many-sheets.xlsx 1`] = `
+[
+  {
+    "area": "A3:C11",
+    "columns": [
+      "Nama:text:category",
+      "Hari Hadir:number:value",
+      "Kehadiran:percent:value",
+    ],
+    "confidence": 100,
+    "discarded": [],
+    "header_row": 3,
+    "rows": 8,
+    "sheet": "Ringkasan",
+    "warnings": [],
+  },
+  {
+    "area": "A1:E161",
+    "columns": [
+      "Nama:text:category",
+      "Tanggal:date:time",
+      "Jam Masuk:text:category",
+      "Jam Pulang:text:category",
+      "Status:text:category",
+    ],
+    "confidence": 100,
+    "discarded": [],
+    "header_row": 1,
+    "rows": 160,
+    "sheet": "Absensi",
+    "warnings": [],
+  },
+]
+`;
+
+exports[`detectSheet on the fixtures > xls-legacy-cash.xls 1`] = `
+[
+  {
+    "area": "A1:F151",
+    "columns": [
+      "Tanggal:date:time",
+      "Jam:text:category",
+      "Keterangan:text:category",
+      "Masuk:rupiah:value",
+      "Keluar:rupiah:value",
+      "Persen Keluar:percent:value",
+    ],
+    "confidence": 100,
+    "discarded": [],
+    "header_row": 1,
+    "rows": 150,
+    "sheet": "Kas",
+    "warnings": [],
+  },
+]
+`;

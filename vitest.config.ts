@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 
-// Tes yang butuh DOM menulis `// @vitest-environment jsdom` di baris pertama filenya.
+// Tests that need a DOM put `// @vitest-environment jsdom` on their first line.
 export default defineConfig({
   test: {
     include: ['{packages,apps}/*/{src,tests}/**/*.test.{ts,tsx}', 'fixtures/**/*.test.ts'],

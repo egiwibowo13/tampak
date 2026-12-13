@@ -31,6 +31,21 @@ Fakta teknis di bagian 2 dicek pada 12 Desember 2026.
 | K15 | Hapus akun | Langsung dan permanen, setelah dialog konfirmasi dan tawaran unduh cadangan |
 | K16 | Kontak | GitHub Issues untuk masalah umum, email khusus proyek untuk data pribadi. Ditulis `[EMAIL]` sampai alamatnya ada |
 | K17 | File uji 4.1 | Pengguna tidak punya file Excel nyata, jadi 10 file dibuat sendiri. Dibuat agent terpisah yang **tidak membaca** kode deteksi, template, dan fixture yang ada, dengan meniru kebiasaan file usaha asli. Keputusan ini mengganti syarat "file nyata" di skill `team`. Batasnya: hasil ini belum membuktikan file milik orang lain pasti terbaca, dan itu ditulis di `docs/STATUS.md` |
+| K18 | Hapus dashboard | Satu upload = satu dashboard, dengan satu halaman per sheet. Menghapus dashboard menghapus datanya juga (baris, edit, dan file Storage), permanen, setelah dialog konfirmasi |
+| K19 | Penyedia "Lainnya" | Hanya OpenRouter. `AI_HOST_DIIZINKAN` bawaan: host kelima penyedia utama ditambah `openrouter.ai` |
+| K20 | Email commit | `32433634+egiwibowo13@users.noreply.github.com`. Riwayat yang memakai alamat lain diganti sebelum push pertama |
+| K21 | Cara masuk | Email dan kata sandi, langsung masuk setelah daftar tanpa konfirmasi email. Tanpa login Google dan link email. Ini mengganti RI 1.2, 3, 14, dan 18.1. Pemulihan kata sandi belum ada, jadi jangan tampilkan tautan "Lupa kata sandi", dan beri tahu pengguna saat mendaftar |
+| K22 | Anti bot | Turnstile dipasang di 4.4, bukan di 1.4a. Sampai saat itu hanya pembatasan bawaan Supabase |
+| K23 | Model | Semua agent memakai `sonnet`, termasuk reviewer, dan `haiku` untuk pekerjaan mekanis yang dijaga tes. `opus` tidak dipakai. Ini mengganti tabel di skill `team` dan `model` di `.claude/agents` |
+| K24 | Bahasa kode | Semua kode berbahasa Inggris, termasuk istilah domain dan kolom database. Nama berbahasa Indonesia di RI, skill, dan bagian lain plan ini dibaca lewat daftar istilah di bagian 3 |
+| K25 | Kata sandi | Minimal 8 karakter, tanpa aturan campuran huruf dan angka |
+| K26 | Tes API key | Dihitung ke batas 60 panggilan per jam dan batas bulanan |
+| K27 | Periode KPI | Tanpa filter periode, KPI yang punya perbandingan menampilkan bulan terakhir di data, dibandingkan bulan sebelumnya (atau bulan sama tahun lalu). Nama bulannya ditulis di kartu |
+| K28 | Data pada OpenRouter | Panggilan OpenRouter selalu memakai `data_collection: "deny"`, termasuk tes key (menjawab T5) |
+| K29 | Data untuk "Usulkan struktur" | Hanya nama kolom dan 20 baris contoh. Nama sheet tidak dikirim, walaupun RI 11.3 menyebutnya |
+| K30 | Upload ulang | Dimulai dari tombol ganti data di dashboard. Nama sheet harus sama, kalau tidak ditolak |
+| K31 | Kolom saat upload ulang | Kolom baru di file diabaikan dan disebut di ringkasan |
+| K32 | Pulihkan cadangan | Selalu menambah, tidak menimpa. Memulihkan dua kali menghasilkan dashboard dobel |
 
 Angka K6 dan K7 menggantikan RI 2.4, 7.4, 16, dan 17.
 
@@ -41,8 +56,8 @@ Angka K6 dan K7 menggantikan RI 2.4, 7.4, 16, dan 17.
 | T1 | Alamat email proyek untuk `[EMAIL]` | Sebelum tahap 4D |
 | T2 | Nama Tampak tersedia di GitHub? Akun atau organisasi apa untuk `[USERNAME]`? | Sebelum tahap 4D |
 | T3 | Domain sendiri atau tetap `*.pages.dev` saat rilis? | Sebelum tahap 4D |
+| T6 | Pemulihan kata sandi (K21): pasang layanan email sebelum rilis? Pengirim email umumnya butuh domain sendiri, jadi dijawab bersama T3 | Sebelum tahap 4D |
 
-Tidak ada pertanyaan terbuka yang menahan Gelombang 0 sampai 3.
 
 ### 1.3 Yang disiapkan pengguna
 
@@ -50,9 +65,8 @@ Tidak ada pertanyaan terbuka yang menahan Gelombang 0 sampai 3.
 |---|---|
 | Docker Desktop aktif di WSL | 0.4, dan semua tugas backend |
 | API key AI untuk uji coba | Bukti akhir 1.2 |
-| OAuth client Google | Bukti akhir 1.4 |
 | Akun Cloudflare | Bukti akhir 1.1 |
-| Akun Supabase dan Resend | 4.4 |
+| Akun Supabase | 4.4. Resend hanya jika T6 dijawab ya |
 
 ---
 
@@ -92,6 +106,9 @@ Tidak ada pertanyaan terbuka yang menahan Gelombang 0 sampai 3.
 | 17 | Refresh di layar Cek data menghilangkan file | Simpan file di OPFS `staging/{importId}` sampai dikonfirmasi |
 | 18 | `packages/ai/models.json` tidak ada di struktur repo | Pindah ke `supabase/functions/_shared/models.json` |
 | 19 | Layar 10, 11, 12 menautkan "Dashboard saya", tapi tidak ada layar maupun rutenya | Rute `/`, masuk MVP |
+| 20 | RI 6.1 menyimpan template dan sinonim resmi di database, padahal `/demo` berjalan tanpa server (K13) | Yang resmi ikut di bundle dari `packages/templates`. Tabel `templates` dan `synonyms` hanya berisi milik pengguna, jadi `user_id` wajib dan RLS-nya seragam |
+| 21 | Tabel `relations` dan `shares` baru dipakai di fase 2 dan 3 | Tidak dibuat di MVP, supaya tidak ada tabel tanpa pemakai yang harus dijaga |
+| 22 | Google bisa memakai data dari paket gratis Gemini untuk memperbaiki produknya | Disebut di layar 10 (3.3b) dan kebijakan privasi (3.7a) |
 
 ### 2.3 Teks desain yang sudah tidak benar
 
@@ -100,7 +117,7 @@ Desain dibuat saat Tampak masih aplikasi desktop. Sekarang data disimpan di serv
 | Layar | Teks lama | Pengganti |
 |---|---|---|
 | 00 | "datamu tetap di komputermu" | "datamu tersimpan aman di akunmu" |
-| 00 | "Tanpa akun", "Unduh untuk Windows, Mac, Linux", panduan Docker | "Masuk dengan Google atau email", "Mulai gratis", panduan pasang sendiri |
+| 00 | "Tanpa akun", "Unduh untuk Windows, Mac, Linux", panduan Docker | "Daftar dengan email", "Mulai gratis", panduan pasang sendiri |
 | 01 | "Semua data tersimpan di komputermu sendiri." | "Datamu tersimpan aman di akunmu." |
 | 04 | "data tidak dikirim ke kami" | "Hanya nama kolom dan 20 baris contoh yang dikirim ke penyedia AI." |
 | 10 | "terenkripsi di servermu sendiri" | "API key disimpan terenkripsi dan tidak pernah ditampilkan lagi." |
@@ -110,61 +127,61 @@ Desain dibuat saat Tampak masih aplikasi desktop. Sekarang data disimpan di serv
 
 ## 3. Kontrak bersama
 
-Ditulis lead di `packages/core/src/contracts/` (Zod) sebelum agent lain mulai. Hanya lead yang mengubahnya.
+Ada di `packages/core/src/contracts/` (Zod). Hanya lead yang mengubahnya. File itu sumber kebenaran, bagian ini hanya ringkasannya.
 
 ```ts
-type Tipe  = 'teks' | 'angka' | 'rupiah' | 'persen' | 'tanggal';
-type Peran = 'waktu' | 'kategori' | 'nilai' | 'kunci' | 'abaikan';
+type ColumnType = 'text' | 'number' | 'rupiah' | 'percent' | 'date';
+type ColumnRole = 'time' | 'category' | 'value' | 'key' | 'ignore';
 
 type Filter =
-  | { kolom: string; op: 'salah_satu'; nilai: string[] }
-  | { kolom: string; op: 'antara'; dari: string | number; sampai: string | number }
-  | { kolom: string; op: 'lt' | 'lte' | 'gt' | 'gte'; nilai: number | string }
-  | { kolom: string; op: 'lt' | 'lte' | 'gt' | 'gte'; kolom_pembanding: string }; // stok <= minimum
+  | { column: string; op: 'in'; values: string[]; loose?: boolean }
+  | { column: string; op: 'between'; from: string | number; to: string | number }
+  | { column: string; op: 'lt' | 'lte' | 'gt' | 'gte'; value: number | string }
+  | { column: string; op: 'lt' | 'lte' | 'gt' | 'gte'; other_column: string }; // stok <= minimum
 
-type UkuranDasar =
-  | { hitung: 'jumlah' | 'rata_rata' | 'min' | 'maks' | 'hitung_unik'; kolom: string; filter?: Filter[] }
-  | { hitung: 'jumlah_baris'; filter?: Filter[] };
+type BaseMeasure =
+  | { agg: 'sum' | 'avg' | 'min' | 'max' | 'count_distinct'; column: string; filters?: Filter[] }
+  | { agg: 'count'; filters?: Filter[] };
 
-type Ukuran =
-  | UkuranDasar
-  | { hitung: 'rasio' | 'selisih'; a: UkuranDasar; b: UkuranDasar }; // satu tingkat saja
+type Measure = BaseMeasure | { agg: 'ratio' | 'difference'; a: BaseMeasure; b: BaseMeasure }; // satu tingkat saja
 
 type WidgetSpec = {
-  versi: 1;
-  jenis: 'kpi' | 'garis' | 'area' | 'batang' | 'batang_mendatar' | 'donut' | 'peringkat' | 'tabel';
-  judul: string;
+  version: 1;
+  kind: 'kpi' | 'line' | 'area' | 'bar' | 'bar_horizontal' | 'donut' | 'ranking' | 'table';
+  title: string;
   sheet_id: string;
   x?: string;
-  ukuran: Ukuran[];           // lebih dari satu = beberapa seri. Kosong untuk tabel
-  kelompok?: string;
-  satuan_waktu?: 'hari' | 'minggu' | 'bulan' | 'tahun';
-  filter?: Filter[];
-  urut?: 'naik' | 'turun';
-  batas?: number;
-  bandingkan?: 'periode_lalu' | 'tahun_lalu';
-  format?: 'rupiah' | 'angka' | 'persen';
+  measures: Measure[]; // lebih dari satu = beberapa seri. Kosong untuk table
+  group_by?: string;
+  time_unit?: 'day' | 'week' | 'month' | 'year';
+  filters?: Filter[];
+  sort?: 'asc' | 'desc';
+  limit?: number;
+  compare?: 'previous_period' | 'previous_year';
+  format?: 'rupiah' | 'number' | 'percent';
 };
 ```
 
-- Template memakai bentuk yang sama, tapi kolomnya berupa `kunci` template. Fungsi `ikatTemplate(template, pemetaan)` di `core` mengubahnya menjadi id kolom dan membuang widget yang kolomnya tidak ada
-- Kolom status di template punya `nilai_dikenal`, misalnya `{ "hadir": ["hadir", "h", "masuk"] }`. Tanpa ini persentase hadir dan tunggakan SPP meleset
-- `rasio` dengan pembagi 0 menghasilkan `null` dan ditampilkan sebagai "Belum ada data"
+- Template memakai bentuk yang sama, tapi kolomnya berupa `key` template. `bindTemplate(template, mapping, sheetId)` di `core` mengubahnya menjadi id kolom dan membuang widget yang kolomnya tidak ada, atau memakai `fallback`
+- Kolom status di template punya `known_values`, misalnya `{ "present": ["hadir", "h", "masuk"] }`. Tanpa ini persentase hadir dan tunggakan SPP meleset
+- `ratio` dengan pembagi 0 menghasilkan `null` dan ditampilkan sebagai "Belum ada data"
 
-Antarmuka antar paket:
+Antarmuka antar paket (`interfaces.ts`): `readWorkbook` di excel; `detectSheet`, `matchTemplates`, `bindTemplate`, `autoDashboard`, `convertValue` di core; `toParquet`, `loadSheet`, `queryWidget`, `queryTable` di data.
 
-```ts
-// excel (worker)
-readWorkbook(file: File): Promise<SheetMentah[]>
-// core (fungsi murni, tanpa I/O)
-deteksiSheet(s: SheetMentah, paksa?: { barisJudul?: number; area?: string }): HasilDeteksi
-cocokkanTemplate(kolom: Kolom[], t: Template[], sinonim: Sinonim): HasilCocok[]
-dashboardOtomatis(kolom: Kolom[], sheetId: string): WidgetSpec[]
-// data (worker)
-toParquet(hasil: HasilDeteksi, kolom: Kolom[]): Promise<Uint8Array>
-loadSheet(sheetId: string, versi: number): Promise<void>
-queryWidget(spec: WidgetSpec, filterGlobal: Filter[]): Promise<HasilWidget>
-```
+**Daftar istilah** untuk membaca RI, skill, dan bagian lain plan:
+
+| Indonesia | Kode |
+|---|---|
+| tipe, peran, ukuran, hitung | `type`, `role`, `measure`, `agg` |
+| kolom, baris, sel, judul, satuan waktu | `column`, `row`, `cell`, `title` (baris judul: `header_row`), `time_unit` |
+| sidik jari, sinonim, pemetaan, cadangan widget, nilai dikenal | `fingerprint`, `synonyms`, `mapping`, `fallback`, `known_values` |
+| bidang, wajib, kunci template | `industry`, `required`, `key` |
+| nama, kuota_mb, dibuat_pada, diubah_pada | `name`, `quota_mb`, `created_at`, `updated_at` |
+| versi_data, ukuran_bytes, jumlah_baris, area_tabel | `data_version`, `size_bytes`, `row_count`, `table_area` |
+| penyedia, versi_kunci, empat_terakhir, fitur, token_masuk, token_keluar | `provider`, `key_version`, `last_four`, `feature`, `input_tokens`, `output_tokens` |
+| `padatkan_sheet`, fungsi `akun` | `compact_sheet`, fungsi `account` |
+| `GalatTampak`, `{ kode, pesan }`, `BATAS` | `AppError`, `{ code, message }`, `LIMITS` |
+| `<nama>.harapan.json` | `<name>.expected.json` |
 
 ---
 
@@ -264,14 +281,14 @@ Alasan: 1.6 dan 1.7 tetap terpakai walaupun 1.1 gagal, jadi aman jalan bersamaan
 
 - [ ] 1.1 **Risiko:** DuckDB WASM dengan `.wasm.gz`, ekstensi parquet sendiri, dan CSP aktif. Uji Chrome, Firefox, Safari (WebKit)
 - [ ] 1.2 **Risiko:** Vercel AI SDK di Edge Function untuk setiap penyedia
-- [ ] 1.3 Migrasi awal, RLS, kebijakan Storage, pgTAP, klien dan tipe di `packages/api`
-- [ ] 1.4a Auth Google dan link email, Turnstile, trigger `profiles`
-- [ ] 1.4b Layar Masuk dan penjaga rute
-- [ ] 1.5 Fungsi `ai-key`: enkripsi, tes, hapus
-- [ ] 1.6 Token jadi `@theme` Tailwind, font dibundel, komponen dasar
-- [ ] 1.7 `readWorkbook` untuk .xlsx, .xls, .csv dan 5 fixture pertama
-- [ ] 1.8 Excel ke Parquet, unggah, unduh, query
-- [ ] 1.9 E2E dua pengguna
+- [x] 1.3 Migrasi awal, RLS, kebijakan Storage, pgTAP, klien dan tipe di `packages/api`
+- [x] 1.4a Auth email dan kata sandi (K21), trigger `profiles`
+- [x] 1.4b Layar Masuk dan penjaga rute
+- [x] 1.5 Fungsi `ai-key`: enkripsi, tes, hapus
+- [x] 1.6 Token jadi `@theme` Tailwind, font dibundel, komponen dasar
+- [x] 1.7 `readWorkbook` untuk .xlsx, .xls, .csv dan 5 fixture pertama
+- [x] 1.8 Excel ke Parquet, unggah, unduh, query
+- [x] 1.9 E2E dua pengguna
 
 **Gerbang 1:** pengguna A upload file, login di browser lain, dan datanya masih ada. Pengguna B tidak bisa melihatnya.
 
@@ -287,18 +304,18 @@ Alasan: 1.6 dan 1.7 tetap terpakai walaupun 1.1 gagal, jadi aman jalan bersamaan
 
 Alasan: 2.1 → 2.2 → 2.3 memang berurutan. Template pertama dibuat sendirian supaya bentuknya benar sebelum digandakan. Jalur template 2.3b hanya membuat file miliknya dan **tidak menyentuh** `sinonim.json`. Usulan sinonim digabung satu kali di 2.3c.
 
-- [ ] 2.1 Deteksi area, baris judul, baris dibuang, tipe, peran, skor keyakinan
-- [ ] 2.2 Pencocokan template, sinonim, sidik jari, `ikatTemplate`, `dashboardOtomatis`
-- [ ] 2.3a Template Penjualan harian, contoh file, file berantakan, dan script pembuat data
-- [ ] 2.3b Tujuh template lain. Jalur 1: Penjualan per cabang, Penjualan menu. Jalur 2: Stok gudang, Stok masuk dan keluar. Jalur 3: Arus kas, Absensi karyawan, Pembayaran SPP
-- [ ] 2.3c Gabung sinonim, uji silang semua template
-- [ ] 2.4 Query builder untuk semua jenis MVP, filter, perbandingan periode, cache
-- [ ] 2.5 Komponen grafik ECharts, KpiCard, ChartCard, tabel virtual
-- [ ] 2.6 Layar 01, 02, dan Dashboard saya
-- [ ] 2.7 Layar 03, 04, dan Rapikan minimal
-- [ ] 2.8 Layar 06 tersambung ke data
-- [ ] 2.9 Kuota di server, RPC `padatkan_sheet`
-- [ ] 2.10 E2E upload sampai dashboard untuk setiap template
+- [x] 2.1 Deteksi area, baris judul, baris dibuang, tipe, peran, skor keyakinan
+- [x] 2.2 Pencocokan template, sinonim, sidik jari, `ikatTemplate`, `dashboardOtomatis`
+- [x] 2.3a Template Penjualan harian, contoh file, file berantakan, dan script pembuat data
+- [x] 2.3b Tujuh template lain. Jalur 1: Penjualan per cabang, Penjualan menu. Jalur 2: Stok gudang, Stok masuk dan keluar. Jalur 3: Arus kas, Absensi karyawan, Pembayaran SPP
+- [x] 2.3c Gabung sinonim, uji silang semua template
+- [x] 2.4 Query builder untuk semua jenis MVP, filter, perbandingan periode, cache
+- [x] 2.5 Komponen grafik ECharts, KpiCard, ChartCard, tabel virtual
+- [x] 2.6 Layar 01, 02, dan Dashboard saya
+- [x] 2.7 Layar 03, 04, dan Rapikan minimal
+- [x] 2.8 Layar 06 tersambung ke data
+- [x] 2.9 Kuota di server, RPC `padatkan_sheet`
+- [x] 2.10 E2E upload sampai dashboard untuk setiap template
 
 **Gerbang 2:** semua contoh file template menjadi dashboard lewat e2e. File berantakan setiap template terbaca benar.
 
@@ -313,19 +330,19 @@ Alasan: 2.1 → 2.2 → 2.3 memang berurutan. Template pertama dibuat sendirian 
 
 Alasan: mesin dan server dikerjakan dulu, layarnya menyusul tanpa data tiruan. Dua jalur UI di 3B aman karena ui 1 memegang dashboard dan galeri, sedangkan ui 2 memegang semua rute `/pengaturan` dan menu akun. Komponen baru di `packages/ui` hanya ditambah ui 1. PWA terakhir karena service worker menyimpan hasil akhir semua layar.
 
-- [ ] 3.1a Edit dan tambah baris, pemadatan, upload ulang
-- [ ] 3.1b Tabel yang bisa diedit, ringkasan upload ulang, tombol export
-- [ ] 3.2 Export Excel. Mulai dengan SheetJS, tambah ExcelJS hanya jika butuh gaya sel
-- [ ] 3.3a Fungsi `ai` untuk "Usulkan struktur", batas per jam dan per bulan
-- [ ] 3.3b Layar 10 dan tombol "Usulkan struktur"
-- [ ] 3.4a Cadangan .zip: unduh dan pulihkan
-- [ ] 3.4b Layar 12
-- [ ] 3.4c Layar 09
-- [ ] 3.5a Fungsi `akun` (hapus)
-- [ ] 3.5b Menu akun dan dialog hapus akun
-- [ ] 3.6 PWA. Saat offline, dashboard yang sudah di cache bisa dibaca tapi tidak bisa diedit
-- [ ] 3.7a Landing dan kebijakan privasi
-- [ ] 3.7b `/demo`
+- [x] 3.1a Edit dan tambah baris, pemadatan, upload ulang
+- [x] 3.1b Tabel yang bisa diedit, ringkasan upload ulang, tombol export
+- [x] 3.2 Export Excel. Mulai dengan SheetJS, tambah ExcelJS hanya jika butuh gaya sel
+- [x] 3.3a Fungsi `ai` untuk "Usulkan struktur", batas per jam dan per bulan
+- [x] 3.3b Layar 10 dan tombol "Usulkan struktur"
+- [x] 3.4a Cadangan .zip: unduh dan pulihkan
+- [x] 3.4b Layar 12
+- [x] 3.4c Layar 09
+- [x] 3.5a Fungsi `akun` (hapus)
+- [x] 3.5b Menu akun dan dialog hapus akun
+- [x] 3.6 PWA. Saat offline, dashboard yang sudah di cache bisa dibaca tapi tidak bisa diedit
+- [x] 3.7a Landing dan kebijakan privasi
+- [x] 3.7b `/demo`
 - [ ] 3.8 E2E edit, export, cadangan, AI (penyedia tiruan), hapus akun
 
 **Gerbang 3:** semua alur MVP lulus e2e, dan temuan "blokir" dan "penting" dari reviewer sudah beres.
@@ -337,14 +354,14 @@ Alasan: mesin dan server dikerjakan dulu, layarnya menyusul tanpa data tiruan. D
 | 4A | **Paralel** (2) | engine: 4.1 · dokumen: 4.5 | 10 file uji (K17) berhasil |
 | 4B | **Serial** | data: 4.2 | Target tercapai |
 | 4C | **Serial** | reviewer: 4.3 → perbaikan → reviewer | Tanpa temuan "blokir" |
-| 4D | **Serial** | lead bersama pengguna: 4.4 | T1 sampai T3 terjawab |
+| 4D | **Serial** | lead bersama pengguna: 4.4 | T1, T2, T3, dan T6 terjawab |
 
 Alasan: perbaikan performa bisa mengubah kode, jadi tinjauan keamanan dilakukan setelahnya, pada kode yang benar benar akan dirilis.
 
 - [ ] 4.1 10 file uji sesuai K17 jadi dashboard tanpa bantuan. Setiap kegagalan menjadi fixture
 - [ ] 4.2 Performa: 50 ribu baris sampai Cek data di bawah 5 detik, query di bawah 300 ms, 100 ribu baris tidak kehabisan memori
 - [ ] 4.3 Tinjauan keamanan penuh dan aksesibilitas
-- [ ] 4.4 Staging, produksi, backup mingguan, dan uji pemulihan backup
+- [ ] 4.4 Turnstile (K22), staging, produksi, backup mingguan, dan uji pemulihan backup
 - [ ] 4.5 README, panduan pengguna, SECURITY, CONTRIBUTING
 
 Fase 2 dan 3 mengikuti RI bagian 16. Susun gelombangnya setelah MVP dipakai orang.

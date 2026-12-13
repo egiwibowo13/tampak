@@ -25,6 +25,6 @@ Ada hal yang belum ditentukan? Cek plan bagian 1. Jika tidak ada di sana dan jaw
 ## Konvensi
 
 - Teks tampilan mengikuti skill `teks-ui`
-- Istilah domain di kode memakai bahasa Indonesia sesuai kontrak (`peran`, `ukuran`, `hitung`). Istilah teknis tetap bahasa Inggris
+- Semua kode berbahasa Inggris: nama, file, komentar, tes, kolom database, dan isi JSON. Bahasa Indonesia hanya untuk teks yang dibaca pengguna. Istilahnya ada di plan bagian 3
 - Kontrak di `packages/core/src/contracts` hanya diubah oleh lead
 - Sebelum menyatakan tugas selesai, jalankan skill `cek-selesai`

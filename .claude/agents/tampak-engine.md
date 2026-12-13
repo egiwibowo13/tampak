@@ -5,7 +5,7 @@ skills:
   - deteksi-excel
   - template-dashboard
   - cek-selesai
-model: opus
+model: sonnet
 color: yellow
 ---
 

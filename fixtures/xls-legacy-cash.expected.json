@@ -1,0 +1,312 @@
+{
+  "version": 1,
+  "file": "xls-legacy-cash.xls",
+  "kind": "xls",
+  "pattern": "Old .xls format (BIFF8): date, time h:mm, rupiah, percent, and #DIV/0! error cells that must become null with style error",
+  "notes": [
+    "Number of error cells: 111"
+  ],
+  "reading": {
+    "sheets": [
+      {
+        "name": "Kas",
+        "index": 0,
+        "hidden": false,
+        "row_count": 151,
+        "merges": [],
+        "head_cells": [
+          [
+            "Tanggal",
+            "Jam",
+            "Keterangan",
+            "Masuk",
+            "Keluar",
+            "Persen Keluar"
+          ],
+          [
+            "2026-10-01",
+            "12:00",
+            "Bayar listrik",
+            0,
+            1278500,
+            null
+          ],
+          [
+            "2026-10-01",
+            "21:00",
+            "Bayar listrik",
+            0,
+            1076000,
+            null
+          ],
+          [
+            "2026-10-01",
+            "13:00",
+            "Bayar listrik",
+            0,
+            581000,
+            null
+          ],
+          [
+            "2026-10-02",
+            "19:05",
+            "Penjualan QRIS",
+            811500,
+            0,
+            0
+          ],
+          [
+            "2026-10-02",
+            "19:30",
+            "Bayar listrik",
+            0,
+            36000,
+            null
+          ],
+          [
+            "2026-10-03",
+            "15:30",
+            "Setoran bank",
+            0,
+            1921000,
+            null
+          ],
+          [
+            "2026-10-03",
+            "21:05",
+            "Beli bahan baku",
+            0,
+            903500,
+            null
+          ],
+          [
+            "2026-10-03",
+            "14:30",
+            "Beli bahan baku",
+            0,
+            305000,
+            null
+          ],
+          [
+            "2026-10-04",
+            "19:45",
+            "Bayar listrik",
+            0,
+            1181000,
+            null
+          ],
+          [
+            "2026-10-04",
+            "20:00",
+            "Penjualan QRIS",
+            1587000,
+            0,
+            0
+          ],
+          [
+            "2026-10-05",
+            "08:45",
+            "Ongkos kirim",
+            0,
+            569500,
+            null
+          ]
+        ],
+        "head_styles": [
+          [
+            "general",
+            "general",
+            "general",
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "date",
+            "time",
+            "general",
+            "currency",
+            "currency",
+            "error"
+          ],
+          [
+            "date",
+            "time",
+            "general",
+            "currency",
+            "currency",
+            "error"
+          ],
+          [
+            "date",
+            "time",
+            "general",
+            "currency",
+            "currency",
+            "error"
+          ],
+          [
+            "date",
+            "time",
+            "general",
+            "currency",
+            "currency",
+            "percent"
+          ],
+          [
+            "date",
+            "time",
+            "general",
+            "currency",
+            "currency",
+            "error"
+          ],
+          [
+            "date",
+            "time",
+            "general",
+            "currency",
+            "currency",
+            "error"
+          ],
+          [
+            "date",
+            "time",
+            "general",
+            "currency",
+            "currency",
+            "error"
+          ],
+          [
+            "date",
+            "time",
+            "general",
+            "currency",
+            "currency",
+            "error"
+          ],
+          [
+            "date",
+            "time",
+            "general",
+            "currency",
+            "currency",
+            "error"
+          ],
+          [
+            "date",
+            "time",
+            "general",
+            "currency",
+            "currency",
+            "percent"
+          ],
+          [
+            "date",
+            "time",
+            "general",
+            "currency",
+            "currency",
+            "error"
+          ]
+        ],
+        "tail": {
+          "start_row": 149,
+          "cells": [
+            [
+              "2026-11-28",
+              "14:15",
+              "Ongkos kirim",
+              0,
+              548000,
+              null
+            ],
+            [
+              "2026-11-29",
+              "19:15",
+              "Bayar listrik",
+              0,
+              1933500,
+              null
+            ],
+            [
+              "2026-11-29",
+              "07:05",
+              "Bayar listrik",
+              0,
+              1588000,
+              null
+            ]
+          ],
+          "styles": [
+            [
+              "date",
+              "time",
+              "general",
+              "currency",
+              "currency",
+              "error"
+            ],
+            [
+              "date",
+              "time",
+              "general",
+              "currency",
+              "currency",
+              "error"
+            ],
+            [
+              "date",
+              "time",
+              "general",
+              "currency",
+              "currency",
+              "error"
+            ]
+          ]
+        },
+        "fingerprint": "78f41fea76713c3d890b840ad8456d056c7554b67197b6ca7669af4c3fef82b8"
+      }
+    ]
+  },
+  "detection": {
+    "main_sheet": "Kas",
+    "header_row": 1,
+    "header_row_count": 1,
+    "data_row_count": 150,
+    "columns": [
+      {
+        "source_column": "A",
+        "original_name": "Tanggal",
+        "type": "date"
+      },
+      {
+        "source_column": "B",
+        "original_name": "Jam",
+        "type": "text",
+        "note": "There is no time type in the contract, the value is HH:MM"
+      },
+      {
+        "source_column": "C",
+        "original_name": "Keterangan",
+        "type": "text"
+      },
+      {
+        "source_column": "D",
+        "original_name": "Masuk",
+        "type": "rupiah"
+      },
+      {
+        "source_column": "E",
+        "original_name": "Keluar",
+        "type": "rupiah"
+      },
+      {
+        "source_column": "F",
+        "original_name": "Persen Keluar",
+        "type": "percent"
+      }
+    ],
+    "discarded": []
+  }
+}

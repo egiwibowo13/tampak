@@ -1,0 +1,139 @@
+{
+  "id": "warehouse-stock",
+  "version": 1,
+  "name": "Stok gudang",
+  "industry": "Stok",
+  "description": "Barang yang menipis dan stok per lokasi.",
+  "columns": [
+    {
+      "key": "code",
+      "name": "Kode",
+      "type": "text",
+      "role": "key",
+      "required": true
+    },
+    {
+      "key": "item",
+      "name": "Barang",
+      "type": "text",
+      "role": "category",
+      "required": true
+    },
+    {
+      "key": "stock",
+      "name": "Stok",
+      "type": "number",
+      "role": "value",
+      "required": true,
+      "aggregation": "sum"
+    },
+    {
+      "key": "location",
+      "name": "Lokasi",
+      "type": "text",
+      "role": "category",
+      "required": false
+    },
+    {
+      "key": "minimum",
+      "name": "Minimum",
+      "type": "number",
+      "role": "value",
+      "required": false,
+      "aggregation": "sum"
+    },
+    {
+      "key": "unit",
+      "name": "Satuan",
+      "type": "text",
+      "role": "category",
+      "required": false
+    }
+  ],
+  "dashboard": {
+    "pages": [
+      {
+        "title": "Ringkasan",
+        "widgets": [
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Jumlah barang",
+            "measures": [
+              {
+                "agg": "count_distinct",
+                "column": "code"
+              }
+            ],
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Total stok",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "stock"
+              }
+            ],
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Stok menipis",
+            "measures": [
+              {
+                "agg": "count",
+                "filters": [
+                  {
+                    "column": "stock",
+                    "op": "lte",
+                    "other_column": "minimum"
+                  }
+                ]
+              }
+            ],
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "bar",
+            "title": "Stok per lokasi",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "stock"
+              }
+            ],
+            "x": "location",
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "ranking",
+            "title": "Stok paling sedikit",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "stock"
+              }
+            ],
+            "x": "item",
+            "sort": "asc",
+            "limit": 10,
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "table",
+            "title": "Data stok",
+            "measures": []
+          }
+        ]
+      }
+    ]
+  },
+  "sample_file": "warehouse-stock.xlsx"
+}

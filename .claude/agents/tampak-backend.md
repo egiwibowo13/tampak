@@ -5,7 +5,7 @@ skills:
   - migrasi-rls
   - edge-function
   - cek-selesai
-model: opus
+model: sonnet
 color: green
 ---
 

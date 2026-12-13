@@ -1,0 +1,9 @@
+{
+  "template": "stock-in-out",
+  "header_row": 5,
+  "rows": 784,
+  "sums": {
+    "Barang Masuk": 10455,
+    "Barang Keluar": 7011
+  }
+}

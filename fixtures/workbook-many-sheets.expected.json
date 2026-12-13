@@ -1,0 +1,578 @@
+{
+  "version": 1,
+  "file": "workbook-many-sheets.xlsx",
+  "kind": "xlsx",
+  "pattern": "Four sheets: a summary with a merged title and cross-sheet formulas, attendance with HH:MM times and empty time cells on leave or sick days, two hidden sheets",
+  "notes": [
+    "Hidden sheets are still returned with hidden set to true",
+    "The table used by detection is Absensi, not the first sheet"
+  ],
+  "reading": {
+    "sheets": [
+      {
+        "name": "Ringkasan",
+        "index": 0,
+        "hidden": false,
+        "row_count": 11,
+        "merges": [
+          "A1:C1"
+        ],
+        "head_cells": [
+          [
+            "Ringkasan Absensi November 2026"
+          ],
+          [],
+          [
+            "Nama",
+            "Hari Hadir",
+            "Kehadiran"
+          ],
+          [
+            "Wawan Santoso",
+            14,
+            0.7
+          ],
+          [
+            "Lestari Hartono",
+            14,
+            0.7
+          ],
+          [
+            "Ratna Rahman",
+            17,
+            0.85
+          ],
+          [
+            "Lestari Rahman",
+            12,
+            0.6
+          ],
+          [
+            "Dimas Kusuma",
+            13,
+            0.65
+          ],
+          [
+            "Siti Nasution",
+            15,
+            0.75
+          ],
+          [
+            "Fajar Hartono",
+            16,
+            0.8
+          ],
+          [
+            "Dewi Hartono",
+            15,
+            0.75
+          ]
+        ],
+        "head_styles": [
+          [
+            "general"
+          ],
+          [],
+          [
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "general",
+            "general",
+            "percent"
+          ],
+          [
+            "general",
+            "general",
+            "percent"
+          ],
+          [
+            "general",
+            "general",
+            "percent"
+          ],
+          [
+            "general",
+            "general",
+            "percent"
+          ],
+          [
+            "general",
+            "general",
+            "percent"
+          ],
+          [
+            "general",
+            "general",
+            "percent"
+          ],
+          [
+            "general",
+            "general",
+            "percent"
+          ],
+          [
+            "general",
+            "general",
+            "percent"
+          ]
+        ],
+        "tail": {
+          "start_row": 9,
+          "cells": [
+            [
+              "Siti Nasution",
+              15,
+              0.75
+            ],
+            [
+              "Fajar Hartono",
+              16,
+              0.8
+            ],
+            [
+              "Dewi Hartono",
+              15,
+              0.75
+            ]
+          ],
+          "styles": [
+            [
+              "general",
+              "general",
+              "percent"
+            ],
+            [
+              "general",
+              "general",
+              "percent"
+            ],
+            [
+              "general",
+              "general",
+              "percent"
+            ]
+          ]
+        },
+        "fingerprint": "35bfd460b9939395df8e80a021e5fdee8561b086ce8188a7565c3aae4812b239"
+      },
+      {
+        "name": "Absensi",
+        "index": 1,
+        "hidden": false,
+        "row_count": 161,
+        "merges": [],
+        "head_cells": [
+          [
+            "Nama",
+            "Tanggal",
+            "Jam Masuk",
+            "Jam Pulang",
+            "Status"
+          ],
+          [
+            "Wawan Santoso",
+            "2026-11-02",
+            "08:12",
+            "17:09",
+            "Hadir"
+          ],
+          [
+            "Lestari Hartono",
+            "2026-11-02",
+            "08:57",
+            "16:06",
+            "Hadir"
+          ],
+          [
+            "Ratna Rahman",
+            "2026-11-02",
+            "08:17",
+            "17:34",
+            "Hadir"
+          ],
+          [
+            "Lestari Rahman",
+            "2026-11-02",
+            "08:32",
+            "17:54",
+            "Hadir"
+          ],
+          [
+            "Dimas Kusuma",
+            "2026-11-02",
+            "08:17",
+            "18:37",
+            "Hadir"
+          ],
+          [
+            "Siti Nasution",
+            "2026-11-02",
+            "08:53",
+            "16:11",
+            "Hadir"
+          ],
+          [
+            "Fajar Hartono",
+            "2026-11-02",
+            null,
+            null,
+            "Sakit"
+          ],
+          [
+            "Dewi Hartono",
+            "2026-11-02",
+            "08:11",
+            "17:54",
+            "Hadir"
+          ],
+          [
+            "Wawan Santoso",
+            "2026-11-03",
+            null,
+            null,
+            "Izin"
+          ],
+          [
+            "Lestari Hartono",
+            "2026-11-03",
+            "08:34",
+            "16:19",
+            "Hadir"
+          ],
+          [
+            "Ratna Rahman",
+            "2026-11-03",
+            "08:08",
+            "18:43",
+            "Hadir"
+          ]
+        ],
+        "head_styles": [
+          [
+            "general",
+            "general",
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "general",
+            "date",
+            "time",
+            "time",
+            "general"
+          ],
+          [
+            "general",
+            "date",
+            "time",
+            "time",
+            "general"
+          ],
+          [
+            "general",
+            "date",
+            "time",
+            "time",
+            "general"
+          ],
+          [
+            "general",
+            "date",
+            "time",
+            "time",
+            "general"
+          ],
+          [
+            "general",
+            "date",
+            "time",
+            "time",
+            "general"
+          ],
+          [
+            "general",
+            "date",
+            "time",
+            "time",
+            "general"
+          ],
+          [
+            "general",
+            "date",
+            null,
+            null,
+            "general"
+          ],
+          [
+            "general",
+            "date",
+            "time",
+            "time",
+            "general"
+          ],
+          [
+            "general",
+            "date",
+            null,
+            null,
+            "general"
+          ],
+          [
+            "general",
+            "date",
+            "time",
+            "time",
+            "general"
+          ],
+          [
+            "general",
+            "date",
+            "time",
+            "time",
+            "general"
+          ]
+        ],
+        "tail": {
+          "start_row": 159,
+          "cells": [
+            [
+              "Siti Nasution",
+              "2026-11-27",
+              "08:20",
+              "18:19",
+              "Hadir"
+            ],
+            [
+              "Fajar Hartono",
+              "2026-11-27",
+              "07:52",
+              "17:16",
+              "Hadir"
+            ],
+            [
+              "Dewi Hartono",
+              "2026-11-27",
+              "08:24",
+              "17:39",
+              "Hadir"
+            ]
+          ],
+          "styles": [
+            [
+              "general",
+              "date",
+              "time",
+              "time",
+              "general"
+            ],
+            [
+              "general",
+              "date",
+              "time",
+              "time",
+              "general"
+            ],
+            [
+              "general",
+              "date",
+              "time",
+              "time",
+              "general"
+            ]
+          ]
+        },
+        "fingerprint": "86d3b1d70854718912eada5a31b029bae50e49ab632b5095a188c246f4b804b1"
+      },
+      {
+        "name": "Rekap Lama",
+        "index": 2,
+        "hidden": true,
+        "row_count": 6,
+        "merges": [],
+        "head_cells": [
+          [
+            "Nama",
+            "Bulan",
+            "Hari Hadir"
+          ],
+          [
+            "Wawan Santoso",
+            "Oktober 2026",
+            17
+          ],
+          [
+            "Lestari Hartono",
+            "Oktober 2026",
+            16
+          ],
+          [
+            "Ratna Rahman",
+            "Oktober 2026",
+            17
+          ],
+          [
+            "Lestari Rahman",
+            "Oktober 2026",
+            22
+          ],
+          [
+            "Dimas Kusuma",
+            "Oktober 2026",
+            16
+          ]
+        ],
+        "head_styles": [
+          [
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "general",
+            "general",
+            "general"
+          ],
+          [
+            "general",
+            "general",
+            "general"
+          ]
+        ],
+        "tail": {
+          "start_row": 4,
+          "cells": [
+            [
+              "Ratna Rahman",
+              "Oktober 2026",
+              17
+            ],
+            [
+              "Lestari Rahman",
+              "Oktober 2026",
+              22
+            ],
+            [
+              "Dimas Kusuma",
+              "Oktober 2026",
+              16
+            ]
+          ],
+          "styles": [
+            [
+              "general",
+              "general",
+              "general"
+            ],
+            [
+              "general",
+              "general",
+              "general"
+            ],
+            [
+              "general",
+              "general",
+              "general"
+            ]
+          ]
+        },
+        "fingerprint": "14604461a78da594c4f11c9faf121b066cf13fc24c166f9d8cc29b22e20c3785"
+      },
+      {
+        "name": "Catatan",
+        "index": 3,
+        "hidden": true,
+        "row_count": 2,
+        "merges": [],
+        "head_cells": [
+          [
+            "Catatan pribadi pemilik"
+          ],
+          [
+            "Jangan dibagikan ke karyawan"
+          ]
+        ],
+        "head_styles": [
+          [
+            "general"
+          ],
+          [
+            "general"
+          ]
+        ],
+        "tail": {
+          "start_row": 1,
+          "cells": [
+            [
+              "Catatan pribadi pemilik"
+            ],
+            [
+              "Jangan dibagikan ke karyawan"
+            ]
+          ],
+          "styles": [
+            [
+              "general"
+            ],
+            [
+              "general"
+            ]
+          ]
+        },
+        "fingerprint": "c0e211ac265a347cce629ab55ea2fb0f365b62a52667f52864a03d720c6dc999"
+      }
+    ]
+  },
+  "detection": {
+    "main_sheet": "Absensi",
+    "header_row": 1,
+    "header_row_count": 1,
+    "data_row_count": 160,
+    "columns": [
+      {
+        "source_column": "A",
+        "original_name": "Nama",
+        "type": "text"
+      },
+      {
+        "source_column": "B",
+        "original_name": "Tanggal",
+        "type": "date"
+      },
+      {
+        "source_column": "C",
+        "original_name": "Jam Masuk",
+        "type": "text"
+      },
+      {
+        "source_column": "D",
+        "original_name": "Jam Pulang",
+        "type": "text"
+      },
+      {
+        "source_column": "E",
+        "original_name": "Status",
+        "type": "text"
+      }
+    ],
+    "discarded": []
+  }
+}

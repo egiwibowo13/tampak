@@ -1,0 +1,203 @@
+{
+  "id": "attendance",
+  "version": 1,
+  "name": "Absensi karyawan",
+  "industry": "SDM",
+  "description": "Persentase hadir, izin, dan sakit.",
+  "columns": [
+    {
+      "key": "date",
+      "name": "Tanggal",
+      "type": "date",
+      "role": "time",
+      "required": true
+    },
+    {
+      "key": "name",
+      "name": "Nama",
+      "type": "text",
+      "role": "category",
+      "required": true
+    },
+    {
+      "key": "status",
+      "name": "Status",
+      "type": "text",
+      "role": "category",
+      "required": true,
+      "known_values": {
+        "present": ["hadir", "h", "masuk", "v", "present"],
+        "leave": ["izin", "i", "cuti"],
+        "sick": ["sakit", "s"],
+        "absent": ["alpa", "a", "alpha", "tanpa keterangan"]
+      }
+    },
+    {
+      "key": "clock_in",
+      "name": "Jam Masuk",
+      "type": "text",
+      "role": "category",
+      "required": false
+    },
+    {
+      "key": "clock_out",
+      "name": "Jam Pulang",
+      "type": "text",
+      "role": "category",
+      "required": false
+    },
+    {
+      "key": "division",
+      "name": "Divisi",
+      "type": "text",
+      "role": "category",
+      "required": false
+    }
+  ],
+  "dashboard": {
+    "pages": [
+      {
+        "title": "Ringkasan",
+        "widgets": [
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Persentase hadir",
+            "measures": [
+              {
+                "agg": "ratio",
+                "a": {
+                  "agg": "count",
+                  "filters": [
+                    {
+                      "column": "status",
+                      "op": "in",
+                      "values": ["present"]
+                    }
+                  ]
+                },
+                "b": {
+                  "agg": "count"
+                }
+              }
+            ],
+            "x": "date",
+            "compare": "previous_period",
+            "format": "percent"
+          },
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Izin",
+            "measures": [
+              {
+                "agg": "count",
+                "filters": [
+                  {
+                    "column": "status",
+                    "op": "in",
+                    "values": ["leave"]
+                  }
+                ]
+              }
+            ],
+            "x": "date",
+            "compare": "previous_period",
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Sakit",
+            "measures": [
+              {
+                "agg": "count",
+                "filters": [
+                  {
+                    "column": "status",
+                    "op": "in",
+                    "values": ["sick"]
+                  }
+                ]
+              }
+            ],
+            "x": "date",
+            "compare": "previous_period",
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Karyawan",
+            "measures": [
+              {
+                "agg": "count_distinct",
+                "column": "name"
+              }
+            ],
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "line",
+            "title": "Karyawan hadir per hari",
+            "measures": [
+              {
+                "agg": "count",
+                "filters": [
+                  {
+                    "column": "status",
+                    "op": "in",
+                    "values": ["present"]
+                  }
+                ]
+              }
+            ],
+            "x": "date",
+            "time_unit": "day",
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "bar_horizontal",
+            "title": "Kehadiran per karyawan",
+            "measures": [
+              {
+                "agg": "count",
+                "filters": [
+                  {
+                    "column": "status",
+                    "op": "in",
+                    "values": ["present"]
+                  }
+                ]
+              }
+            ],
+            "x": "name",
+            "limit": 20,
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "donut",
+            "title": "Status kehadiran",
+            "measures": [
+              {
+                "agg": "count"
+              }
+            ],
+            "x": "status",
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "table",
+            "title": "Data absensi",
+            "measures": []
+          }
+        ]
+      }
+    ]
+  },
+  "sample_file": "attendance.xlsx"
+}

@@ -1,0 +1,16 @@
+{
+  "tasks": {
+    "check": "deno check . ../ai-key ../ai ../account ../../scripts/prove-ai",
+    "test": "deno test --frozen --allow-net=127.0.0.1 --allow-env --allow-read --allow-sys=hostname . ../ai-key ../ai ../account",
+    "prove": "deno run --config deno.json --frozen --allow-net=0.0.0.0,127.0.0.1 --allow-env --allow-read --allow-run=pnpm,docker --allow-sys=hostname ../../scripts/prove-ai/prove.ts"
+  },
+  "imports": {
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.120.0",
+    "@ai-sdk/anthropic": "npm:@ai-sdk/anthropic@4.0.119",
+    "@ai-sdk/google": "npm:@ai-sdk/google@4.0.138",
+    "@ai-sdk/openai": "npm:@ai-sdk/openai@4.0.133",
+    "@ai-sdk/openai-compatible": "npm:@ai-sdk/openai-compatible@3.0.104",
+    "ai": "npm:ai@7.1.4",
+    "zod": "npm:zod@4.6.7"
+  }
+}

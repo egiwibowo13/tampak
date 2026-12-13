@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kebijakan privasi, Tampak</title>
+    <link rel="stylesheet" href="/src/index.css" />
+  </head>
+  <body>
+    <header class="border-b border-line">
+      <nav aria-label="Utama" class="shell flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
+        <a href="/" class="nav-link font-display text-[22px] font-semibold hover:no-underline">Tampak</a>
+        <a href="__APP_URL__" class="btn btn-primary min-h-11 px-5 text-label">Mulai gratis</a>
+      </nav>
+    </header>
+
+    <main class="prose-page mx-auto w-full max-w-content px-5 py-12 lg:py-16">
+      <h1 class="mb-3 font-display text-display-md lg:text-display-lg">Kebijakan privasi</h1>
+      <p class="text-small text-ink-muted">Berlaku sejak <span class="todo">[TANGGAL BERLAKU]</span></p>
+      <p>Halaman ini menjelaskan data apa yang disimpan Tampak, di mana disimpan, siapa yang bisa melihatnya, dan cara menghapusnya. Berlaku untuk Tampak yang kami kelola. Kalau kamu memakai Tampak yang dipasang orang lain, tanyakan kepada pengelolanya.</p>
+
+      <h2>Data yang kami simpan</h2>
+      <h3>Akun</h3>
+      <ul>
+        <li>Alamat email dan kata sandi. Kata sandi disimpan dalam bentuk acak satu arah, jadi tidak bisa dibaca.</li>
+      </ul>
+      <h3>Data dari file yang kamu upload</h3>
+      <p>File dibaca di browsermu. File Excel aslinya tidak dikirim dan tidak disimpan. Setelah kamu mengonfirmasi di layar Cek data, yang disimpan di server adalah:</p>
+      <ul>
+        <li>Semua kolom di dalam area tabel, termasuk kolom yang kamu tandai diabaikan. Data pribadi orang lain ikut tersimpan kalau ada di dalamnya, misalnya nama pelanggan, karyawan, atau siswa. Hapus dulu kolom yang tidak ingin kamu simpan.</li>
+        <li>Nama dan ukuran file, nama sheet, nama dan tipe kolom, letak tabel, dan jumlah baris.</li>
+        <li>Judul dashboard, susunan grafik, template yang kamu simpan, serta baris yang kamu tambah atau ubah.</li>
+      </ul>
+      <p>Pastikan kamu memang berhak menyimpan data orang lain yang kamu upload.</p>
+      <h3>Kalau kamu memakai AI</h3>
+      <ul>
+        <li>API key milikmu, dalam keadaan terenkripsi. Setelah disimpan, key tidak pernah ditampilkan lagi. Yang terlihat hanya penyedianya dan 4 karakter terakhir.</li>
+        <li>Catatan pemakaian, yaitu waktu panggilan, jenis fitur, penyedia, dan jumlah token. Isi data yang dikirim tidak dicatat.</li>
+      </ul>
+
+      <h2>Di mana data disimpan</h2>
+      <p>Akun dan datamu disimpan di layanan Supabase, di wilayah <span class="todo">[WILAYAH SERVER]</span>. Situs dan aplikasinya disajikan lewat Cloudflare. Kedua layanan itu bisa mencatat data teknis, misalnya alamat IP, untuk menjaga layanannya. Data dikirim lewat HTTPS.</p>
+      <p>Browsermu menyimpan tanda masuk supaya kamu tidak perlu masuk berulang kali. Keluar dari akun akan menghapusnya, jadi keluarlah kalau memakai komputer bersama.</p>
+      <p>Supaya bisa dibaca tanpa internet, dashboard yang pernah kamu buka juga disimpan di perangkatmu, terpisah untuk setiap akun. Salinan itu dihapus saat kamu keluar atau menghapus akun.</p>
+      <p>Tampak tidak memasang iklan, pelacak, atau alat analitik dari pihak lain.</p>
+
+      <h2>Siapa yang bisa melihat datamu</h2>
+      <ul>
+        <li>Pengguna lain tidak bisa membuka datamu.</li>
+        <li>Pengelola server secara teknis bisa mengakses data yang tersimpan. Data tidak dikunci dengan kunci yang hanya kamu punya.</li>
+        <li>Supabase dan Cloudflare memproses data sebagai penyedia layanan kami.</li>
+        <li>Kami tidak menjual datamu.</li>
+      </ul>
+
+      <h2>Fitur AI</h2>
+      <p>Fitur AI tidak wajib. Data baru dikirim ke penyedia AI saat kamu memakai fiturnya:</p>
+      <ul>
+        <li>Untuk mengusulkan struktur: hanya nama kolom dan 20 baris contoh. Baris contoh itu bisa berisi data pribadi.</li>
+        <li>Untuk mengetes API key: hanya pesan uji pendek, tanpa datamu.</li>
+      </ul>
+      <p>Kiriman itu lewat server Tampak ke penyedia yang kamu pilih, yaitu Anthropic, OpenAI, Google Gemini, DeepSeek, Z.ai, BigModel, atau OpenRouter. Penyedia itu memproses data menurut aturan mereka sendiri, dan servernya bisa berada di luar Indonesia. Z.ai, BigModel, dan DeepSeek adalah perusahaan asal Tiongkok. OpenRouter meneruskan data ke penyedia model lain. Tampak hanya meminta penyedia yang tidak mengumpulkan datamu. Untuk OpenRouter, Tampak hanya mengizinkan penyedia model yang menyatakan tidak mengumpulkan data.</p>
+      <p><strong>Google Gemini paket gratis:</strong> Google bisa memakai data yang kamu kirim untuk memperbaiki produknya. Jangan pakai paket gratis untuk data yang sensitif.</p>
+
+      <h2>Cara mengambil dan menghapus data</h2>
+      <ul>
+        <li><strong>Ambil data:</strong> unduh sebagai Excel, atau unduh cadangan semua datamu.</li>
+        <li><strong>Hapus dashboard:</strong> dashboard beserta isi tabel, perubahan baris, dan filenya di server dihapus permanen. Template yang kamu simpan tidak ikut terhapus.</li>
+        <li><strong>Hapus API key:</strong> key dihapus permanen dari server.</li>
+        <li><strong>Hapus akun:</strong> semua data di akunmu dihapus permanen, termasuk dashboard, file, template, API key, dan catatan pemakaian. Unduh cadangan dulu kalau masih perlu.</li>
+      </ul>
+      <p>Kami membuat cadangan server berkala untuk berjaga jaga kalau ada kerusakan. Data yang sudah kamu hapus masih bisa ada di cadangan itu sampai <span class="todo">[LAMA SIMPAN CADANGAN]</span>.</p>
+      <p>Selama akunmu ada, datamu disimpan sampai kamu menghapusnya. Upload yang gagal di tengah jalan dibersihkan otomatis saat kamu membuka aplikasi lagi, setelah lewat satu hari.</p>
+
+      <h2>Perubahan kebijakan</h2>
+      <p>Kalau kebijakan ini berubah, halaman ini diperbarui beserta tanggal berlakunya.</p>
+
+      <h2>Hubungi kami</h2>
+      <p>Untuk pertanyaan atau permintaan soal data pribadi, kirim email ke <span class="todo">[EMAIL]</span>.</p>
+      <!--repo--><p>Untuk masalah umum, buat laporan di <a href="__REPO_URL__/issues">GitHub Issues</a>. Laporan di sana bisa dibaca semua orang, jadi jangan sertakan data pribadi.</p><!--/repo-->
+    </main>
+
+    <footer class="border-t border-line py-8 text-small text-ink-muted">
+      <div class="shell"><a href="/" class="inline-flex min-h-11 items-center">Kembali ke halaman utama</a></div>
+    </footer>
+  </body>
+</html>

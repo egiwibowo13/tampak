@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Tampak</title>
+  <rect width="512" height="512" rx="112" fill="#16313a"/>
+  <rect x="128" y="264" width="64" height="120" rx="12" fill="#fbf6ee"/>
+  <rect x="224" y="200" width="64" height="184" rx="12" fill="#fbf6ee"/>
+  <rect x="320" y="128" width="64" height="256" rx="12" fill="#e8a33d"/>
+</svg>

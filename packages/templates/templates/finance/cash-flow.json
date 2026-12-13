@@ -1,0 +1,161 @@
+{
+  "id": "cash-flow",
+  "version": 1,
+  "name": "Arus kas",
+  "industry": "Keuangan",
+  "description": "Pemasukan, pengeluaran, dan saldo.",
+  "columns": [
+    {
+      "key": "date",
+      "name": "Tanggal",
+      "type": "date",
+      "role": "time",
+      "required": true
+    },
+    {
+      "key": "description",
+      "name": "Keterangan",
+      "type": "text",
+      "role": "category",
+      "required": true
+    },
+    {
+      "key": "in",
+      "name": "Masuk",
+      "type": "rupiah",
+      "role": "value",
+      "required": true,
+      "aggregation": "sum"
+    },
+    {
+      "key": "out",
+      "name": "Keluar",
+      "type": "rupiah",
+      "role": "value",
+      "required": true,
+      "aggregation": "sum"
+    },
+    {
+      "key": "category",
+      "name": "Kategori",
+      "type": "text",
+      "role": "category",
+      "required": false
+    },
+    {
+      "key": "account",
+      "name": "Akun",
+      "type": "text",
+      "role": "category",
+      "required": false
+    }
+  ],
+  "dashboard": {
+    "pages": [
+      {
+        "title": "Ringkasan",
+        "widgets": [
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Pemasukan",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "in"
+              }
+            ],
+            "x": "date",
+            "compare": "previous_period",
+            "format": "rupiah"
+          },
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Pengeluaran",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "out"
+              }
+            ],
+            "x": "date",
+            "compare": "previous_period",
+            "format": "rupiah"
+          },
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Saldo",
+            "measures": [
+              {
+                "agg": "difference",
+                "a": {
+                  "agg": "sum",
+                  "column": "in"
+                },
+                "b": {
+                  "agg": "sum",
+                  "column": "out"
+                }
+              }
+            ],
+            "format": "rupiah"
+          },
+          {
+            "version": 1,
+            "kind": "bar",
+            "title": "Kas masuk dan keluar per bulan",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "in"
+              },
+              {
+                "agg": "sum",
+                "column": "out"
+              }
+            ],
+            "x": "date",
+            "time_unit": "month",
+            "format": "rupiah"
+          },
+          {
+            "version": 1,
+            "kind": "donut",
+            "title": "Pengeluaran per kategori",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "out"
+              }
+            ],
+            "x": "category",
+            "format": "rupiah",
+            "fallback": {
+              "version": 1,
+              "kind": "bar_horizontal",
+              "title": "Pengeluaran terbesar",
+              "measures": [
+                {
+                  "agg": "sum",
+                  "column": "out"
+                }
+              ],
+              "x": "description",
+              "limit": 10,
+              "format": "rupiah"
+            }
+          },
+          {
+            "version": 1,
+            "kind": "table",
+            "title": "Data kas",
+            "measures": []
+          }
+        ]
+      }
+    ]
+  },
+  "sample_file": "cash-flow.xlsx"
+}

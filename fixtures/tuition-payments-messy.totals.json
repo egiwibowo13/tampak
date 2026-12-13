@@ -1,0 +1,8 @@
+{
+  "template": "tuition-payments",
+  "header_row": 4,
+  "rows": 720,
+  "sums": {
+    "Nominal": 126000000
+  }
+}

@@ -1,0 +1,18 @@
+# Read by Cloudflare Pages. __SUPABASE_URL__ is replaced at build time from VITE_SUPABASE_URL.
+# - 'wasm-unsafe-eval' and blob: are used by DuckDB. Do not replace them with 'unsafe-eval'
+# - challenges.cloudflare.com is only for Turnstile
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://challenges.cloudflare.com; worker-src 'self' blob:; connect-src 'self' blob: __SUPABASE_URL__; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), geolocation=(), microphone=(), payment=(), usb=()
+
+# These paths include a hash or version number, so their contents never change.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/duckdb/*
+  Cache-Control: public, max-age=31536000, immutable
+/duckdb-ext/*
+  Cache-Control: public, max-age=31536000, immutable

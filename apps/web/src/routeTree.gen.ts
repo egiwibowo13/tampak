@@ -9,50 +9,317 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as DemoRouteImport } from './routes/demo'
+import { Route as MasukRouteImport } from './routes/masuk'
+import { Route as AppIndexRouteImport } from './routes/_app.index'
+import { Route as AppCekRouteImport } from './routes/_app.cek'
+import { Route as AppPengaturanRouteImport } from './routes/_app.pengaturan'
+import { Route as AppTemplateRouteImport } from './routes/_app.template'
+import { Route as AppUploadRouteImport } from './routes/_app.upload'
+import { Route as DevComponentsRouteImport } from './routes/dev.components'
+import { Route as AppDIdRouteImport } from './routes/_app.d.$id'
+import { Route as AppPengaturanIndexRouteImport } from './routes/_app.pengaturan.index'
+import { Route as AppPengaturanAiRouteImport } from './routes/_app.pengaturan.ai'
+import { Route as AppPengaturanTentangRouteImport } from './routes/_app.pengaturan.tentang'
 
-const IndexRoute = IndexRouteImport.update({
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MasukRoute = MasukRouteImport.update({
+  id: '/masuk',
+  path: '/masuk',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCekRoute = AppCekRouteImport.update({
+  id: '/cek',
+  path: '/cek',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPengaturanRoute = AppPengaturanRouteImport.update({
+  id: '/pengaturan',
+  path: '/pengaturan',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTemplateRoute = AppTemplateRouteImport.update({
+  id: '/template',
+  path: '/template',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppUploadRoute = AppUploadRouteImport.update({
+  id: '/upload',
+  path: '/upload',
+  getParentRoute: () => AppRoute,
+} as any)
+const DevComponentsRoute = DevComponentsRouteImport.update({
+  id: '/dev/components',
+  path: '/dev/components',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppDIdRoute = AppDIdRouteImport.update({
+  id: '/d/$id',
+  path: '/d/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPengaturanIndexRoute = AppPengaturanIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppPengaturanRoute,
+} as any)
+const AppPengaturanAiRoute = AppPengaturanAiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
+  getParentRoute: () => AppPengaturanRoute,
+} as any)
+const AppPengaturanTentangRoute = AppPengaturanTentangRouteImport.update({
+  id: '/tentang',
+  path: '/tentang',
+  getParentRoute: () => AppPengaturanRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AppIndexRoute
+  '/demo': typeof DemoRoute
+  '/masuk': typeof MasukRoute
+  '/cek': typeof AppCekRoute
+  '/pengaturan': typeof AppPengaturanRouteWithChildren
+  '/template': typeof AppTemplateRoute
+  '/upload': typeof AppUploadRoute
+  '/dev/components': typeof DevComponentsRoute
+  '/d/$id': typeof AppDIdRoute
+  '/pengaturan/ai': typeof AppPengaturanAiRoute
+  '/pengaturan/tentang': typeof AppPengaturanTentangRoute
+  '/pengaturan/': typeof AppPengaturanIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/demo': typeof DemoRoute
+  '/masuk': typeof MasukRoute
+  '/cek': typeof AppCekRoute
+  '/template': typeof AppTemplateRoute
+  '/upload': typeof AppUploadRoute
+  '/dev/components': typeof DevComponentsRoute
+  '/': typeof AppIndexRoute
+  '/d/$id': typeof AppDIdRoute
+  '/pengaturan/ai': typeof AppPengaturanAiRoute
+  '/pengaturan/tentang': typeof AppPengaturanTentangRoute
+  '/pengaturan': typeof AppPengaturanIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/demo': typeof DemoRoute
+  '/masuk': typeof MasukRoute
+  '/_app/cek': typeof AppCekRoute
+  '/_app/pengaturan': typeof AppPengaturanRouteWithChildren
+  '/_app/template': typeof AppTemplateRoute
+  '/_app/upload': typeof AppUploadRoute
+  '/dev/components': typeof DevComponentsRoute
+  '/_app/': typeof AppIndexRoute
+  '/_app/d/$id': typeof AppDIdRoute
+  '/_app/pengaturan/ai': typeof AppPengaturanAiRoute
+  '/_app/pengaturan/tentang': typeof AppPengaturanTentangRoute
+  '/_app/pengaturan/': typeof AppPengaturanIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/demo'
+    | '/masuk'
+    | '/cek'
+    | '/pengaturan'
+    | '/template'
+    | '/upload'
+    | '/dev/components'
+    | '/d/$id'
+    | '/pengaturan/ai'
+    | '/pengaturan/tentang'
+    | '/pengaturan/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/demo'
+    | '/masuk'
+    | '/cek'
+    | '/template'
+    | '/upload'
+    | '/dev/components'
+    | '/'
+    | '/d/$id'
+    | '/pengaturan/ai'
+    | '/pengaturan/tentang'
+    | '/pengaturan'
+  id:
+    | '__root__'
+    | '/_app'
+    | '/demo'
+    | '/masuk'
+    | '/_app/cek'
+    | '/_app/pengaturan'
+    | '/_app/template'
+    | '/_app/upload'
+    | '/dev/components'
+    | '/_app/'
+    | '/_app/d/$id'
+    | '/_app/pengaturan/ai'
+    | '/_app/pengaturan/tentang'
+    | '/_app/pengaturan/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
+  DemoRoute: typeof DemoRoute
+  MasukRoute: typeof MasukRoute
+  DevComponentsRoute: typeof DevComponentsRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/masuk': {
+      id: '/masuk'
+      path: '/masuk'
+      fullPath: '/masuk'
+      preLoaderRoute: typeof MasukRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/': {
+      id: '/_app/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/cek': {
+      id: '/_app/cek'
+      path: '/cek'
+      fullPath: '/cek'
+      preLoaderRoute: typeof AppCekRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/pengaturan': {
+      id: '/_app/pengaturan'
+      path: '/pengaturan'
+      fullPath: '/pengaturan'
+      preLoaderRoute: typeof AppPengaturanRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/template': {
+      id: '/_app/template'
+      path: '/template'
+      fullPath: '/template'
+      preLoaderRoute: typeof AppTemplateRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/upload': {
+      id: '/_app/upload'
+      path: '/upload'
+      fullPath: '/upload'
+      preLoaderRoute: typeof AppUploadRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/dev/components': {
+      id: '/dev/components'
+      path: '/dev/components'
+      fullPath: '/dev/components'
+      preLoaderRoute: typeof DevComponentsRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/d/$id': {
+      id: '/_app/d/$id'
+      path: '/d/$id'
+      fullPath: '/d/$id'
+      preLoaderRoute: typeof AppDIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/pengaturan/': {
+      id: '/_app/pengaturan/'
+      path: '/'
+      fullPath: '/pengaturan/'
+      preLoaderRoute: typeof AppPengaturanIndexRouteImport
+      parentRoute: typeof AppPengaturanRoute
+    }
+    '/_app/pengaturan/ai': {
+      id: '/_app/pengaturan/ai'
+      path: '/ai'
+      fullPath: '/pengaturan/ai'
+      preLoaderRoute: typeof AppPengaturanAiRouteImport
+      parentRoute: typeof AppPengaturanRoute
+    }
+    '/_app/pengaturan/tentang': {
+      id: '/_app/pengaturan/tentang'
+      path: '/tentang'
+      fullPath: '/pengaturan/tentang'
+      preLoaderRoute: typeof AppPengaturanTentangRouteImport
+      parentRoute: typeof AppPengaturanRoute
     }
   }
 }
 
+interface AppPengaturanRouteChildren {
+  AppPengaturanAiRoute: typeof AppPengaturanAiRoute
+  AppPengaturanTentangRoute: typeof AppPengaturanTentangRoute
+  AppPengaturanIndexRoute: typeof AppPengaturanIndexRoute
+}
+
+const AppPengaturanRouteChildren: AppPengaturanRouteChildren = {
+  AppPengaturanAiRoute: AppPengaturanAiRoute,
+  AppPengaturanTentangRoute: AppPengaturanTentangRoute,
+  AppPengaturanIndexRoute: AppPengaturanIndexRoute,
+}
+
+const AppPengaturanRouteWithChildren = AppPengaturanRoute._addFileChildren(
+  AppPengaturanRouteChildren,
+)
+
+interface AppRouteChildren {
+  AppCekRoute: typeof AppCekRoute
+  AppPengaturanRoute: typeof AppPengaturanRouteWithChildren
+  AppTemplateRoute: typeof AppTemplateRoute
+  AppUploadRoute: typeof AppUploadRoute
+  AppIndexRoute: typeof AppIndexRoute
+  AppDIdRoute: typeof AppDIdRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppCekRoute: AppCekRoute,
+  AppPengaturanRoute: AppPengaturanRouteWithChildren,
+  AppTemplateRoute: AppTemplateRoute,
+  AppUploadRoute: AppUploadRoute,
+  AppIndexRoute: AppIndexRoute,
+  AppDIdRoute: AppDIdRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
+  DemoRoute: DemoRoute,
+  MasukRoute: MasukRoute,
+  DevComponentsRoute: DevComponentsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
