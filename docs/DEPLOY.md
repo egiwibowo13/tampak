@@ -34,7 +34,7 @@ Account ID.
 
 ## 3. Sekali saja: GitHub
 
-Settings, Environments, buat environment `production`. Isi di environment itu:
+Settings, Secrets and variables, Actions. Isi di tab masing masing:
 
 | Secrets | Isi |
 |---|---|
