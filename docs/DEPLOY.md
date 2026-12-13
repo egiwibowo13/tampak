@@ -34,7 +34,7 @@ Account ID.
 
 ## 3. Sekali saja: GitHub
 
-Settings, Secrets and variables, Actions. Isi di tab masing masing:
+Settings, Environments, environment `Tampak`. Isi Environment secrets dan Environment variables:
 
 | Secrets | Isi |
 |---|---|
