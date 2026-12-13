@@ -1,34 +1,42 @@
-import { downloadParquet } from '@tampak/api';
+import { downloadParquet, listRowEdits } from '@tampak/api';
 import type {
   Column,
   DetectionResult,
   Filter,
   InputFile,
   RawSheet,
+  RowEdit,
   TableRequest,
+  TableRow,
   WidgetSpec,
 } from '@tampak/core';
 import type { DataWorkerApi } from '@tampak/data';
 import DataWorker from '@tampak/data/worker?worker';
+import type { ExcelWorkerApi } from '@tampak/excel/worker';
 import ExcelWorker from '@tampak/excel/worker?worker';
 import { proxy, type Remote, wrap } from 'comlink';
 import { requireClient } from './client';
 
 /** A new worker per file, so the memory of a big workbook is given back right away. */
-export async function readExcel(file: InputFile): Promise<RawSheet[]> {
+async function withExcel<T>(run: (api: Remote<ExcelWorkerApi>) => Promise<T>): Promise<T> {
   const worker = new ExcelWorker();
   try {
-    return await wrap<{ readWorkbook(f: InputFile): Promise<RawSheet[]> }>(worker).readWorkbook(
-      file,
-    );
+    return await run(wrap<ExcelWorkerApi>(worker));
   } finally {
     worker.terminate();
   }
 }
 
+export const readExcel = (file: InputFile): Promise<RawSheet[]> =>
+  withExcel((api) => api.readWorkbook(file));
+
+/** The bytes of an .xlsx file with one sheet per table. */
+export const writeExcel = (sheets: Parameters<ExcelWorkerApi['exportWorkbook']>[0]) =>
+  withExcel((api) => api.exportWorkbook(sheets));
+
 let data: { worker: Worker; api: Promise<Remote<DataWorkerApi>> } | undefined;
 
-function dataApi(): Promise<Remote<DataWorkerApi>> {
+export function dataApi(): Promise<Remote<DataWorkerApi>> {
   if (!data) {
     const worker = new DataWorker();
     const api = wrap<DataWorkerApi>(worker);
@@ -38,6 +46,9 @@ function dataApi(): Promise<Remote<DataWorkerApi>> {
         .connect(
           proxy((sheetId: string, version: number) =>
             downloadParquet(requireClient(), { sheet_id: sheetId, version }),
+          ),
+          proxy((sheetId: string, version: number) =>
+            listRowEdits(requireClient(), sheetId, version),
           ),
         )
         .then(() => api),
@@ -71,4 +82,21 @@ export async function readTable(sheetId: string, version: number, request: Table
   const api = await dataApi();
   await api.loadSheet(sheetId, version);
   return api.queryTable(sheetId, request);
+}
+
+/** Shows edits just saved on a loaded sheet. */
+export async function applyEdits(sheetId: string, edits: RowEdit[]) {
+  await (await dataApi()).applyEdits(sheetId, edits);
+}
+
+/** The most rows the data engine hands out in one call. */
+const ROWS_PER_PAGE = 1000;
+
+export async function readAllRows(sheetId: string, version: number): Promise<TableRow[]> {
+  const rows: TableRow[] = [];
+  for (;;) {
+    const page = await readTable(sheetId, version, { offset: rows.length, limit: ROWS_PER_PAGE });
+    rows.push(...page.rows);
+    if (page.rows.length === 0 || rows.length >= page.total_rows) return rows;
+  }
 }

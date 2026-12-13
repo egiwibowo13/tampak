@@ -34,6 +34,7 @@ test('data of user A survives another browser, and user B cannot see it', async 
   await enter(second.page, 'Masuk', emailA);
   await second.page.getByRole('link', { name: 'clean-sales' }).click();
   await expect(second.page.getByRole('row').nth(1)).toHaveText(content);
+  await second.page.getByRole('button', { name: 'Menu akun' }).click();
   await second.page.getByRole('button', { name: 'Keluar' }).click();
   await expect(second.page).toHaveURL(/\/masuk$/);
   await second.page.goto(url);

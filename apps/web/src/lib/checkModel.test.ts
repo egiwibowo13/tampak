@@ -1,6 +1,7 @@
 import { detectSheet, type RawSheet, widgetSpecSchema } from '@tampak/core';
 import { describe, expect, it } from 'vitest';
 import {
+  applySuggestions,
   assignColumn,
   choiceOf,
   createSheet,
@@ -8,6 +9,7 @@ import {
   optionOf,
   pagesFor,
   personalTemplate,
+  preferTemplate,
   problemOf,
   redetect,
   setRole,
@@ -45,6 +47,40 @@ describe('check screen choices', () => {
     expect(page?.title).toBe('Penjualan');
     expect(widgetSpecSchema.array().safeParse(page?.widgets).success).toBe(true);
     expect(page?.widgets.map((w) => w.title)).toContain('Omzet');
+  });
+
+  it('opens with the gallery template where the sheet fits it', () => {
+    const sheet = load();
+    const preferred = preferTemplate({ ...sheet, tab: 'custom' }, 'daily-sales', false);
+    expect(preferred.tab).toBe('template');
+    expect(preferred.templateId).toBe('daily-sales');
+    // Another sheet of the file without any of its columns keeps its own suggestion.
+    const other = load(
+      raw(
+        [
+          ['Warna', 'Catatan'],
+          ['Merah', 'a'],
+          ['Biru', 'b'],
+        ],
+        'Lain',
+      ),
+    );
+    expect(preferTemplate(other, 'attendance', false)).toBe(other);
+    expect(preferTemplate(other, 'attendance', true).templateId).toBe('attendance');
+  });
+
+  it('applies an AI suggestion with consistent types and unique names', () => {
+    const sheet = load();
+    const [date, product, quantity] = sheet.columns;
+    const next = applySuggestions(sheet, [
+      { id: date?.id as string, type: 'text', role: 'time', display_name: 'Hari' },
+      { id: product?.id as string, type: 'text', role: 'category', display_name: 'Menu' },
+      { id: quantity?.id as string, type: 'number', role: 'value', display_name: 'menu' },
+    ]);
+    expect(next.columns.map((c) => c.display_name)).toEqual(['Hari', 'Menu', 'menu 2', 'Total']);
+    expect(next.columns[0]).toMatchObject({ type: 'date', role: 'time' });
+    expect(next.columns[2]).toMatchObject({ role: 'value', aggregation: 'sum' });
+    expect(problemOf({ ...next, tab: 'custom' })).toBeNull();
   });
 
   it('moves a template column to the newly picked Excel column', () => {

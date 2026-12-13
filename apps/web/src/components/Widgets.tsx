@@ -147,7 +147,9 @@ function useMonths(sheet: SavedSheet, column: string | undefined) {
   });
 }
 
-export function Widgets({ sheet, items }: { sheet: SavedSheet; items: Item[] }) {
+type WidgetsProps = { sheet: SavedSheet; items: Item[]; onEditsFull: () => void };
+
+export function Widgets({ sheet, items, onEditsFull }: WidgetsProps) {
   const [month, setMonth] = useState('all');
   const [compare, setCompare] = useState(true);
   const dateColumn = sheet.columns.find((c) => c.role === 'time' && c.type === 'date')?.id;
@@ -212,6 +214,7 @@ export function Widgets({ sheet, items }: { sheet: SavedSheet; items: Item[] }) 
         sheet={sheet}
         title={table?.spec.title ?? `Data ${sheet.name}`}
         filters={filters}
+        onEditsFull={onEditsFull}
       />
     </div>
   );

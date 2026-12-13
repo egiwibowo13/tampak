@@ -1,7 +1,15 @@
 import { cleanupLeftovers, getSignedInUser, signOut } from '@tampak/api';
-import { Button, useToast } from '@tampak/ui';
-import { createFileRoute, Link, Outlet, redirect, useRouter } from '@tanstack/react-router';
+import { useToast } from '@tampak/ui';
+import {
+  createFileRoute,
+  Link,
+  Outlet,
+  redirect,
+  useLocation,
+  useRouter,
+} from '@tanstack/react-router';
 import { useEffect } from 'react';
+import { AccountMenu } from '../components/settings/AccountMenu';
 import { client, requireClient } from '../lib/client';
 import { errorMessage } from '../lib/messages';
 
@@ -21,6 +29,8 @@ function AppLayout() {
   const { user } = Route.useRouteContext();
   const router = useRouter();
   const toast = useToast();
+  // The settings pages bring their own width and `main`.
+  const settings = useLocation({ select: (l) => l.pathname.startsWith('/pengaturan') });
 
   useEffect(() => {
     if (cleanedFor === user.id) return;
@@ -49,24 +59,20 @@ function AppLayout() {
             <Link to="/" className="inline-flex min-h-11 items-center text-label">
               Dashboard saya
             </Link>
-            <span className="hidden max-w-56 truncate text-small text-ink-muted sm:inline">
-              {user.email}
-            </span>
-            <span
-              aria-hidden="true"
-              className="inline-flex size-9 flex-none items-center justify-center rounded-pill bg-teal-soft font-bold uppercase"
-            >
-              {user.email?.charAt(0)}
-            </span>
-            <Button variant="secondary" size="sm" onClick={leave}>
-              Keluar
-            </Button>
+            <Link to="/template" className="inline-flex min-h-11 items-center text-label">
+              Galeri template
+            </Link>
+            <AccountMenu email={user.email} onSignOut={leave} />
           </div>
         </div>
       </header>
-      <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
+      {settings ? (
         <Outlet />
-      </main>
+      ) : (
+        <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
+          <Outlet />
+        </main>
+      )}
     </div>
   );
 }

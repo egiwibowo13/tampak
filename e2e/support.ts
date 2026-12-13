@@ -21,7 +21,7 @@ export async function enter(page: Page, mode: 'Daftar' | 'Masuk', email: string)
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Kata sandi').fill(PASSWORD);
   await page.getByRole('button', { name: mode, exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Keluar' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Menu akun' })).toBeVisible();
 }
 
 /** From the upload screen to a saved dashboard, accepting what the check screen proposes. */

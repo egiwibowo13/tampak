@@ -1,4 +1,5 @@
 import { Card, CardTitle, Dropzone } from '@tampak/ui';
+import { Link } from '@tanstack/react-router';
 
 /** Screen 01: shown instead of the dashboard list while there is no dashboard yet. */
 export function Welcome({ onFile }: { onFile: (file: File) => void }) {
@@ -20,6 +21,9 @@ export function Welcome({ onFile }: { onFile: (file: File) => void }) {
         <Dropzone onFile={onFile} />
       </Card>
       <p className="m-0 text-center text-small text-ink-muted">Datamu tersimpan aman di akunmu.</p>
+      <p className="m-0 text-center text-small">
+        Belum punya file? <Link to="/template">Pilih dari galeri template</Link>
+      </p>
     </div>
   );
 }

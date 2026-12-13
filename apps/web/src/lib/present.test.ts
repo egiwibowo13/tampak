@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { categoryName, monthRange, periodName, trendOf } from './present';
+import { categoryName, editText, monthRange, periodName, trendOf } from './present';
 
 describe('present', () => {
   it.each([
@@ -22,6 +22,14 @@ describe('present', () => {
     expect(trend(0.12)).toBe('Naik 12% dari Oktober 2026');
     expect(trend(-0.5)).toBe('Turun 50% dari Oktober 2026');
     expect(trend(null)).toBe('Belum ada data Oktober 2026 untuk dibandingkan');
+  });
+
+  it('writes a stored value the way it is typed', () => {
+    expect(editText(null, 'text')).toBe('');
+    expect(editText(1500000.125, 'rupiah')).toBe('1500000,125');
+    expect(editText(0.07, 'percent')).toBe('7');
+    expect(editText(0.125, 'percent')).toBe('12,5');
+    expect(editText('2026-11-22', 'date')).toBe('22/11/2026');
   });
 
   it('labels time and empty categories', () => {

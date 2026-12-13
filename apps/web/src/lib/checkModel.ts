@@ -123,6 +123,24 @@ export function chooseTemplate(sheet: SheetState, templateId: string): SheetStat
   return { ...sheet, templateId, mapping: option.mapping, picked: [], ignored: [] };
 }
 
+/**
+ * The template picked in the gallery, on a sheet that has at least one of its required columns. A
+ * file with one sheet always gets it, so the user sees what is still missing.
+ */
+export function preferTemplate(
+  sheet: SheetState,
+  templateId: string,
+  onlySheet: boolean,
+): SheetState {
+  const option = sheet.options.find((o) => o.template.id === templateId);
+  if (!option) return sheet;
+  const fits = option.template.columns.some(
+    (c) => c.required && option.mapping.some((m) => m.key === c.key && m.column_id),
+  );
+  if (!fits && !onlySheet) return sheet;
+  return { ...chooseTemplate(sheet, templateId), tab: 'template' };
+}
+
 /** What one Excel column is used for on the template tab: a template key, `extra`, or `ignore`. */
 export function choiceOf(sheet: SheetState, columnId: string): string {
   if (sheet.ignored.includes(columnId)) return 'ignore';
@@ -170,6 +188,27 @@ export function setRole(column: Column, role: ColumnRole): Column {
   if (role === 'value' && !NUMERIC.has(type)) type = 'number';
   if (role === 'time') type = 'date';
   return normalized({ ...column, type, role });
+}
+
+export type Suggestion = Pick<Column, 'id' | 'type' | 'role' | 'display_name'>;
+
+/**
+ * Puts the AI suggestion on the own structure tab. Type and role are kept consistent the same way as
+ * for a choice made by hand, and a name that is already taken gets a number.
+ */
+export function applySuggestions(sheet: SheetState, suggestions: Suggestion[]): SheetState {
+  const byId = new Map(suggestions.map((s) => [s.id, s]));
+  const taken = new Set<string>();
+  const columns = sheet.columns.map((column) => {
+    const found = byId.get(column.id);
+    const base = (found?.display_name ?? column.display_name).trim().slice(0, 190);
+    let name = base;
+    for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${base} ${n}`;
+    taken.add(name.toLowerCase());
+    if (!found) return { ...column, display_name: name };
+    return setRole({ ...column, type: found.type, display_name: name }, found.role);
+  });
+  return { ...sheet, columns };
 }
 
 /** The columns that will be saved. */

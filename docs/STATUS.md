@@ -2,7 +2,7 @@
 
 Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKUSI.md`.
 
-**Posisi:** Gelombang 3 di branch `gelombang-1`. 3A selesai (semua gerbang lulus), berikutnya 3B. Bukti akhir 1.1 dan 1.2 masih menunggu akun pengguna. Semua agent memakai `sonnet` atau `haiku` (K23). Reviewer akhir gelombang 2 belum dijalankan.
+**Posisi:** Gelombang 3 di branch `gelombang-1`. 3A dan 3B selesai (semua cek lulus), berikutnya 3C. Bukti akhir 1.1 dan 1.2 masih menunggu akun pengguna. Semua agent memakai `sonnet` atau `haiku` (K23). Reviewer akhir gelombang 2 belum dijalankan.
 
 ## Yang perlu diketahui
 
@@ -37,6 +37,9 @@ Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKU
 - Hapus akun: upload besar dari tab lain yang selesai tepat setelah pembersihan bisa menyisakan file yatim
 - Belum diuji dengan OpenRouter asli apakah model bawaan punya penyedia yang lolos `data_collection: "deny"`
 - Halaman privasi masih berisi `[EMAIL]`, `[TANGGAL BERLAKU]`, `[WILAYAH SERVER]`, `[LAMA SIMPAN CADANGAN]`. Deploy butuh `VITE_APP_URL` dan `VITE_REPO_URL`. Klaimnya dicek ulang setelah 3B
+
+- Layar 3B belum punya e2e sendiri, itu tugas 3.8. Ganti data belum diuji pada 100 ribu baris. Edit belum dimatikan saat offline (3.6)
+- Aplikasi belum menautkan kebijakan privasi (alamat landing belum ada) dan email data pribadi (T1)
 
 ## Menunggu pengguna
 

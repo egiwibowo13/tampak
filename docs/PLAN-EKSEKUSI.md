@@ -331,15 +331,15 @@ Alasan: 2.1 → 2.2 → 2.3 memang berurutan. Template pertama dibuat sendirian 
 Alasan: mesin dan server dikerjakan dulu, layarnya menyusul tanpa data tiruan. Dua jalur UI di 3B aman karena ui 1 memegang dashboard dan galeri, sedangkan ui 2 memegang semua rute `/pengaturan` dan menu akun. Komponen baru di `packages/ui` hanya ditambah ui 1. PWA terakhir karena service worker menyimpan hasil akhir semua layar.
 
 - [x] 3.1a Edit dan tambah baris, pemadatan, upload ulang
-- [ ] 3.1b Tabel yang bisa diedit, ringkasan upload ulang, tombol export
+- [x] 3.1b Tabel yang bisa diedit, ringkasan upload ulang, tombol export
 - [x] 3.2 Export Excel. Mulai dengan SheetJS, tambah ExcelJS hanya jika butuh gaya sel
 - [x] 3.3a Fungsi `ai` untuk "Usulkan struktur", batas per jam dan per bulan
-- [ ] 3.3b Layar 10 dan tombol "Usulkan struktur"
+- [x] 3.3b Layar 10 dan tombol "Usulkan struktur"
 - [x] 3.4a Cadangan .zip: unduh dan pulihkan
-- [ ] 3.4b Layar 12
-- [ ] 3.4c Layar 09
+- [x] 3.4b Layar 12
+- [x] 3.4c Layar 09
 - [x] 3.5a Fungsi `akun` (hapus)
-- [ ] 3.5b Menu akun dan dialog hapus akun
+- [x] 3.5b Menu akun dan dialog hapus akun
 - [ ] 3.6 PWA. Saat offline, dashboard yang sudah di cache bisa dibaca tapi tidak bisa diedit
 - [x] 3.7a Landing dan kebijakan privasi
 - [ ] 3.7b `/demo`

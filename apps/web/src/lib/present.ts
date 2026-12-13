@@ -41,6 +41,17 @@ export function formatCell(value: CellValue, type: ColumnType): string {
   return type === 'date' ? formatDate(String(value)) : String(value);
 }
 
+/** A stored value as the text to start editing with, in the form `toEditData` reads back. */
+export function editText(value: CellValue, type: ColumnType): string {
+  if (value === null) return '';
+  if (typeof value === 'number') {
+    // `formatNumber` rounds, which would change the value on a save without edits.
+    const shown = type === 'percent' ? Number((value * 100).toPrecision(12)) : value;
+    return String(shown).replace('.', ',');
+  }
+  return type === 'date' ? formatDate(String(value)) : String(value);
+}
+
 export function formatOf(spec: WidgetSpec, sheet: SavedSheet): Format {
   if (spec.format) return spec.format;
   const measure = spec.measures[0];

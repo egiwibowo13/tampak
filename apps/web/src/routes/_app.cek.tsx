@@ -16,12 +16,15 @@ import { createFileRoute, redirect, useRouter } from '@tanstack/react-router';
 import { CircleAlert, LoaderCircle } from 'lucide-react';
 import { useState } from 'react';
 import { CustomTab } from '../components/check/CustomTab';
+import { SuggestCard } from '../components/check/SuggestCard';
 import { TemplateTab } from '../components/check/TemplateTab';
 import { TidyView } from '../components/check/TidyView';
+import { useSuggestions } from '../components/check/useSuggestions';
 import {
   canRemember,
   createSheet,
   personalTemplate,
+  preferTemplate,
   problemOf,
   redetect,
   type SheetState,
@@ -90,16 +93,27 @@ function CheckPage() {
         listTemplates(requireClient()).catch(() => []),
       ]);
       const title = titleOf(file.name);
+      const preferred = getDraft()?.templateId;
+      const sheets = tables.sheets.map((s) => createSheet(s.raw, s.table, saved, title));
       return {
         saved,
         skipped: tables.skipped,
-        sheets: tables.sheets.map((s) => createSheet(s.raw, s.table, saved, title)),
+        sheets: preferred
+          ? sheets.map((s) => preferTemplate(s, preferred, sheets.length === 1))
+          : sheets,
       };
     },
     staleTime: Number.POSITIVE_INFINITY,
     gcTime: 0,
     retry: false,
   });
+
+  // An answer can arrive after other choices changed, so it is applied to the latest sheets.
+  const suggestions = useSuggestions((table, fn) =>
+    setEdited((previous) =>
+      (previous ?? read.data?.sheets ?? []).map((s) => (s.table === table ? fn(s) : s)),
+    ),
+  );
 
   const leave = async () => {
     clearDraft();
@@ -236,7 +250,10 @@ function CheckPage() {
           <TemplateTab {...panel} />
         </SegmentedTabsPanel>
         <SegmentedTabsPanel value="custom" className="w-full min-w-0">
-          <CustomTab {...panel} />
+          <CustomTab
+            {...panel}
+            assistant={<SuggestCard sheet={sheet} suggestions={suggestions} />}
+          />
         </SegmentedTabsPanel>
       </SegmentedTabs>
 

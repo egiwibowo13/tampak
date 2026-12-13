@@ -9,27 +9,51 @@ import {
   TableHead,
   TableHeaderCell,
   TableRow,
+  useToast,
 } from '@tampak/ui';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
+import { saveCell } from '../lib/edits';
 import { errorMessage } from '../lib/messages';
-import { formatCell } from '../lib/present';
+import { editText, formatCell } from '../lib/present';
 import { readTable } from '../lib/workers';
+import { AddRowDialog } from './dashboard/AddRowDialog';
+import { EditableCell } from './dashboard/EditableCell';
 
 const PAGE_SIZE = 50;
 
 const isNumeric = (type: ColumnType) =>
   type === 'number' || type === 'rupiah' || type === 'percent';
 
-type Props = { sheet: SavedSheet; title: string; filters: Filter[] };
+type Props = {
+  sheet: SavedSheet;
+  title: string;
+  filters: Filter[];
+  /** Enough edits are stored to merge them into the file. */
+  onEditsFull: () => void;
+};
 
-export function SheetTable({ sheet, title, filters }: Props) {
+export function SheetTable({ sheet, title, filters, onEditsFull }: Props) {
   const [offset, setOffset] = useState(0);
+  const [adding, setAdding] = useState(false);
+  const queryClient = useQueryClient();
+  const toast = useToast();
   const rows = useQuery({
     queryKey: ['rows', sheet.id, sheet.data_version, offset, filters],
     queryFn: () => readTable(sheet.id, sheet.data_version, { offset, limit: PAGE_SIZE, filters }),
     placeholderData: keepPreviousData,
   });
+
+  /** Charts, months, and this table are computed again after an edit. */
+  const changed = async ({ full }: { full: boolean }) => {
+    await Promise.all(
+      ['widget', 'months', 'rows'].map((name) =>
+        queryClient.invalidateQueries({ queryKey: [name, sheet.id] }),
+      ),
+    );
+    if (full) onEditsFull();
+  };
 
   if (rows.isPending) return <p className="m-0 text-small">Menghitung data</p>;
   if (rows.isError)
@@ -38,16 +62,47 @@ export function SheetTable({ sheet, title, filters }: Props) {
         <p role="alert" className="m-0 text-small text-danger">
           {errorMessage(rows.error)}
         </p>
-        <Button variant="secondary" size="sm" onClick={() => rows.refetch()}>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            // The file may have been replaced in another tab.
+            void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+            void rows.refetch();
+          }}
+        >
           Coba lagi
         </Button>
       </Card>
     );
 
   const { total_rows } = rows.data;
+  const added = async (result: { full: boolean }) => {
+    await changed(result);
+    // New rows go to the end, so the table jumps there. A period filter may hide them.
+    if (filters.length === 0) setOffset(Math.floor(total_rows / PAGE_SIZE) * PAGE_SIZE);
+    toast({
+      title: 'Baris ditambahkan',
+      description:
+        filters.length > 0
+          ? 'Kalau belum terlihat, pilih Semua data di Periode.'
+          : 'Baris baru ada di bagian bawah tabel.',
+      tone: 'success',
+    });
+  };
+  const hasWebRows = rows.data.rows.some((r) => r.source === 'web');
   return (
     <Card padding="none" className="overflow-hidden">
-      <h2 className="m-0 border-b border-line px-6 py-4 text-body-lg font-bold">{title}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
+        <div className="min-w-0">
+          <h2 className="m-0 text-body-lg font-bold break-words">{title}</h2>
+          <p className="m-0 text-small text-ink-muted">Klik sebuah isian untuk mengubahnya.</p>
+        </div>
+        <Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
+          <Plus aria-hidden="true" className="size-4" />
+          Tambah baris
+        </Button>
+      </div>
       <Table label={title} minWidth={sheet.columns.length * 140}>
         <TableHead>
           <TableRow>
@@ -59,15 +114,20 @@ export function SheetTable({ sheet, title, filters }: Props) {
           </TableRow>
         </TableHead>
         <TableBody>
-          {rows.data.rows.map((row) => (
-            <TableRow key={row.row_id}>
+          {rows.data.rows.map((row, i) => (
+            <TableRow key={row.row_id} attention={row.source === 'web'}>
               {sheet.columns.map((c) => (
-                <TableCell
-                  key={c.id}
-                  mono={isNumeric(c.type)}
-                  align={isNumeric(c.type) ? 'right' : 'left'}
-                >
-                  {formatCell(row.values[c.id] ?? null, c.type)}
+                <TableCell key={c.id} className="px-3 py-0.5">
+                  <EditableCell
+                    column={c.display_name}
+                    row={offset + i + 1}
+                    shown={formatCell(row.values[c.id] ?? null, c.type)}
+                    initial={editText(row.values[c.id] ?? null, c.type)}
+                    numeric={isNumeric(c.type)}
+                    onSave={async (typed) =>
+                      changed(await saveCell(sheet, row.row_id, c.id, typed))
+                    }
+                  />
                 </TableCell>
               ))}
             </TableRow>
@@ -79,6 +139,7 @@ export function SheetTable({ sheet, title, filters }: Props) {
           {total_rows === 0
             ? 'Belum ada baris data untuk ditampilkan.'
             : `Baris ${formatNumber(offset + 1)} sampai ${formatNumber(Math.min(offset + PAGE_SIZE, total_rows))} dari ${formatNumber(total_rows)}`}
+          {hasWebRows ? '. Baris yang disorot kamu tambahkan dari web.' : null}
         </p>
         <div className="flex gap-2">
           <Button
@@ -99,6 +160,9 @@ export function SheetTable({ sheet, title, filters }: Props) {
           </Button>
         </div>
       </div>
+      {adding ? (
+        <AddRowDialog sheet={sheet} onClose={() => setAdding(false)} onAdded={added} />
+      ) : null}
     </Card>
   );
 }

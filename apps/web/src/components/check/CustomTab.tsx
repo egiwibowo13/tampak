@@ -21,6 +21,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@tampak/ui';
+import type { ReactNode } from 'react';
 import { type SheetState, setRole, setType } from '../../lib/checkModel';
 import { AreaCard, Notes, sampleOf } from './shared';
 
@@ -62,9 +63,11 @@ type Props = {
   sheet: SheetState;
   onChange: (next: SheetState) => void;
   onTidy: () => void;
+  /** Help with filling in the table, shown above it. */
+  assistant?: ReactNode;
 };
 
-export function CustomTab({ sheet, onChange, onTidy }: Props) {
+export function CustomTab({ sheet, onChange, onTidy, assistant }: Props) {
   const { columns } = sheet;
   const update = (next: Column) =>
     onChange({ ...sheet, columns: columns.map((c) => (c.id === next.id ? next : c)) });
@@ -73,6 +76,8 @@ export function CustomTab({ sheet, onChange, onTidy }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
+      {assistant}
+
       <Card as="section" padding="none" className="overflow-hidden">
         <div className="flex flex-col gap-3 border-b border-line px-6 py-4">
           <div>
