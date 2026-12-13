@@ -308,11 +308,11 @@ Alasan: 2.1 → 2.2 → 2.3 memang berurutan. Template pertama dibuat sendirian 
 - [x] 2.3c Gabung sinonim, uji silang semua template
 - [x] 2.4 Query builder untuk semua jenis MVP, filter, perbandingan periode, cache
 - [x] 2.5 Komponen grafik ECharts, KpiCard, ChartCard, tabel virtual
-- [ ] 2.6 Layar 01, 02, dan Dashboard saya
-- [ ] 2.7 Layar 03, 04, dan Rapikan minimal
-- [ ] 2.8 Layar 06 tersambung ke data
+- [x] 2.6 Layar 01, 02, dan Dashboard saya
+- [x] 2.7 Layar 03, 04, dan Rapikan minimal
+- [x] 2.8 Layar 06 tersambung ke data
 - [x] 2.9 Kuota di server, RPC `padatkan_sheet`
-- [ ] 2.10 E2E upload sampai dashboard untuk setiap template
+- [x] 2.10 E2E upload sampai dashboard untuk setiap template
 
 **Gerbang 2:** semua contoh file template menjadi dashboard lewat e2e. File berantakan setiap template terbaca benar.
 

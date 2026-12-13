@@ -2,7 +2,7 @@
 
 Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKUSI.md`.
 
-**Posisi:** Gelombang 1 di branch `gelombang-1`. Semua tugas selesai kecuali bukti akhir 1.1 dan 1.2 yang menunggu akun pengguna. Berikutnya gelombang 2, mulai dari 2A. Semua agent memakai `sonnet` atau `haiku` (K23).
+**Posisi:** Gelombang 2 selesai di branch `gelombang-1` (36 e2e lulus di tiga browser). Berikutnya gelombang 3, mulai 3A. Bukti akhir 1.1 dan 1.2 masih menunggu akun pengguna. Semua agent memakai `sonnet` atau `haiku` (K23). Reviewer akhir gelombang 2 belum dijalankan.
 
 ## Yang perlu diketahui
 
@@ -13,7 +13,6 @@ Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKU
 - Persen disimpan sebagai pecahan: 12,5% adalah 0.125
 - Id kolom unik per sheet (`c_...`), bukan global
 - Impor `z` di kontrak selalu dari `contracts/zod.ts`, yang mematikan JIT Zod demi CSP
-- Fungsi format angka, Rupiah, persen, tanggal, dan ukuran file ada di `packages/core/src/format`. `Dropzone` masih memakai `formatMb` lokal, ganti saat mengerjakan 2.6
 - Sel tanggal yang juga berisi jam hanya menyimpan tanggalnya di MVP
 - Batas 100 ribu baris dihitung termasuk baris judul, dan hanya untuk sheet yang terlihat
 - xlsx 10 kolom: 50 ribu baris = 7,1 MB dan 1,6 detik, 100 ribu baris = 14,3 MB dan 3 detik (diukur di Node, bukan browser)
@@ -27,9 +26,12 @@ Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKU
 - Tes key yang berhasil dicatat di `ai_usage` dengan 0 token
 - Jalur simpan `ai-key` belum pernah diuji dengan key asli
 - Deploy wajib mengisi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY`
-- `apps/web/src/lib/simpleTable.ts` pengganti sementara `detectSheet`. Baris subtotal dan catatan masih ikut jadi data, angka berupa teks tetap teks. Hapus di 2.1
 - `vite preview` mengirim CSP dari `_headers`, jadi `pnpm e2e` berjalan di bawah CSP. e2e akun butuh `supabase start`
-- Belum ada: cache OPFS, hapus dashboard di layar (2.6), filter di `queryTable` dan `queryWidget` (2.4)
+
+- Alur upload: `/upload` membaca file, `lib/draft.ts` membawanya di memori ke `/cek`, baru disimpan setelah dikonfirmasi
+- Belum ada: cache OPFS, filter per kategori, centang pilih sheet di layar unggah
+- Belum diuji di browser: file banyak sheet, simpan setelah mengubah baris judul atau area, gagal simpan
+- Baris judul dan area hasil Rapikan belum diingat untuk upload berikutnya, butuh perubahan kontrak `Template`
 
 ## Menunggu pengguna
 
