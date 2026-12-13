@@ -73,6 +73,12 @@ export function periodName({ from, to }: Period): string {
   return `${formatDate(from)} sampai ${formatDate(to)}`;
 }
 
+/** The whole month that starts on `from`, such as `2026-11-01`. */
+export function monthRange(from: string): Period {
+  const last = new Date(Date.UTC(Number(from.slice(0, 4)), Number(from.slice(5, 7)), 0));
+  return { from, to: last.toISOString().slice(0, 10) };
+}
+
 export function trendOf(
   result: Extract<WidgetResult, { shape: 'number' }>,
   compare: WidgetSpec['compare'],

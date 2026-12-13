@@ -1,13 +1,14 @@
 import type { SavedSheet } from '@tampak/api';
-import type { WidgetSpec } from '@tampak/core';
-import { Card, ChartCard, KpiCard, RankingList } from '@tampak/ui';
+import type { Filter, WidgetSpec } from '@tampak/core';
+import { Card, ChartCard, KpiCard, RankingList, Select, Toggle } from '@tampak/ui';
 import { useQuery } from '@tanstack/react-query';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { errorMessage } from '../lib/messages';
 import {
   categoryName,
   formatOf,
   formatter,
+  monthRange,
   periodName,
   seriesNames,
   trendOf,
@@ -20,15 +21,18 @@ const Chart = lazy(() => import('@tampak/ui/chart').then((m) => ({ default: m.Ch
 
 type Item = { id: string; spec: WidgetSpec | null };
 
-function useAnswer(sheet: SavedSheet, id: string, spec: WidgetSpec) {
+type CardProps = { sheet: SavedSheet; id: string; spec: WidgetSpec; filters: Filter[] };
+
+function useAnswer({ sheet, id, spec, filters }: CardProps) {
   return useQuery({
-    queryKey: ['widget', sheet.id, sheet.data_version, id],
-    queryFn: () => readWidget(sheet.id, sheet.data_version, spec),
+    queryKey: ['widget', sheet.id, sheet.data_version, id, spec.compare ?? null, filters],
+    queryFn: () => readWidget(sheet.id, sheet.data_version, spec, filters),
   });
 }
 
-function Kpi({ sheet, id, spec }: { sheet: SavedSheet; id: string; spec: WidgetSpec }) {
-  const answer = useAnswer(sheet, id, spec);
+function Kpi(props: CardProps) {
+  const { sheet, spec } = props;
+  const answer = useAnswer(props);
   const result = answer.data?.shape === 'number' ? answer.data : null;
   const trend = result ? trendOf(result, spec.compare) : null;
   return (
@@ -47,8 +51,9 @@ function Kpi({ sheet, id, spec }: { sheet: SavedSheet; id: string; spec: WidgetS
   );
 }
 
-function ChartWidget({ sheet, id, spec }: { sheet: SavedSheet; id: string; spec: WidgetSpec }) {
-  const answer = useAnswer(sheet, id, spec);
+function ChartWidget(props: CardProps) {
+  const { sheet, spec } = props;
+  const answer = useAnswer(props);
   const format = formatOf(spec, sheet);
   const long = formatter(format);
   const short = formatter(format, true);
@@ -116,24 +121,84 @@ function ChartWidget({ sheet, id, spec }: { sheet: SavedSheet; id: string; spec:
   );
 }
 
+/** The months found in the date column, newest first. */
+function useMonths(sheet: SavedSheet, column: string | undefined) {
+  return useQuery({
+    queryKey: ['months', sheet.id, sheet.data_version, column],
+    enabled: column !== undefined,
+    queryFn: async () => {
+      const spec: WidgetSpec = {
+        version: 1,
+        kind: 'line',
+        title: 'Bulan',
+        sheet_id: sheet.id,
+        x: column as string,
+        time_unit: 'month',
+        measures: [{ agg: 'count' }],
+      };
+      const result = await readWidget(sheet.id, sheet.data_version, spec, []);
+      if (result.shape !== 'series') return [];
+      const counts = result.series[0]?.values ?? [];
+      // Months without rows are filled in for charts, they are not worth choosing.
+      return result.categories
+        .filter((c, i): c is string => c !== null && Number(counts[i] ?? 0) > 0)
+        .reverse();
+    },
+  });
+}
+
 export function Widgets({ sheet, items }: { sheet: SavedSheet; items: Item[] }) {
-  const known = items.flatMap((w) => (w.spec ? [{ id: w.id, spec: w.spec }] : []));
+  const [month, setMonth] = useState('all');
+  const [compare, setCompare] = useState(true);
+  const dateColumn = sheet.columns.find((c) => c.role === 'time' && c.type === 'date')?.id;
+  const months = useMonths(sheet, dateColumn).data ?? [];
+  const filters: Filter[] =
+    dateColumn && month !== 'all'
+      ? [{ column: dateColumn, op: 'between', ...monthRange(month) }]
+      : [];
+
+  const known = items.flatMap((w) => {
+    if (!w.spec) return [];
+    return [{ id: w.id, spec: compare ? w.spec : { ...w.spec, compare: undefined } }];
+  });
   const cards = known.filter((w) => w.spec.kind === 'kpi');
   const charts = known.filter((w) => w.spec.kind !== 'kpi' && w.spec.kind !== 'table');
   const table = known.find((w) => w.spec.kind === 'table');
+  const comparable = items.some((w) => w.spec?.compare);
   return (
     <div className="flex flex-col gap-4">
+      {months.length > 0 ? (
+        <div className="flex flex-wrap items-end gap-4">
+          <Select
+            label="Periode"
+            className="w-56"
+            value={month}
+            onValueChange={setMonth}
+            options={[
+              { value: 'all', label: 'Semua data' },
+              ...months.map((m) => ({ value: m, label: periodName(monthRange(m)) })),
+            ]}
+          />
+          {comparable ? (
+            <Toggle
+              label="Bandingkan dengan periode lalu"
+              checked={compare}
+              onCheckedChange={setCompare}
+            />
+          ) : null}
+        </div>
+      ) : null}
       {cards.length > 0 ? (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
           {cards.map((w) => (
-            <Kpi key={w.id} sheet={sheet} {...w} />
+            <Kpi key={w.id} sheet={sheet} filters={filters} {...w} />
           ))}
         </div>
       ) : null}
       {charts.length > 0 ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {charts.map((w) => (
-            <ChartWidget key={w.id} sheet={sheet} {...w} />
+            <ChartWidget key={w.id} sheet={sheet} filters={filters} {...w} />
           ))}
         </div>
       ) : null}
@@ -142,7 +207,12 @@ export function Widgets({ sheet, items }: { sheet: SavedSheet; items: Item[] }) 
           Sebagian grafik belum bisa ditampilkan. Muat ulang halaman untuk memakai versi terbaru.
         </Card>
       ) : null}
-      <SheetTable sheet={sheet} title={table?.spec.title ?? `Data ${sheet.name}`} />
+      <SheetTable
+        key={month}
+        sheet={sheet}
+        title={table?.spec.title ?? `Data ${sheet.name}`}
+        filters={filters}
+      />
     </div>
   );
 }

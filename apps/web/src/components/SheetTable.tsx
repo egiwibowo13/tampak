@@ -1,5 +1,5 @@
 import type { SavedSheet } from '@tampak/api';
-import { type ColumnType, formatNumber } from '@tampak/core';
+import { type ColumnType, type Filter, formatNumber } from '@tampak/core';
 import {
   Button,
   Card,
@@ -21,11 +21,13 @@ const PAGE_SIZE = 50;
 const isNumeric = (type: ColumnType) =>
   type === 'number' || type === 'rupiah' || type === 'percent';
 
-export function SheetTable({ sheet, title }: { sheet: SavedSheet; title: string }) {
+type Props = { sheet: SavedSheet; title: string; filters: Filter[] };
+
+export function SheetTable({ sheet, title, filters }: Props) {
   const [offset, setOffset] = useState(0);
   const rows = useQuery({
-    queryKey: ['rows', sheet.id, sheet.data_version, offset],
-    queryFn: () => readTable(sheet.id, sheet.data_version, { offset, limit: PAGE_SIZE }),
+    queryKey: ['rows', sheet.id, sheet.data_version, offset, filters],
+    queryFn: () => readTable(sheet.id, sheet.data_version, { offset, limit: PAGE_SIZE, filters }),
     placeholderData: keepPreviousData,
   });
 
@@ -75,7 +77,7 @@ export function SheetTable({ sheet, title }: { sheet: SavedSheet; title: string 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-6 py-3">
         <p className="m-0 text-small text-ink-muted" aria-live="polite">
           {total_rows === 0
-            ? 'Sheet ini belum berisi baris data.'
+            ? 'Belum ada baris data untuk ditampilkan.'
             : `Baris ${formatNumber(offset + 1)} sampai ${formatNumber(Math.min(offset + PAGE_SIZE, total_rows))} dari ${formatNumber(total_rows)}`}
         </p>
         <div className="flex gap-2">

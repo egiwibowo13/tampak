@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { categoryName, periodName, trendOf } from './present';
+import { categoryName, monthRange, periodName, trendOf } from './present';
 
 describe('present', () => {
   it.each([
@@ -8,6 +8,11 @@ describe('present', () => {
     ['2026-10-15', '2026-11-13', '15/10/2026 sampai 13/11/2026'],
   ])('names %s to %s', (from, to, name) => {
     expect(periodName({ from, to })).toBe(name);
+  });
+
+  it('covers a whole month', () => {
+    expect(monthRange('2028-02-01')).toEqual({ from: '2028-02-01', to: '2028-02-29' });
+    expect(monthRange('2026-12-01')).toEqual({ from: '2026-12-01', to: '2026-12-31' });
   });
 
   it('says in words how a number changed', () => {

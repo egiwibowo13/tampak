@@ -2,6 +2,7 @@ import { downloadParquet } from '@tampak/api';
 import type {
   Column,
   DetectionResult,
+  Filter,
   InputFile,
   RawSheet,
   TableRequest,
@@ -54,11 +55,16 @@ export function resetDataWorker(): void {
 export const toParquet = async (result: DetectionResult, columns: Column[]) =>
   (await dataApi()).toParquet(result, columns);
 
-export async function readWidget(sheetId: string, version: number, spec: WidgetSpec) {
+export async function readWidget(
+  sheetId: string,
+  version: number,
+  spec: WidgetSpec,
+  filters: Filter[],
+) {
   const api = await dataApi();
   await api.loadSheet(sheetId, version);
   // Saved specs carry the sheet they were made for, the loaded file decides.
-  return api.queryWidget({ ...spec, sheet_id: sheetId }, []);
+  return api.queryWidget({ ...spec, sheet_id: sheetId }, filters);
 }
 
 export async function readTable(sheetId: string, version: number, request: TableRequest) {
