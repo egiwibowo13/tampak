@@ -134,6 +134,43 @@ describe('row edits', () => {
     );
   });
 
+  it('can be repeated right away after the database refused the new version', async () => {
+    const { sheetId } = await save(a.client);
+    await addRow(a.client, sheetId, 1);
+    // A row count the table does not accept, so the file is uploaded but not taken.
+    const refused: EditMerger = {
+      mergeEdits: async () => ({ bytes: parquet('refused'), row_count: -1 }),
+    };
+    await expect(compactRowEdits(a.client, refused, sheetId)).rejects.toThrow();
+    expect(await compactRowEdits(a.client, merger, sheetId)).toEqual({ version: 2, row_count: 3 });
+  });
+
+  it('counts a replacement as stored even if noting the table position fails', async () => {
+    const { sheetId, id } = await save(a.client);
+    const prepared = await prepareRowReplacement(
+      a.client,
+      {
+        replaceRows: async () => ({
+          bytes: parquet('replaced'),
+          row_count: 4,
+          kept_web_rows: 0,
+          lost_edited_rows: 0,
+          ignored_columns: [],
+          unreadable_cells: 0,
+        }),
+      },
+      {
+        sheet_id: sheetId,
+        columns: [column],
+        table: { area: 'B2:B9', header_row: -1 } as Parameters<
+          typeof prepareRowReplacement
+        >[2]['table'],
+      },
+    );
+    expect(await prepared.commit()).toEqual({ version: 2 });
+    expect((await readDashboard(a.client, id)).sheets[0]).toMatchObject({ data_version: 2 });
+  });
+
   it('stores a new upload only on commit, and only if nothing was compacted meanwhile', async () => {
     const { sheetId, id } = await save(a.client);
     await addRow(a.client, sheetId, 5);

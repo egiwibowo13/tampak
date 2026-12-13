@@ -49,9 +49,17 @@ export type Compaction = {
 };
 
 /**
+ * A SQLSTATE means the database answered and rolled back. Without one, or on a connection error
+ * (class 08), it is unknown whether the change was made. TP003 means another tab was first.
+ */
+const wasRefused = (code: string | undefined) =>
+  code !== undefined && /^[0-9A-Z]{5}$/.test(code) && !code.startsWith('08') && code !== 'TP003';
+
+/**
  * Last step of compaction, after the new file is uploaded as `version + 1`. Returns that version and
  * removes the old file. On `version_conflict` another tab was first, and the data must be loaded
- * again. That tab's file is the one stored as `version + 1`, so nothing is removed here.
+ * again. That tab's file is the one stored as `version + 1`, so nothing is removed here. When the
+ * database refuses for another reason, the new file is removed so that it can be tried again at once.
  */
 export async function compactSheet(client: TampakClient, input: Compaction): Promise<number> {
   const bucket = client.storage.from(BUCKET);
@@ -63,6 +71,8 @@ export async function compactSheet(client: TampakClient, input: Compaction): Pro
     p_size_bytes: input.size_bytes,
     p_edit_ids: input.edit_ids,
   });
+  if (wasRefused(response.error?.code))
+    await bucket.remove([parquetPath(userId, input.sheet_id, input.version + 1)]);
   const version = unwrap(response);
   // Failing to remove the old file leaves it for `deleteImport`, the data is already correct.
   await bucket.remove([parquetPath(userId, input.sheet_id, input.version)]);

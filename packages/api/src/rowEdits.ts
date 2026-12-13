@@ -10,7 +10,7 @@ import {
   rowEditSchema,
 } from '@tampak/core';
 import type { TampakClient } from './client.ts';
-import { appError, currentUserId, ensureOk, storageError, unwrap } from './errors.ts';
+import { appError, currentUserId, storageError, unwrap } from './errors.ts';
 import { compactSheet, downloadParquet, ROWS_PER_REQUEST, uploadParquet } from './parquet.ts';
 
 /** RI 10.5: compact after this many edits, and whenever a dashboard is opened again. */
@@ -215,13 +215,12 @@ export async function prepareRowReplacement(
         row_count: summary.row_count,
         edit_ids: edits.map((e) => e.id),
       });
-      // Where the table was found. Only shown, the data is already correct if this fails.
-      ensureOk(
-        await client
-          .from('sheets')
-          .update({ table_area: table.area, header_row: table.header_row })
-          .eq('id', sheet_id),
-      );
+      // Where the table was found. Only shown, and the data is already replaced, so a failure here
+      // is not reported: the user would be told that nothing changed.
+      await client
+        .from('sheets')
+        .update({ table_area: table.area, header_row: table.header_row })
+        .eq('id', sheet_id);
       return { version: next };
     },
   };
