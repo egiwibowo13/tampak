@@ -1,0 +1,9 @@
+{
+  "template": "branch-sales",
+  "header_row": 4,
+  "rows": 549,
+  "sums": {
+    "Omzet": 2479200000,
+    "Target": 2635200000
+  }
+}

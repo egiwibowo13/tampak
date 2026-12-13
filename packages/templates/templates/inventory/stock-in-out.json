@@ -1,0 +1,143 @@
+{
+  "id": "stock-in-out",
+  "version": 1,
+  "name": "Stok masuk dan keluar",
+  "industry": "Stok",
+  "description": "Pergerakan barang masuk dan keluar.",
+  "columns": [
+    {
+      "key": "date",
+      "name": "Tanggal",
+      "type": "date",
+      "role": "time",
+      "required": true
+    },
+    {
+      "key": "item",
+      "name": "Barang",
+      "type": "text",
+      "role": "category",
+      "required": true
+    },
+    {
+      "key": "in",
+      "name": "Masuk",
+      "type": "number",
+      "role": "value",
+      "required": true,
+      "aggregation": "sum"
+    },
+    {
+      "key": "out",
+      "name": "Keluar",
+      "type": "number",
+      "role": "value",
+      "required": true,
+      "aggregation": "sum"
+    },
+    {
+      "key": "note",
+      "name": "Keterangan",
+      "type": "text",
+      "role": "category",
+      "required": false
+    }
+  ],
+  "dashboard": {
+    "pages": [
+      {
+        "title": "Ringkasan",
+        "widgets": [
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Barang masuk",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "in"
+              }
+            ],
+            "x": "date",
+            "compare": "previous_period",
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Barang keluar",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "out"
+              }
+            ],
+            "x": "date",
+            "compare": "previous_period",
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Selisih",
+            "measures": [
+              {
+                "agg": "difference",
+                "a": {
+                  "agg": "sum",
+                  "column": "in"
+                },
+                "b": {
+                  "agg": "sum",
+                  "column": "out"
+                }
+              }
+            ],
+            "x": "date",
+            "compare": "previous_period",
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "line",
+            "title": "Masuk dan keluar per hari",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "in"
+              },
+              {
+                "agg": "sum",
+                "column": "out"
+              }
+            ],
+            "x": "date",
+            "time_unit": "day",
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "bar_horizontal",
+            "title": "Barang paling banyak keluar",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "out"
+              }
+            ],
+            "x": "item",
+            "limit": 10,
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "table",
+            "title": "Data pergerakan",
+            "measures": []
+          }
+        ]
+      }
+    ]
+  },
+  "sample_file": "stock-in-out.xlsx"
+}

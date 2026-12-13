@@ -1,0 +1,176 @@
+{
+  "date": {
+    "tgl": 60,
+    "date": 60,
+    "tanggal transaksi": 60,
+    "tgl transaksi": 60,
+    "tgl trx": 60,
+    "waktu": 40
+  },
+  "product": {
+    "nama barang": 60,
+    "barang": 60,
+    "item": 60,
+    "nama produk": 60,
+    "produk": 60
+  },
+  "item": {
+    "nama barang": 60,
+    "barang": 60,
+    "nama item": 60,
+    "produk": 40,
+    "item": 40
+  },
+  "category": {
+    "kelompok barang": 60,
+    "jenis": 40,
+    "kelompok": 40
+  },
+  "qty": {
+    "kuantitas": 60,
+    "pcs": 60,
+    "quantity": 60,
+    "jumlah": 40,
+    "jml": 40
+  },
+  "price": {
+    "harga satuan": 60,
+    "harga jual": 60
+  },
+  "total": {
+    "total harga": 60,
+    "amount": 60,
+    "omzet": 60,
+    "total penjualan": 60,
+    "total bayar": 60,
+    "nilai": 40,
+    "jumlah": 40,
+    "subtotal": 40
+  },
+  "customer": {
+    "customer": 60,
+    "konsumen": 60,
+    "nama plg": 60,
+    "nama pelanggan": 60,
+    "pembeli": 40
+  },
+  "revenue": {
+    "omzet": 60,
+    "total penjualan": 60,
+    "penjualan": 40,
+    "total": 40
+  },
+  "branch": {
+    "outlet": 60,
+    "nama cabang": 60,
+    "toko": 40
+  },
+  "target": {
+    "target penjualan": 60,
+    "target omzet": 60
+  },
+  "code": {
+    "kode barang": 60,
+    "sku": 60,
+    "id barang": 60
+  },
+  "stock": {
+    "stok akhir": 60,
+    "jumlah stok": 60,
+    "sisa stok": 60,
+    "sisa": 40,
+    "qty": 40
+  },
+  "minimum": {
+    "stok minimum": 60,
+    "min stok": 60,
+    "min": 60,
+    "batas minimum": 60
+  },
+  "location": {
+    "gudang": 60,
+    "lokasi simpan": 60,
+    "rak": 40
+  },
+  "unit": {
+    "unit": 60
+  },
+  "in": {
+    "barang masuk": 60,
+    "stok masuk": 60,
+    "qty masuk": 60,
+    "pemasukan": 60,
+    "kas masuk": 60,
+    "debit": 40
+  },
+  "out": {
+    "barang keluar": 60,
+    "stok keluar": 60,
+    "qty keluar": 60,
+    "pengeluaran": 60,
+    "kas keluar": 60,
+    "kredit": 40
+  },
+  "note": {
+    "catatan": 60,
+    "ket": 40
+  },
+  "description": {
+    "uraian": 60,
+    "deskripsi": 60,
+    "keperluan": 60,
+    "ket": 40
+  },
+  "account": {
+    "rekening": 60,
+    "nama akun": 60
+  },
+  "name": {
+    "nama karyawan": 60,
+    "nama siswa": 60,
+    "karyawan": 60,
+    "nama pegawai": 60,
+    "siswa": 40
+  },
+  "status": {
+    "status kehadiran": 60,
+    "status bayar": 60,
+    "status pembayaran": 60,
+    "keterangan hadir": 60,
+    "kehadiran": 40
+  },
+  "clock_in": {
+    "jam datang": 60,
+    "masuk": 40
+  },
+  "clock_out": {
+    "jam keluar": 60,
+    "pulang": 40
+  },
+  "division": {
+    "bagian": 60,
+    "departemen": 60
+  },
+  "menu": {
+    "nama menu": 60,
+    "item": 40
+  },
+  "time": {
+    "jam pesan": 60,
+    "waktu pesan": 60
+  },
+  "month": {
+    "spp bulan": 60,
+    "tagihan bulan": 60
+  },
+  "class": {
+    "rombel": 60,
+    "kls": 60
+  },
+  "amount": {
+    "spp": 60,
+    "tagihan": 60,
+    "biaya": 60,
+    "jumlah": 40
+  }
+}

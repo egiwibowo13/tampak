@@ -1,0 +1,9 @@
+{
+  "template": "cash-flow",
+  "header_row": 4,
+  "rows": 574,
+  "sums": {
+    "Masuk": 192526000,
+    "Keluar": 167689000
+  }
+}

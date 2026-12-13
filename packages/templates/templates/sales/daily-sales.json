@@ -1,0 +1,193 @@
+{
+  "id": "daily-sales",
+  "version": 1,
+  "name": "Penjualan harian",
+  "industry": "Penjualan",
+  "description": "Omzet, transaksi, dan produk terlaris per hari.",
+  "columns": [
+    {
+      "key": "date",
+      "name": "Tanggal",
+      "type": "date",
+      "role": "time",
+      "required": true
+    },
+    {
+      "key": "product",
+      "name": "Produk",
+      "type": "text",
+      "role": "category",
+      "required": true
+    },
+    {
+      "key": "category",
+      "name": "Kategori",
+      "type": "text",
+      "role": "category",
+      "required": false
+    },
+    {
+      "key": "qty",
+      "name": "Qty",
+      "type": "number",
+      "role": "value",
+      "required": false,
+      "aggregation": "sum"
+    },
+    {
+      "key": "price",
+      "name": "Harga",
+      "type": "rupiah",
+      "role": "value",
+      "required": false,
+      "aggregation": "avg"
+    },
+    {
+      "key": "customer",
+      "name": "Pelanggan",
+      "type": "text",
+      "role": "category",
+      "required": false
+    },
+    {
+      "key": "total",
+      "name": "Total",
+      "type": "rupiah",
+      "role": "value",
+      "required": true,
+      "aggregation": "sum"
+    }
+  ],
+  "dashboard": {
+    "pages": [
+      {
+        "title": "Ringkasan",
+        "widgets": [
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Omzet",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "total"
+              }
+            ],
+            "x": "date",
+            "compare": "previous_period",
+            "format": "rupiah"
+          },
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Transaksi",
+            "measures": [
+              {
+                "agg": "count"
+              }
+            ],
+            "x": "date",
+            "compare": "previous_period",
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Rata rata belanja",
+            "measures": [
+              {
+                "agg": "ratio",
+                "a": {
+                  "agg": "sum",
+                  "column": "total"
+                },
+                "b": {
+                  "agg": "count"
+                }
+              }
+            ],
+            "x": "date",
+            "compare": "previous_period",
+            "format": "rupiah"
+          },
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Barang terjual",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "qty"
+              }
+            ],
+            "x": "date",
+            "compare": "previous_period",
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "line",
+            "title": "Omzet per hari",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "total"
+              }
+            ],
+            "x": "date",
+            "time_unit": "day",
+            "format": "rupiah"
+          },
+          {
+            "version": 1,
+            "kind": "bar_horizontal",
+            "title": "Produk terlaris",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "qty"
+              }
+            ],
+            "x": "product",
+            "limit": 10,
+            "format": "number",
+            "fallback": {
+              "version": 1,
+              "kind": "bar_horizontal",
+              "title": "Produk dengan omzet terbesar",
+              "measures": [
+                {
+                  "agg": "sum",
+                  "column": "total"
+                }
+              ],
+              "x": "product",
+              "limit": 10,
+              "format": "rupiah"
+            }
+          },
+          {
+            "version": 1,
+            "kind": "donut",
+            "title": "Omzet per kategori",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "total"
+              }
+            ],
+            "x": "category",
+            "format": "rupiah"
+          },
+          {
+            "version": 1,
+            "kind": "table",
+            "title": "Data penjualan",
+            "measures": []
+          }
+        ]
+      }
+    ]
+  },
+  "sample_file": "daily-sales.xlsx"
+}

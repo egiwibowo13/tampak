@@ -1,0 +1,9 @@
+{
+  "template": "warehouse-stock",
+  "header_row": 4,
+  "rows": 640,
+  "sums": {
+    "Stok": 66552,
+    "Minimum": 12660
+  }
+}

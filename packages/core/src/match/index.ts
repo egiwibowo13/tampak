@@ -53,6 +53,7 @@ function mapColumns(columns: Column[], template: Template, synonyms: Synonyms): 
         order,
         column,
         score: matchScore(column, target, synonyms),
+        sameType: Number(column.type === target.type),
       })),
     )
     .filter((p) => p.score >= LOWEST)

@@ -18,16 +18,27 @@ export const normalize = (v: CellValue) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+/** The text in a header position: a cell merged down from above counts as filled. */
+function labelAt(sheet: RawSheet, r: number, c: number): CellValue {
+  const own = at(sheet, r, c);
+  if (!isBlank(own)) return own;
+  const merge = sheet.merges.find(
+    (m) => m.row_start < r && r <= m.row_end && c >= m.col_start && c <= m.col_end,
+  );
+  return merge ? at(sheet, merge.row_start, merge.col_start) : null;
+}
+
 /** How much a row looks like a header: well filled, short unique text, consistent data below. */
 function score(sheet: RawSheet, area: Area, row: number): number {
   const columns = columnsOf(area);
-  const filled = columns.filter((c) => !isBlank(at(sheet, row, c)));
-  if (filled.length === 0) return -1;
+  // A row with no cell of its own is not a header, whatever is merged over it.
+  if (columns.every((c) => isBlank(at(sheet, row, c)))) return -1;
+  const filled = columns.filter((c) => !isBlank(labelAt(sheet, row, c)));
   const labels = filled.filter((c) => {
-    const value = at(sheet, row, c);
+    const value = labelAt(sheet, row, c);
     return cellKind(value, sheet.styles[row]?.[c] ?? null) === 'text' && String(value).length <= 40;
   });
-  const unique = new Set(filled.map((c) => normalize(at(sheet, row, c)))).size;
+  const unique = new Set(filled.map((c) => normalize(labelAt(sheet, row, c)))).size;
 
   let consistency = 0;
   let typed = 0;
@@ -74,9 +85,9 @@ export function findHeaderRow(sheet: RawSheet, area: Area): { row: number; weak:
   // The names that describe the data are on the row below a group row.
   while (best < area.lastRow - 1 && groupsColumns(sheet, area, best)) best++;
   const columns = columnsOf(area);
-  const filled = columns.filter((c) => !isBlank(at(sheet, best, c)));
+  const filled = columns.filter((c) => !isBlank(labelAt(sheet, best, c)));
   const texts = filled.filter(
-    (c) => cellKind(at(sheet, best, c), sheet.styles[best]?.[c] ?? null) === 'text',
+    (c) => cellKind(labelAt(sheet, best, c), sheet.styles[best]?.[c] ?? null) === 'text',
   );
   return {
     row: best,

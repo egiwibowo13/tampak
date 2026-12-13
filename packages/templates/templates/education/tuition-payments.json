@@ -1,0 +1,214 @@
+{
+  "id": "tuition-payments",
+  "version": 1,
+  "name": "Pembayaran SPP",
+  "industry": "Pendidikan",
+  "description": "Siapa yang sudah bayar dan berapa tunggakannya.",
+  "columns": [
+    {
+      "key": "month",
+      "name": "Bulan",
+      "type": "date",
+      "role": "time",
+      "required": true,
+      "synonyms": {
+        "periode": 60
+      }
+    },
+    {
+      "key": "name",
+      "name": "Nama",
+      "type": "text",
+      "role": "category",
+      "required": true
+    },
+    {
+      "key": "class",
+      "name": "Kelas",
+      "type": "text",
+      "role": "category",
+      "required": true
+    },
+    {
+      "key": "amount",
+      "name": "Nominal",
+      "type": "rupiah",
+      "role": "value",
+      "required": true,
+      "aggregation": "sum"
+    },
+    {
+      "key": "status",
+      "name": "Status",
+      "type": "text",
+      "role": "category",
+      "required": true,
+      "known_values": {
+        "paid": ["lunas", "sudah", "sudah bayar", "l"],
+        "unpaid": ["belum", "belum lunas", "belum bayar", "tunggakan"]
+      }
+    }
+  ],
+  "dashboard": {
+    "pages": [
+      {
+        "title": "Ringkasan",
+        "widgets": [
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Total tagihan",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "amount"
+              }
+            ],
+            "x": "month",
+            "compare": "previous_period",
+            "format": "rupiah"
+          },
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Sudah dibayar",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "amount",
+                "filters": [
+                  {
+                    "column": "status",
+                    "op": "in",
+                    "values": ["paid"]
+                  }
+                ]
+              }
+            ],
+            "x": "month",
+            "compare": "previous_period",
+            "format": "rupiah"
+          },
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Tunggakan",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "amount",
+                "filters": [
+                  {
+                    "column": "status",
+                    "op": "in",
+                    "values": ["unpaid"]
+                  }
+                ]
+              }
+            ],
+            "x": "month",
+            "compare": "previous_period",
+            "format": "rupiah"
+          },
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Persentase lunas",
+            "measures": [
+              {
+                "agg": "ratio",
+                "a": {
+                  "agg": "count",
+                  "filters": [
+                    {
+                      "column": "status",
+                      "op": "in",
+                      "values": ["paid"]
+                    }
+                  ]
+                },
+                "b": {
+                  "agg": "count"
+                }
+              }
+            ],
+            "x": "month",
+            "compare": "previous_period",
+            "format": "percent"
+          },
+          {
+            "version": 1,
+            "kind": "bar",
+            "title": "Sudah dan belum bayar per kelas",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "amount",
+                "filters": [
+                  {
+                    "column": "status",
+                    "op": "in",
+                    "values": ["paid"]
+                  }
+                ]
+              },
+              {
+                "agg": "sum",
+                "column": "amount",
+                "filters": [
+                  {
+                    "column": "status",
+                    "op": "in",
+                    "values": ["unpaid"]
+                  }
+                ]
+              }
+            ],
+            "x": "class",
+            "format": "rupiah"
+          },
+          {
+            "version": 1,
+            "kind": "line",
+            "title": "Pembayaran per bulan",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "amount",
+                "filters": [
+                  {
+                    "column": "status",
+                    "op": "in",
+                    "values": ["paid"]
+                  }
+                ]
+              }
+            ],
+            "x": "month",
+            "time_unit": "month",
+            "format": "rupiah"
+          },
+          {
+            "version": 1,
+            "kind": "donut",
+            "title": "Status pembayaran",
+            "measures": [
+              {
+                "agg": "count"
+              }
+            ],
+            "x": "status",
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "table",
+            "title": "Data pembayaran",
+            "measures": []
+          }
+        ]
+      }
+    ]
+  },
+  "sample_file": "tuition-payments.xlsx"
+}

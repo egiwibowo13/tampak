@@ -1,0 +1,162 @@
+{
+  "id": "menu-sales",
+  "version": 1,
+  "name": "Penjualan menu",
+  "industry": "Makanan dan minuman",
+  "description": "Menu terlaris dan omzet harian.",
+  "columns": [
+    {
+      "key": "date",
+      "name": "Tanggal",
+      "type": "date",
+      "role": "time",
+      "required": true
+    },
+    {
+      "key": "menu",
+      "name": "Menu",
+      "type": "text",
+      "role": "category",
+      "required": true
+    },
+    {
+      "key": "qty",
+      "name": "Jumlah",
+      "type": "number",
+      "role": "value",
+      "required": true,
+      "aggregation": "sum",
+      "synonyms": {
+        "jumlah": 60
+      }
+    },
+    {
+      "key": "total",
+      "name": "Total",
+      "type": "rupiah",
+      "role": "value",
+      "required": true,
+      "aggregation": "sum"
+    },
+    {
+      "key": "time",
+      "name": "Jam",
+      "type": "text",
+      "role": "category",
+      "required": false
+    },
+    {
+      "key": "category",
+      "name": "Kategori",
+      "type": "text",
+      "role": "category",
+      "required": false
+    }
+  ],
+  "dashboard": {
+    "pages": [
+      {
+        "title": "Ringkasan",
+        "widgets": [
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Omzet",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "total"
+              }
+            ],
+            "x": "date",
+            "compare": "previous_period",
+            "format": "rupiah"
+          },
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Porsi terjual",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "qty"
+              }
+            ],
+            "x": "date",
+            "compare": "previous_period",
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "kpi",
+            "title": "Rata rata per porsi",
+            "measures": [
+              {
+                "agg": "ratio",
+                "a": {
+                  "agg": "sum",
+                  "column": "total"
+                },
+                "b": {
+                  "agg": "sum",
+                  "column": "qty"
+                }
+              }
+            ],
+            "x": "date",
+            "compare": "previous_period",
+            "format": "rupiah"
+          },
+          {
+            "version": 1,
+            "kind": "line",
+            "title": "Omzet per hari",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "total"
+              }
+            ],
+            "x": "date",
+            "time_unit": "day",
+            "format": "rupiah"
+          },
+          {
+            "version": 1,
+            "kind": "bar_horizontal",
+            "title": "Menu terlaris",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "qty"
+              }
+            ],
+            "x": "menu",
+            "limit": 10,
+            "format": "number"
+          },
+          {
+            "version": 1,
+            "kind": "donut",
+            "title": "Omzet per kategori",
+            "measures": [
+              {
+                "agg": "sum",
+                "column": "total"
+              }
+            ],
+            "x": "category",
+            "format": "rupiah"
+          },
+          {
+            "version": 1,
+            "kind": "table",
+            "title": "Data penjualan menu",
+            "measures": []
+          }
+        ]
+      }
+    ]
+  },
+  "sample_file": "menu-sales.xlsx"
+}

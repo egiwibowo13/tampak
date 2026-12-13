@@ -47,7 +47,9 @@ function cleanRows(sheet: RawSheet, area: Area, header: number, names: string[])
 
   const rows: Row[] = [];
   const discarded: DetectionResult['discarded'] = [];
+  // Since the last total row, and over the whole table, for subtotals and the grand total.
   const sums: number[] = new Array(width).fill(0);
+  const grand: number[] = new Array(width).fill(0);
   let otherTable = false;
   let afterGap = false;
 
@@ -100,10 +102,10 @@ function cleanRows(sheet: RawSheet, area: Area, header: number, names: string[])
 
     // "Total Care Shampoo" is a product: a total row also has empty cells or repeats the sum.
     if (TOTAL_WORD.test(firstText)) {
-      const repeatsSum = row.cells.some(
-        (v, c) =>
-          typeof v === 'number' && rows.length > 1 && v !== 0 && Math.abs(v - (sums[c] ?? 0)) < 0.5,
-      );
+      const repeats = (v: CellValue, sum: number | undefined) =>
+        typeof v === 'number' && v !== 0 && Math.abs(v - (sum ?? 0)) < 0.5;
+      const repeatsSum =
+        rows.length > 1 && row.cells.some((v, c) => repeats(v, sums[c]) || repeats(v, grand[c]));
       if (count <= width / 2 || repeatsSum) {
         drop('total');
         sums.fill(0);
@@ -123,8 +125,11 @@ function cleanRows(sheet: RawSheet, area: Area, header: number, names: string[])
     }
 
     rows.push(row);
-    for (const [c, v] of row.cells.entries())
-      if (typeof v === 'number') sums[c] = (sums[c] ?? 0) + v;
+    for (const [c, v] of row.cells.entries()) {
+      if (typeof v !== 'number') continue;
+      sums[c] = (sums[c] ?? 0) + v;
+      grand[c] = (grand[c] ?? 0) + v;
+    }
   }
   return { rows, discarded, otherTable };
 }

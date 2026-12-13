@@ -1,0 +1,9 @@
+{
+  "template": "menu-sales",
+  "header_row": 4,
+  "rows": 1220,
+  "sums": {
+    "Jumlah": 3698,
+    "Total": 56080000
+  }
+}
