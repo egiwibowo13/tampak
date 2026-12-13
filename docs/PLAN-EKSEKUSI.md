@@ -302,7 +302,7 @@ Alasan: 1.6 dan 1.7 tetap terpakai walaupun 1.1 gagal, jadi aman jalan bersamaan
 Alasan: 2.1 → 2.2 → 2.3 memang berurutan. Template pertama dibuat sendirian supaya bentuknya benar sebelum digandakan. Jalur template 2.3b hanya membuat file miliknya dan **tidak menyentuh** `sinonim.json`. Usulan sinonim digabung satu kali di 2.3c.
 
 - [x] 2.1 Deteksi area, baris judul, baris dibuang, tipe, peran, skor keyakinan
-- [ ] 2.2 Pencocokan template, sinonim, sidik jari, `ikatTemplate`, `dashboardOtomatis`
+- [x] 2.2 Pencocokan template, sinonim, sidik jari, `ikatTemplate`, `dashboardOtomatis`
 - [ ] 2.3a Template Penjualan harian, contoh file, file berantakan, dan script pembuat data
 - [ ] 2.3b Tujuh template lain. Jalur 1: Penjualan per cabang, Penjualan menu. Jalur 2: Stok gudang, Stok masuk dan keluar. Jalur 3: Arus kas, Absensi karyawan, Pembayaran SPP
 - [ ] 2.3c Gabung sinonim, uji silang semua template
