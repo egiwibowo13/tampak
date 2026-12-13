@@ -4,7 +4,6 @@ import {
   type CellValue,
   type Column,
   type ColumnType,
-  columnIdSchema,
   convertValue,
   type DataEngine,
   type DetectionResult,
@@ -12,12 +11,17 @@ import {
   type TablePage,
   type TableRequest,
   type TableRow,
+  type WidgetResult,
+  widgetSpecSchema,
 } from '@tampak/core';
 import { loadEngine } from './engine';
+import { whereSql } from './query';
+import { column, invalidSpec, raw, type Sql } from './sql';
+import { type Run, runWidget } from './widget';
 
 export type DownloadSheet = (sheetId: string, version: number) => Promise<Uint8Array>;
 
-export type TableEngine = Pick<DataEngine, 'toParquet' | 'loadSheet' | 'queryTable'>;
+export type TableEngine = DataEngine;
 
 const SHEET_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const MAX_PAGE = 1000;
@@ -30,15 +34,6 @@ const DUCK_TYPES: Record<ColumnType, string> = {
   date: 'DATE',
 };
 
-const invalid = () =>
-  new AppError('invalid_spec', 'Data ini tidak bisa ditampilkan. Muat ulang halaman.');
-
-/** Column names come from our own ids, and are checked again before they reach the SQL text. */
-function quoteColumn(id: string): string {
-  if (!columnIdSchema.safeParse(id).success) throw invalid();
-  return `"${id}"`;
-}
-
 const csvField = (value: CellValue) =>
   value === null ? '' : `"${String(value).replaceAll('"', '""')}"`;
 
@@ -46,7 +41,7 @@ const csvField = (value: CellValue) =>
 function toCsv(result: DetectionResult, columns: Column[]): string {
   const indexes = columns.map((column) => {
     const index = result.columns.findIndex((c) => c.id === column.id);
-    if (index < 0) throw invalid();
+    if (index < 0) throw invalidSpec();
     return index;
   });
   return result.rows
@@ -81,9 +76,26 @@ export function createDataEngine(
   const rowsOf = async (connection: AsyncDuckDBConnection, sql: string) =>
     (await connection.query(sql)).toArray().map((r) => r.toJSON() as Record<string, unknown>);
 
+  const runner =
+    (connection: AsyncDuckDBConnection): Run =>
+    async ({ text, params }: Sql) => {
+      if (params.length === 0) return rowsOf(connection, text);
+      const statement = await connection.prepare(text);
+      try {
+        return (await statement.query(...params))
+          .toArray()
+          .map((r) => r.toJSON() as Record<string, unknown>);
+      } finally {
+        await statement.close();
+      }
+    };
+
+  /** Answers per sheet file, spec, and filters. A new data version is a new file. */
+  const answers = new Map<string, WidgetResult>();
+
   return {
     toParquet(result, columns) {
-      if (columns.length === 0) return Promise.reject(invalid());
+      if (columns.length === 0) return Promise.reject(invalidSpec());
       if (result.rows.length > LIMITS.rowCount)
         return Promise.reject(
           new AppError(
@@ -99,7 +111,7 @@ export function createDataEngine(
           ['_source', 'VARCHAR'],
           ...columns.map((c) => [c.id, DUCK_TYPES[c.type]]),
         ];
-        for (const column of columns) quoteColumn(column.id);
+        for (const c of columns) column(c.id);
         await db.registerFileText(csv, toCsv(result, columns));
         try {
           const spec = schema.map(([name, type]) => `'${name}': '${type}'`).join(', ');
@@ -118,7 +130,7 @@ export function createDataEngine(
     },
 
     async loadSheet(sheetId, version) {
-      if (!SHEET_ID.test(sheetId) || !Number.isInteger(version) || version < 1) throw invalid();
+      if (!SHEET_ID.test(sheetId) || !Number.isInteger(version) || version < 1) throw invalidSpec();
       const file = `${sheetId}_v${version}.parquet`;
       if (sheets.get(sheetId)?.file === file) return;
       const bytes = await download(sheetId, version);
@@ -133,44 +145,75 @@ export function createDataEngine(
           file,
           columns: new Map(described.map((r) => [String(r.column_name), String(r.column_type)])),
         });
-        if (old) await db.dropFile(old.file);
+        if (old) {
+          answers.clear();
+          await db.dropFile(old.file);
+        }
+      });
+    },
+
+    queryWidget(spec, globalFilters) {
+      const parsed = widgetSpecSchema.safeParse(spec);
+      const sheet = parsed.success ? sheets.get(parsed.data.sheet_id) : undefined;
+      if (!parsed.success || !sheet) return Promise.reject(invalidSpec());
+      const key = JSON.stringify([sheet.file, parsed.data, globalFilters]);
+      const known = answers.get(key);
+      if (known) return Promise.resolve(known);
+      return withConnection(async (_, connection) => {
+        const result = await runWidget(
+          runner(connection),
+          raw(`read_parquet('${sheet.file}')`),
+          sheet.columns,
+          parsed.data,
+          globalFilters,
+        );
+        answers.set(key, result);
+        return result;
       });
     },
 
     queryTable(sheetId: string, request: TableRequest): Promise<TablePage> {
       const sheet = sheets.get(sheetId);
-      const { offset, limit, sort } = request;
-      // Filters arrive with the query builder. Ignoring them silently would show wrong numbers.
+      const { offset, limit, sort, filters = [] } = request;
       if (
         !sheet ||
-        (request.filters?.length ?? 0) > 0 ||
         !Number.isInteger(offset) ||
         offset < 0 ||
         !Number.isInteger(limit) ||
         limit < 1 ||
         limit > MAX_PAGE
       )
-        return Promise.reject(invalid());
+        return Promise.reject(invalidSpec());
 
       const ids = [...sheet.columns.keys()].filter((name) => !name.startsWith('_'));
-      if (sort && !ids.includes(sort.column)) return Promise.reject(invalid());
+      if (sort && !ids.includes(sort.column)) return Promise.reject(invalidSpec());
+      let where: Sql;
+      try {
+        where = whereSql(filters, sheet.columns);
+      } catch (e) {
+        return Promise.reject(e);
+      }
       const select = ids.map((id) =>
         sheet.columns.get(id) === 'DATE'
-          ? `CAST(${quoteColumn(id)} AS VARCHAR) AS ${quoteColumn(id)}`
-          : quoteColumn(id),
+          ? `CAST(${column(id).text} AS VARCHAR) AS ${column(id).text}`
+          : column(id).text,
       );
       const order = sort
-        ? `${quoteColumn(sort.column)} ${sort.direction === 'desc' ? 'DESC' : 'ASC'} NULLS LAST, `
+        ? `${column(sort.column).text} ${sort.direction === 'desc' ? 'DESC' : 'ASC'} NULLS LAST, `
         : '';
 
       return withConnection(async (_, connection) => {
+        const run = runner(connection);
         const source = `read_parquet('${sheet.file}', file_row_number = true)`;
-        const count = await rowsOf(connection, `SELECT count(*)::INTEGER AS n FROM ${source}`);
-        const found = await rowsOf(
-          connection,
-          `SELECT ${['_row_id', '_source', ...select].join(', ')} FROM ${source}
-           ORDER BY ${order}file_row_number LIMIT ${limit} OFFSET ${offset}`,
-        );
+        const count = await run({
+          text: `SELECT count(*)::INTEGER AS n FROM ${source} ${where.text}`,
+          params: where.params,
+        });
+        const found = await run({
+          text: `SELECT ${['_row_id', '_source', ...select].join(', ')} FROM ${source} ${where.text}
+                 ORDER BY ${order}file_row_number LIMIT ${limit} OFFSET ${offset}`,
+          params: where.params,
+        });
         return {
           total_rows: Number(count[0]?.n ?? 0),
           rows: found.map((r) => ({

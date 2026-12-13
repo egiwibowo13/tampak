@@ -8,6 +8,8 @@ export const widgetResultSchema = z.discriminatedUnion('shape', [
   z.strictObject({
     shape: z.literal('number'),
     value: nullableNumber,
+    /** Set when the number covers only part of the data, so the card can name it (K27). */
+    period: z.strictObject({ from: z.string(), to: z.string() }).nullable(),
     comparison: z
       .strictObject({
         value: nullableNumber,
@@ -20,6 +22,10 @@ export const widgetResultSchema = z.discriminatedUnion('shape', [
     shape: z.literal('series'),
     /** First day of the period (`YYYY-MM-DD`) when `time_unit` is set. `null` for empty cells. */
     categories: z.array(z.string().nullable()),
+    /**
+     * With `group_by`, `name` is the group value. With several measures it is the column id of the
+     * measure (`null` for a count). Otherwise `null`.
+     */
     series: z.array(
       z.strictObject({ name: z.string().nullable(), values: z.array(nullableNumber) }),
     ),

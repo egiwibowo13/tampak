@@ -1,4 +1,4 @@
-import type { Column, DetectionResult, TableRequest } from '@tampak/core';
+import type { Column, DetectionResult, Filter, TableRequest, WidgetSpec } from '@tampak/core';
 import { expose, transfer } from 'comlink';
 import { createDataEngine, type DownloadSheet, type TableEngine } from './dataEngine';
 
@@ -19,6 +19,7 @@ const api = {
     return transfer(bytes, [bytes.buffer]);
   },
   loadSheet: (sheetId: string, version: number) => ready().loadSheet(sheetId, version),
+  queryWidget: (spec: WidgetSpec, filters: Filter[]) => ready().queryWidget(spec, filters),
   queryTable: (sheetId: string, request: TableRequest) => ready().queryTable(sheetId, request),
 };
 

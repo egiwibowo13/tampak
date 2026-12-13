@@ -141,13 +141,14 @@ describe('template', () => {
 
 describe('WidgetResult', () => {
   it('accepts null as no data', () => {
-    const result = { shape: 'number', value: null, comparison: null };
+    const result = { shape: 'number', value: null, period: null, comparison: null };
     expect(widgetResultSchema.parse(result)).toEqual(result);
   });
   it('rejects NaN and Infinity', () => {
     for (const value of [Number.NaN, Number.POSITIVE_INFINITY])
       expect(
-        widgetResultSchema.safeParse({ shape: 'number', value, comparison: null }).success,
+        widgetResultSchema.safeParse({ shape: 'number', value, period: null, comparison: null })
+          .success,
       ).toBe(false);
   });
 });

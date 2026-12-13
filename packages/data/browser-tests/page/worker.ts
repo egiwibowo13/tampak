@@ -1,8 +1,10 @@
 import {
   type DetectionResult,
   type ErrorBody,
+  type Filter,
   readAppError,
   type TableRequest,
+  type WidgetSpec,
 } from '@tampak/core';
 import { expose } from 'comlink';
 import { createDataEngine, loadEngine } from '../../src';
@@ -78,6 +80,24 @@ const harness = {
     const size = bytes.byteLength;
     await data.loadSheet(id, 1);
     return { size, page: await data.queryTable(id, request) };
+  },
+
+  /** Loads `result` once, then answers every spec with the same filters. */
+  async widgets(result: DetectionResult, specs: WidgetSpec[], filters: Filter[]) {
+    const id = '22222222-2222-4222-8222-222222222222';
+    let bytes = new Uint8Array();
+    const data = createDataEngine(async () => bytes);
+    bytes = new Uint8Array(await data.toParquet(result, result.columns));
+    await data.loadSheet(id, 1);
+    const answers = [];
+    for (const spec of specs) {
+      try {
+        answers.push(await data.queryWidget({ ...spec, sheet_id: id }, filters));
+      } catch (e) {
+        answers.push(readAppError(e)?.code);
+      }
+    }
+    return answers;
   },
 
   /** Deliberately makes the DuckDB worker download from another origin. */
