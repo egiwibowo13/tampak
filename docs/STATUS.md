@@ -4,6 +4,8 @@ Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKU
 
 **Posisi:** Gelombang 3 di branch `gelombang-1`. 3A, 3B, dan 3C selesai, berikutnya 3D (3.8 dan reviewer). Bukti akhir 1.1 dan 1.2 masih menunggu akun pengguna. Semua agent memakai `sonnet` atau `haiku` (K23). Reviewer akhir gelombang 2 belum dijalankan.
 
+**Tayang (versi uji coba):** aplikasi `https://tampak.pages.dev`, halaman depan `https://tampak-landing.pages.dev`, Supabase region Jepang. Deploy manual lewat workflow Deploy, environment `Tampak`.
+
 ## Yang perlu diketahui
 
 - Supabase CLI 3.6 memakai `supabase/config.jsonc`, bukan `config.toml`
