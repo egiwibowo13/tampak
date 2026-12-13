@@ -1,7 +1,6 @@
 import { createDashboard, createImport, deleteImport, uploadParquet } from '@tampak/api';
-import { AppError, LIMITS } from '@tampak/core';
+import { AppError, detectSheet, LIMITS, readAppError } from '@tampak/core';
 import { requireClient } from './client';
-import { simpleTable } from './simpleTable';
 import { readExcel, toParquet } from './workers';
 
 export type ImportStep = 'read' | 'prepare' | 'save';
@@ -12,7 +11,16 @@ export async function importFile(file: File, onStep: (step: ImportStep) => void)
   onStep('read');
   const tables = (await readExcel(file))
     .filter((s) => !s.hidden)
-    .flatMap((s) => simpleTable(s) ?? []);
+    .flatMap((s) => {
+      try {
+        const table = detectSheet(s);
+        return table.rows.length > 0 ? [table] : [];
+      } catch (e) {
+        // A sheet without a table (a note, a cover page) is left out, not a failure of the file.
+        if (readAppError(e)?.code === 'no_table') return [];
+        throw e;
+      }
+    });
   if (tables.length === 0)
     throw new AppError(
       'no_table',
@@ -20,6 +28,11 @@ export async function importFile(file: File, onStep: (step: ImportStep) => void)
     );
 
   onStep('prepare');
+  if (tables.some((t) => t.warnings.some((w) => w.code === 'row_limit_exceeded')))
+    throw new AppError(
+      'too_many_rows',
+      'Sheet ini lebih dari 100 ribu baris. Bagi datanya menjadi beberapa file, lalu upload lagi.',
+    );
   const prepared = [];
   for (const table of tables) {
     prepared.push({ table, bytes: await toParquet(table, table.columns) });

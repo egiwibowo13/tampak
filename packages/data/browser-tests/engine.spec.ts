@@ -90,7 +90,7 @@ test('a sheet goes to Parquet and comes back typed, without violating CSP', asyn
     header_row_count: 1,
     columns: [column('c_1', 'text', 0), column('c_2', 'rupiah', 1), column('c_3', 'date', 2)],
     rows: [
-      ['a "b", c\nd', 'Rp 1.500', '22/11/2026'],
+      ['a "b", c\r\nd', 'Rp 1.500', '22/11/2026'],
       ['', 20, null],
       [null, 'abc', '2026-01-02'],
     ],
@@ -112,7 +112,7 @@ test('a sheet goes to Parquet and comes back typed, without violating CSP', asyn
       {
         row_id: 'r2',
         source: 'excel',
-        values: { c_1: 'a "b", c\nd', c_2: 1500, c_3: '2026-11-22' },
+        values: { c_1: 'a "b", c\r\nd', c_2: 1500, c_3: '2026-11-22' },
       },
       { row_id: 'r3', source: 'excel', values: { c_1: null, c_2: 20, c_3: null } },
       { row_id: 'r4', source: 'excel', values: { c_1: null, c_2: null, c_3: '2026-01-02' } },

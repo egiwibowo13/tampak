@@ -40,6 +40,7 @@ Fakta teknis di bagian 2 dicek pada 12 Desember 2026.
 | K24 | Bahasa kode | Semua kode berbahasa Inggris, termasuk istilah domain dan kolom database. Nama berbahasa Indonesia di RI, skill, dan bagian lain plan ini dibaca lewat daftar istilah di bagian 3 |
 | K25 | Kata sandi | Minimal 8 karakter, tanpa aturan campuran huruf dan angka |
 | K26 | Tes API key | Dihitung ke batas 60 panggilan per jam dan batas bulanan |
+| K27 | Periode KPI | Tanpa filter periode, KPI yang punya perbandingan menampilkan bulan terakhir di data, dibandingkan bulan sebelumnya (atau bulan sama tahun lalu). Nama bulannya ditulis di kartu |
 
 Angka K6 dan K7 menggantikan RI 2.4, 7.4, 16, dan 17.
 
@@ -300,7 +301,7 @@ Alasan: 1.6 dan 1.7 tetap terpakai walaupun 1.1 gagal, jadi aman jalan bersamaan
 
 Alasan: 2.1 → 2.2 → 2.3 memang berurutan. Template pertama dibuat sendirian supaya bentuknya benar sebelum digandakan. Jalur template 2.3b hanya membuat file miliknya dan **tidak menyentuh** `sinonim.json`. Usulan sinonim digabung satu kali di 2.3c.
 
-- [ ] 2.1 Deteksi area, baris judul, baris dibuang, tipe, peran, skor keyakinan
+- [x] 2.1 Deteksi area, baris judul, baris dibuang, tipe, peran, skor keyakinan
 - [ ] 2.2 Pencocokan template, sinonim, sidik jari, `ikatTemplate`, `dashboardOtomatis`
 - [ ] 2.3a Template Penjualan harian, contoh file, file berantakan, dan script pembuat data
 - [ ] 2.3b Tujuh template lain. Jalur 1: Penjualan per cabang, Penjualan menu. Jalur 2: Stok gudang, Stok masuk dan keluar. Jalur 3: Arus kas, Absensi karyawan, Pembayaran SPP
