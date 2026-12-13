@@ -1,5 +1,6 @@
 import { createServer, type Server } from 'node:http';
 import { expect, type Page, test } from '@playwright/test';
+import type { Column, ColumnType, DetectionResult, TableRequest } from '@tampak/core';
 import assets from '../duckdb-assets.json' with { type: 'json' };
 import type {} from './page/main';
 import { OTHER_ORIGIN } from './vite.config';
@@ -68,6 +69,59 @@ async function violations(page: Page): Promise<string[]> {
   ]);
   return [...event, ...reports];
 }
+
+test('a sheet goes to Parquet and comes back typed, without violating CSP', async ({ page }) => {
+  const column = (id: string, type: ColumnType, position: number): Column => ({
+    id,
+    source_column: 'A',
+    original_name: id,
+    display_name: id,
+    type,
+    role: 'category',
+    text_format: { decimal: ',', date_order: 'day_first' },
+    position,
+    confidence: 100,
+  });
+  const result: DetectionResult = {
+    sheet_name: 'S',
+    sheet_index: 0,
+    area: 'A1:C4',
+    header_row: 1,
+    header_row_count: 1,
+    columns: [column('c_1', 'text', 0), column('c_2', 'rupiah', 1), column('c_3', 'date', 2)],
+    rows: [
+      ['a "b", c\nd', 'Rp 1.500', '22/11/2026'],
+      ['', 20, null],
+      [null, 'abc', '2026-01-02'],
+    ],
+    row_numbers: [2, 3, 4],
+    discarded: [],
+    issues: [],
+    warnings: [],
+    confidence: 100,
+  };
+  await page.goto('/');
+  const run = (request: TableRequest) =>
+    page.evaluate(([r, q]) => window.harness.sheet(r, q), [result, request] as const);
+
+  const { page: all, size } = await run({ offset: 0, limit: 10 });
+  expect(size).toBeGreaterThan(0);
+  expect(all).toEqual({
+    total_rows: 3,
+    rows: [
+      {
+        row_id: 'r2',
+        source: 'excel',
+        values: { c_1: 'a "b", c\nd', c_2: 1500, c_3: '2026-11-22' },
+      },
+      { row_id: 'r3', source: 'excel', values: { c_1: null, c_2: 20, c_3: null } },
+      { row_id: 'r4', source: 'excel', values: { c_1: null, c_2: null, c_3: '2026-01-02' } },
+    ],
+  });
+  const sorted = await run({ offset: 1, limit: 1, sort: { column: 'c_3', direction: 'asc' } });
+  expect(sorted.page.rows.map((r) => r.row_id)).toEqual(['r2']);
+  expect(await violations(page)).toEqual([]);
+});
 
 test('write, read, and compute Parquet without violating CSP or leaving the origin', async ({
   page,

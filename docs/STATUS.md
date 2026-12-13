@@ -2,7 +2,7 @@
 
 Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKUSI.md`.
 
-**Posisi:** Gelombang 1 di branch `gelombang-1`. Penggantian kode ke bahasa Inggris (K24) dan 1.3 selesai dan di-commit. 1.4a dan 1.5 selesai. Berikutnya 1.4b dan 1.8. Semua agent memakai `sonnet` atau `haiku` (K23).
+**Posisi:** Gelombang 1 di branch `gelombang-1`. Semua tugas selesai kecuali bukti akhir 1.1 dan 1.2 yang menunggu akun pengguna. Berikutnya gelombang 2, mulai dari 2A. Semua agent memakai `sonnet` atau `haiku` (K23).
 
 ## Yang perlu diketahui
 
@@ -26,7 +26,10 @@ Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKU
 - Fungsi `ai-key` butuh `supabase/functions/.env` (contoh di `.env.example`). Batas AI ada di `functions/_shared/limits.ts`, pakai lagi untuk fungsi `ai`. Bulan dihitung menurut WIB
 - Tes key yang berhasil dicatat di `ai_usage` dengan 0 token
 - Jalur simpan `ai-key` belum pernah diuji dengan key asli
-- Deploy wajib mengisi `VITE_SUPABASE_URL`, kalau tidak CSP memblokir Supabase
+- Deploy wajib mengisi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY`
+- `apps/web/src/lib/simpleTable.ts` pengganti sementara `detectSheet`. Baris subtotal dan catatan masih ikut jadi data, angka berupa teks tetap teks. Hapus di 2.1
+- `vite preview` mengirim CSP dari `_headers`, jadi `pnpm e2e` berjalan di bawah CSP. e2e akun butuh `supabase start`
+- Belum ada: cache OPFS, hapus dashboard di layar (2.6), filter di `queryTable` dan `queryWidget` (2.4)
 
 ## Menunggu pengguna
 
@@ -39,4 +42,5 @@ Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKU
 ## Masalah terbuka
 
 - Semua commit sampai `9382a55` masih memakai email lain. Ganti riwayatnya saat tidak ada agent yang berjalan, sebelum push pertama (K20)
+- CI belum menjalankan pgTAP, tes integrasi, dan e2e
 - File uji 4.1 dibuat sendiri (K17), jadi belum membuktikan file milik orang lain pasti terbaca

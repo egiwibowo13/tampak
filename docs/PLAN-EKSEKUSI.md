@@ -279,12 +279,12 @@ Alasan: 1.6 dan 1.7 tetap terpakai walaupun 1.1 gagal, jadi aman jalan bersamaan
 - [ ] 1.2 **Risiko:** Vercel AI SDK di Edge Function untuk setiap penyedia
 - [x] 1.3 Migrasi awal, RLS, kebijakan Storage, pgTAP, klien dan tipe di `packages/api`
 - [x] 1.4a Auth email dan kata sandi (K21), trigger `profiles`
-- [ ] 1.4b Layar Masuk dan penjaga rute
+- [x] 1.4b Layar Masuk dan penjaga rute
 - [x] 1.5 Fungsi `ai-key`: enkripsi, tes, hapus
 - [x] 1.6 Token jadi `@theme` Tailwind, font dibundel, komponen dasar
 - [x] 1.7 `readWorkbook` untuk .xlsx, .xls, .csv dan 5 fixture pertama
-- [ ] 1.8 Excel ke Parquet, unggah, unduh, query
-- [ ] 1.9 E2E dua pengguna
+- [x] 1.8 Excel ke Parquet, unggah, unduh, query
+- [x] 1.9 E2E dua pengguna
 
 **Gerbang 1:** pengguna A upload file, login di browser lain, dan datanya masih ada. Pengguna B tidak bisa melihatnya.
 

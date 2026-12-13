@@ -1,6 +1,11 @@
-import { type ErrorBody, readAppError } from '@tampak/core';
+import {
+  type DetectionResult,
+  type ErrorBody,
+  readAppError,
+  type TableRequest,
+} from '@tampak/core';
 import { expose } from 'comlink';
-import { loadEngine } from '../../src';
+import { createDataEngine, loadEngine } from '../../src';
 
 const violations: string[] = [];
 self.addEventListener('securitypolicyviolation', (e) => {
@@ -62,6 +67,17 @@ const harness = {
       await db.dropFile('read.parquet');
       await conn.close();
     }
+  },
+
+  /** `toParquet`, then `loadSheet` and `queryTable` on the bytes it wrote. */
+  async sheet(result: DetectionResult, request: TableRequest) {
+    const id = '11111111-1111-4111-8111-111111111111';
+    let bytes = new Uint8Array();
+    const data = createDataEngine(async () => bytes);
+    bytes = new Uint8Array(await data.toParquet(result, result.columns));
+    const size = bytes.byteLength;
+    await data.loadSheet(id, 1);
+    return { size, page: await data.queryTable(id, request) };
   },
 
   /** Deliberately makes the DuckDB worker download from another origin. */
