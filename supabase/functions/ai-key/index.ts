@@ -2,14 +2,11 @@ import { z } from 'zod';
 import { requestStructured } from '../_shared/ai.ts';
 import { readKeyring } from '../_shared/crypto.ts';
 import { readOrigins } from '../_shared/http.ts';
+import { createDb } from '../_shared/store.ts';
 import { handle } from './handler.ts';
 import { createStore } from './store.ts';
 
-const url = Deno.env.get('SUPABASE_URL');
-const secretKey = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}').default;
-if (!url || !secretKey) throw new Error('SUPABASE_URL or SUPABASE_SECRET_KEYS is not set');
-
-const store = createStore(url, secretKey);
+const store = createStore(createDb());
 const keyring = await readKeyring(Deno.env.toObject());
 const origins = readOrigins(Deno.env.get('TAMPAK_APP_ORIGINS'));
 const schema = z.strictObject({ ok: z.boolean() });

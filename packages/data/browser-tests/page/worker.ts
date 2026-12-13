@@ -2,12 +2,14 @@ import {
   type DetectionResult,
   type ErrorBody,
   type Filter,
+  type RowEdit,
   readAppError,
+  type TablePage,
   type TableRequest,
   type WidgetSpec,
 } from '@tampak/core';
 import { expose } from 'comlink';
-import { createDataEngine, loadEngine } from '../../src';
+import { createDataEngine, loadEngine, type Replacement } from '../../src';
 
 const violations: string[] = [];
 self.addEventListener('securitypolicyviolation', (e) => {
@@ -98,6 +100,86 @@ const harness = {
       }
     }
     return answers;
+  },
+
+  /**
+   * Loads version 1 with `stored` pending edits, then saves `later` ones. Then compacts, and loads
+   * the compacted file as version 2.
+   */
+  async edits(result: DetectionResult, stored: RowEdit[], later: RowEdit[], specs: WidgetSpec[]) {
+    const id = '33333333-3333-4333-8333-333333333333';
+    const files: Uint8Array[] = [];
+    const data = createDataEngine(
+      async (_, version) => new Uint8Array(files[version - 1] as Uint8Array),
+      loadEngine,
+      async (_, version) => (version === 1 ? stored : []),
+    );
+    files[0] = await data.toParquet(result, result.columns);
+    const read = async () => {
+      const widgets = [];
+      for (const spec of specs) widgets.push(await data.queryWidget({ ...spec, sheet_id: id }, []));
+      return { table: await data.queryTable(id, { offset: 0, limit: 100 }), widgets };
+    };
+    await data.loadSheet(id, 1);
+    const loaded = await read();
+    await data.applyEdits(id, later);
+    const saved = await read();
+    await data.applyEdits(id, later);
+    const again = await read();
+    const merged = await data.mergeEdits(new Uint8Array(files[0]), [...later, ...stored]);
+    files[1] = merged.bytes;
+    await data.loadSheet(id, 2);
+    return { loaded, saved, again, merged: merged.row_count, compacted: await read() };
+  },
+
+  /** `edits` compacted into `old`, then `pending` ones and a new upload of `next`. */
+  async replace(
+    old: DetectionResult,
+    edits: RowEdit[],
+    pending: RowEdit[],
+    next: DetectionResult,
+  ): Promise<{
+    summary?: Omit<Replacement, 'bytes'>;
+    table?: TablePage;
+    error?: ErrorBody | null;
+  }> {
+    const id = '44444444-4444-4444-8444-444444444444';
+    let bytes = new Uint8Array();
+    const data = createDataEngine(async () => new Uint8Array(bytes));
+    const base = await data.toParquet(old, old.columns);
+    const compacted = await data.mergeEdits(base, edits);
+    try {
+      const { bytes: replaced, ...summary } = await data.replaceRows(
+        compacted.bytes,
+        pending,
+        old.columns,
+        next,
+      );
+      bytes = new Uint8Array(replaced);
+      await data.loadSheet(id, 1);
+      return { summary, table: await data.queryTable(id, { offset: 0, limit: 100 }) };
+    } catch (e) {
+      return { error: readAppError(e) };
+    }
+  },
+
+  async editTiming(result: DetectionResult, edits: RowEdit[], one: RowEdit) {
+    const id = '55555555-5555-4555-8555-555555555555';
+    let bytes = new Uint8Array();
+    const data = createDataEngine(async () => new Uint8Array(bytes));
+    bytes = new Uint8Array(await data.toParquet(result, result.columns));
+    const time = async (run: () => Promise<unknown>) => {
+      const start = performance.now();
+      await run();
+      return Math.round(performance.now() - start);
+    };
+    await data.loadSheet(id, 1);
+    return {
+      apply: await time(() => data.applyEdits(id, edits)),
+      one: await time(() => data.applyEdits(id, [one])),
+      table: await time(() => data.queryTable(id, { offset: 50_000, limit: 50 })),
+      merge: await time(() => data.mergeEdits(new Uint8Array(bytes), edits)),
+    };
   },
 
   /** Deliberately makes the DuckDB worker download from another origin. */

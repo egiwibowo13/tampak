@@ -55,8 +55,8 @@ select set_eq(
   $$ select a.attrelid::regclass || '.' || a.attname from pg_attribute a
      join public_tables t on t.oid = a.attrelid
      where a.attnum > 0 and not a.attisdropped and a.attacl is not null $$,
-  array['profiles.name', 'profiles.monthly_ai_limit'],
-  'column privileges exist only on name and the monthly limit');
+  array['profiles.name', 'profiles.monthly_ai_limit', 'ai_usage.input_tokens', 'ai_usage.output_tokens'],
+  'column privileges exist only on name, the monthly limit, and the token counts');
 
 select set_eq(
   $$ select t.name || ' ' || string_agg(p.priv, ',' order by p.position)

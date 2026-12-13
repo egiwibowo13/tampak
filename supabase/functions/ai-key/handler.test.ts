@@ -45,7 +45,7 @@ function setup(options: { monthly?: number; fail?: AiError } = {}) {
       monthlyLimit: () => Promise.resolve(options.monthly ?? null),
       recordCall(user) {
         calls.push({ user, at: NOW });
-        return Promise.resolve();
+        return Promise.resolve(String(calls.length));
       },
     },
   };
@@ -165,4 +165,17 @@ Deno.test('CORS only for the app origin', async () => {
     );
     assertEquals(res.headers.get('access-control-allow-origin'), expected);
   }
+});
+
+Deno.test('an OpenRouter key is tested under the same data rule as the AI features', async () => {
+  const { deps, send } = setup();
+  let options: unknown;
+  deps.testKey = (ready) => {
+    options = ready.providerOptions;
+    return Promise.resolve();
+  };
+  assertEquals((await send('POST', { api_key: 'sk-or-v1-SECRET0openrouter' })).status, 200);
+  assertEquals(options, {
+    openrouter: { provider: { require_parameters: true, data_collection: 'deny' } },
+  });
 });

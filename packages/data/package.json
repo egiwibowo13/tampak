@@ -8,7 +8,9 @@
     ".": "./src/index.ts",
     "./vite": "./vite/index.ts",
     "./worker": "./src/worker.ts",
-    "./period": "./src/period.ts"
+    "./period": "./src/period.ts",
+    "./input": "./src/input.ts",
+    "./backup": "./src/backup.ts"
   },
   "scripts": {
     "typecheck": "tsc -p . && tsc -p tsconfig.node.json",

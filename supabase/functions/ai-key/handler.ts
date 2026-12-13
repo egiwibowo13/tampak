@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { AppError } from '../../../packages/core/src/contracts/errors.ts';
 import { AiError } from '../_shared/ai-errors.ts';
 import { type EncryptedSecret, encryptSecret, type Keyring } from '../_shared/crypto.ts';
-import { corsHeaders, errorResponse, readJson } from '../_shared/http.ts';
+import { handleSignedIn } from '../_shared/handler.ts';
+import { readJson } from '../_shared/http.ts';
 import { reserveCall, type UsageStore } from '../_shared/limits.ts';
 import { createModel, guessProvider, type Provider, providerSchema } from '../_shared/providers.ts';
 
@@ -72,37 +73,18 @@ async function save(req: Request, userId: string, deps: Dependencies): Promise<K
   });
 }
 
-export async function handle(req: Request, deps: Dependencies): Promise<Response> {
-  const headers = corsHeaders(req, deps.origins);
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
-  try {
-    const token = /^Bearer (.+)$/i.exec(req.headers.get('authorization') ?? '')?.[1];
-    const userId = token ? await deps.store.userId(token) : null;
-    if (!userId)
-      throw new AppError(
-        'not_signed_in',
-        'Sesi masukmu sudah berakhir. Masuk lagi untuk melanjutkan.',
-      );
-
+export function handle(req: Request, deps: Dependencies): Promise<Response> {
+  return handleSignedIn(req, 'ai-key', deps, async (userId) => {
     switch (req.method) {
       case 'GET':
-        return Response.json(status(await deps.store.readKey(userId)), { headers });
+        return status(await deps.store.readKey(userId));
       case 'POST':
-        return Response.json(status(await save(req, userId, deps)), { headers });
+        return status(await save(req, userId, deps));
       case 'DELETE':
         await deps.store.deleteKey(userId);
-        return Response.json(status(null), { headers });
+        return status(null);
       default:
         throw new AppError('invalid_request', 'Permintaan ini tidak didukung.');
     }
-  } catch (e) {
-    // Only fixed fields are logged. An error object can carry the key or the request.
-    if (e instanceof AiError) deps.log({ function: 'ai-key', ...e.detail });
-    if (e instanceof AppError) return errorResponse(e, headers);
-    deps.log({ function: 'ai-key', failure: e instanceof Error ? e.name : 'unknown' });
-    return errorResponse(
-      new AppError('unknown', 'Server sedang bermasalah. Tunggu sebentar, lalu coba lagi.'),
-      headers,
-    );
-  }
+  });
 }

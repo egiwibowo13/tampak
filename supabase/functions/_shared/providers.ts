@@ -66,7 +66,10 @@ export function guessProvider(apiKey: string): Provider[] {
   return [];
 }
 
-type ProviderOptions = Record<string, Record<string, string | boolean | Record<string, boolean>>>;
+type ProviderOptions = Record<
+  string,
+  Record<string, string | boolean | Record<string, string | boolean>>
+>;
 
 export type ReadyModel = {
   provider: Provider;
@@ -144,8 +147,12 @@ export function createModel(choice: ModelChoice, baseFetch?: BaseFetch): ReadyMo
           name: provider,
           supportsStructuredOutputs: true,
         })(modelId),
-        // Without this OpenRouter may pick an endpoint that ignores the schema.
-        providerOptions: { openrouter: { provider: { require_parameters: true } } },
+        // Without `require_parameters` OpenRouter may pick an endpoint that ignores the schema.
+        // `data_collection` keeps business data away from providers that store or train on it (plan K28).
+        // Set here so that the key test and every feature use the same rule.
+        providerOptions: {
+          openrouter: { provider: { require_parameters: true, data_collection: 'deny' } },
+        },
         schemaInInstructions: false,
       };
     case 'deepseek':

@@ -454,8 +454,10 @@
   },
 
   "functions": {
-    // The function checks the token itself with the Auth server, and answers CORS preflights.
-    "ai-key": { "verify_jwt": false }
+    // These functions check the token themselves with the Auth server, and answer CORS preflights.
+    "ai-key": { "verify_jwt": false },
+    "ai": { "verify_jwt": false },
+    "account": { "verify_jwt": false }
   },
 
   "edge_runtime": {

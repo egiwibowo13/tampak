@@ -10,7 +10,8 @@ const ZONE_MS = 7 * HOUR_MS;
 export type UsageStore = {
   countCalls(userId: string, since: Date): Promise<number>;
   monthlyLimit(userId: string): Promise<number | null>;
-  recordCall(userId: string, feature: string, provider: Provider): Promise<void>;
+  /** Returns the id of the new row. */
+  recordCall(userId: string, feature: string, provider: Provider): Promise<string>;
 };
 
 export function monthStart(now: Date): Date {
@@ -36,7 +37,7 @@ async function checkLimits(store: UsageStore, userId: string, now: Date, ownCall
 /**
  * Call before every request to a provider. The call is recorded first and counted again, so
  * requests sent at the same moment cannot all slip under the limit. A request that is already over
- * the limit is not recorded.
+ * the limit is not recorded. Returns the id of the recorded call.
  */
 export async function reserveCall(
   store: UsageStore,
@@ -44,8 +45,9 @@ export async function reserveCall(
   feature: string,
   provider: Provider,
   now: Date,
-): Promise<void> {
+): Promise<string> {
   await checkLimits(store, userId, now, 1);
-  await store.recordCall(userId, feature, provider);
+  const id = await store.recordCall(userId, feature, provider);
   await checkLimits(store, userId, now, 0);
+  return id;
 }

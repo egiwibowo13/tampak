@@ -2,7 +2,7 @@
 
 Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKUSI.md`.
 
-**Posisi:** Gelombang 2 selesai di branch `gelombang-1` (36 e2e lulus di tiga browser). Berikutnya gelombang 3, mulai 3A. Bukti akhir 1.1 dan 1.2 masih menunggu akun pengguna. Semua agent memakai `sonnet` atau `haiku` (K23). Reviewer akhir gelombang 2 belum dijalankan.
+**Posisi:** Gelombang 3 di branch `gelombang-1`. 3A selesai (semua gerbang lulus), berikutnya 3B. Bukti akhir 1.1 dan 1.2 masih menunggu akun pengguna. Semua agent memakai `sonnet` atau `haiku` (K23). Reviewer akhir gelombang 2 belum dijalankan.
 
 ## Yang perlu diketahui
 
@@ -21,7 +21,7 @@ Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKU
 - 1.2: start dingin 340 sampai 470 ms, CPU di bawah 0,7 detik. Bundel fungsi 30 MB mentah, dan batas Supabase belum pasti menghitung yang mana
 - `functions serve` mengambil alih kontainer edge runtime dan menghapusnya saat berhenti
 - `pnpm supabase test db` menguji skema, `pnpm test:integration` menguji `packages/api`. Keduanya butuh Docker dan tidak ikut `pnpm test`
-- `ai_usage`: secret key hanya boleh `select` dan `insert`. Jika fungsi `ai` perlu mengubah baris, tambah grant `update` beserta tesnya
+- `ai_usage`: secret key boleh `select`, `insert`, dan `update` untuk jumlah token
 - Fungsi `ai-key` butuh `supabase/functions/.env` (contoh di `.env.example`). Batas AI ada di `functions/_shared/limits.ts`, pakai lagi untuk fungsi `ai`. Bulan dihitung menurut WIB
 - Tes key yang berhasil dicatat di `ai_usage` dengan 0 token
 - Jalur simpan `ai-key` belum pernah diuji dengan key asli
@@ -32,6 +32,11 @@ Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKU
 - Belum ada: cache OPFS, filter per kategori, centang pilih sheet di layar unggah
 - Belum diuji di browser: file banyak sheet, simpan setelah mengubah baris judul atau area, gagal simpan
 - Baris judul dan area hasil Rapikan belum diingat untuk upload berikutnya, butuh perubahan kontrak `Template`
+
+- Usulan AI: maksimal 200 kolom, nama kolom 200 karakter, isi sel 100 karakter. Panggilan gagal tetap dihitung
+- Hapus akun: upload besar dari tab lain yang selesai tepat setelah pembersihan bisa menyisakan file yatim
+- Belum diuji dengan OpenRouter asli apakah model bawaan punya penyedia yang lolos `data_collection: "deny"`
+- Halaman privasi masih berisi `[EMAIL]`, `[TANGGAL BERLAKU]`, `[WILAYAH SERVER]`, `[LAMA SIMPAN CADANGAN]`. Deploy butuh `VITE_APP_URL` dan `VITE_REPO_URL`. Klaimnya dicek ulang setelah 3B
 
 ## Menunggu pengguna
 

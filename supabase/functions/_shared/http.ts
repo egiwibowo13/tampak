@@ -30,7 +30,9 @@ export function corsHeaders(req: Request, origins: ReadonlySet<string>): Record<
 const STATUS: Partial<Record<ErrorCode, number>> = {
   not_signed_in: 401,
   invalid_request: 400,
+  not_found: 404,
   ai_limit_reached: 429,
+  key_missing: 422,
   key_rejected: 422,
   provider_failed: 502,
   invalid_ai_response: 502,

@@ -43,6 +43,9 @@ Fakta teknis di bagian 2 dicek pada 12 Desember 2026.
 | K27 | Periode KPI | Tanpa filter periode, KPI yang punya perbandingan menampilkan bulan terakhir di data, dibandingkan bulan sebelumnya (atau bulan sama tahun lalu). Nama bulannya ditulis di kartu |
 | K28 | Data pada OpenRouter | Panggilan OpenRouter selalu memakai `data_collection: "deny"`, termasuk tes key (menjawab T5) |
 | K29 | Data untuk "Usulkan struktur" | Hanya nama kolom dan 20 baris contoh. Nama sheet tidak dikirim, walaupun RI 11.3 menyebutnya |
+| K30 | Upload ulang | Dimulai dari tombol ganti data di dashboard. Nama sheet harus sama, kalau tidak ditolak |
+| K31 | Kolom saat upload ulang | Kolom baru di file diabaikan dan disebut di ringkasan |
+| K32 | Pulihkan cadangan | Selalu menambah, tidak menimpa. Memulihkan dua kali menghasilkan dashboard dobel |
 
 Angka K6 dan K7 menggantikan RI 2.4, 7.4, 16, dan 17.
 
@@ -327,18 +330,18 @@ Alasan: 2.1 → 2.2 → 2.3 memang berurutan. Template pertama dibuat sendirian 
 
 Alasan: mesin dan server dikerjakan dulu, layarnya menyusul tanpa data tiruan. Dua jalur UI di 3B aman karena ui 1 memegang dashboard dan galeri, sedangkan ui 2 memegang semua rute `/pengaturan` dan menu akun. Komponen baru di `packages/ui` hanya ditambah ui 1. PWA terakhir karena service worker menyimpan hasil akhir semua layar.
 
-- [ ] 3.1a Edit dan tambah baris, pemadatan, upload ulang
+- [x] 3.1a Edit dan tambah baris, pemadatan, upload ulang
 - [ ] 3.1b Tabel yang bisa diedit, ringkasan upload ulang, tombol export
-- [ ] 3.2 Export Excel. Mulai dengan SheetJS, tambah ExcelJS hanya jika butuh gaya sel
-- [ ] 3.3a Fungsi `ai` untuk "Usulkan struktur", batas per jam dan per bulan
+- [x] 3.2 Export Excel. Mulai dengan SheetJS, tambah ExcelJS hanya jika butuh gaya sel
+- [x] 3.3a Fungsi `ai` untuk "Usulkan struktur", batas per jam dan per bulan
 - [ ] 3.3b Layar 10 dan tombol "Usulkan struktur"
-- [ ] 3.4a Cadangan .zip: unduh dan pulihkan
+- [x] 3.4a Cadangan .zip: unduh dan pulihkan
 - [ ] 3.4b Layar 12
 - [ ] 3.4c Layar 09
-- [ ] 3.5a Fungsi `akun` (hapus)
+- [x] 3.5a Fungsi `akun` (hapus)
 - [ ] 3.5b Menu akun dan dialog hapus akun
 - [ ] 3.6 PWA. Saat offline, dashboard yang sudah di cache bisa dibaca tapi tidak bisa diedit
-- [ ] 3.7a Landing dan kebijakan privasi
+- [x] 3.7a Landing dan kebijakan privasi
 - [ ] 3.7b `/demo`
 - [ ] 3.8 E2E edit, export, cadangan, AI (penyedia tiruan), hapus akun
 

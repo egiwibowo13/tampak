@@ -1,3 +1,12 @@
+export { deleteAccount } from './account.ts';
+export {
+  type AiUsage,
+  type ColumnSuggestion,
+  getAiUsage,
+  type StructureRequest,
+  setMonthlyAiLimit,
+  suggestStructure,
+} from './ai.ts';
 export {
   type AiKeyStatus,
   type AiProvider,
@@ -15,6 +24,7 @@ export {
   signOut,
   signUp,
 } from './auth.ts';
+export { type BackupContents, collectBackup, restoreBackup } from './backup.ts';
 export { type ClientOptions, createTampakClient, type TampakClient } from './client.ts';
 export {
   createDashboard,
@@ -44,4 +54,17 @@ export {
   type StorageUsage,
   uploadParquet,
 } from './parquet.ts';
+export {
+  COMPACT_AFTER_EDITS,
+  compactRowEdits,
+  type EditMerger,
+  listRowEdits,
+  type NewRowEdit,
+  newRowKey,
+  type PreparedReplacement,
+  prepareRowReplacement,
+  type RowReplacement,
+  type RowReplacer,
+  saveRowEdit,
+} from './rowEdits.ts';
 export { listTemplates, type SavedTemplate, saveTemplate } from './templates.ts';

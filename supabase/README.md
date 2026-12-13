@@ -22,8 +22,8 @@ Only the local stack is used here. `db push`, `functions deploy`, and `secrets s
 
 | Secret | Used by | Purpose |
 |---|---|---|
-| `TAMPAK_KEK_V1` | `ai-key` | 32 bytes in base64 that encrypt user API keys. Add `TAMPAK_KEK_V2` to rotate, and keep V1 until every row is encrypted again |
-| `TAMPAK_APP_ORIGINS` | `ai-key` | Origins of the app, separated by commas. Required in production |
+| `TAMPAK_KEK_V1` | `ai-key`, `ai` | 32 bytes in base64 that encrypt user API keys. Add `TAMPAK_KEK_V2` to rotate, and keep V1 until every row is encrypted again |
+| `TAMPAK_APP_ORIGINS` | `ai-key`, `ai`, `account` | Origins of the app, separated by commas. Required in production |
 
 The local gateway answers CORS with `*`, so CORS is only covered by the Deno tests.
 
