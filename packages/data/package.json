@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./vite": "./vite/index.ts",
-    "./worker": "./src/worker.ts"
+    "./worker": "./src/worker.ts",
+    "./period": "./src/period.ts"
   },
   "scripts": {
     "typecheck": "tsc -p . && tsc -p tsconfig.node.json",

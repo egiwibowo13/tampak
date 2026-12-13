@@ -1,11 +1,15 @@
 export { Badge, type BadgeProps, badgeVariants } from './components/Badge';
 export { Button, type ButtonProps, buttonVariants } from './components/Button';
 export { Card, type CardProps, CardTitle } from './components/Card';
+export type { ChartKind, ChartProps } from './components/Chart';
+export { ChartCard, type ChartCardProps } from './components/ChartCard';
 export { Checkbox, type CheckboxProps } from './components/Checkbox';
 export { Dialog, type DialogProps } from './components/Dialog';
 export { Dropzone, type DropzoneProps, type RejectReason } from './components/Dropzone';
 export { EmptyState, type EmptyStateProps } from './components/EmptyState';
 export { Input, type InputProps } from './components/Input';
+export { KpiCard, type KpiCardProps } from './components/KpiCard';
+export { RankingList, type RankingListProps } from './components/RankingList';
 export { ROLE_INFO, RoleBadge, type RoleBadgeProps } from './components/RoleBadge';
 export {
   type SegmentedTabItem,

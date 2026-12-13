@@ -307,7 +307,7 @@ Alasan: 2.1 → 2.2 → 2.3 memang berurutan. Template pertama dibuat sendirian 
 - [x] 2.3b Tujuh template lain. Jalur 1: Penjualan per cabang, Penjualan menu. Jalur 2: Stok gudang, Stok masuk dan keluar. Jalur 3: Arus kas, Absensi karyawan, Pembayaran SPP
 - [x] 2.3c Gabung sinonim, uji silang semua template
 - [x] 2.4 Query builder untuk semua jenis MVP, filter, perbandingan periode, cache
-- [ ] 2.5 Komponen grafik ECharts, KpiCard, ChartCard, tabel virtual
+- [x] 2.5 Komponen grafik ECharts, KpiCard, ChartCard, tabel virtual
 - [ ] 2.6 Layar 01, 02, dan Dashboard saya
 - [ ] 2.7 Layar 03, 04, dan Rapikan minimal
 - [ ] 2.8 Layar 06 tersambung ke data

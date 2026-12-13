@@ -90,6 +90,25 @@ export function createDataEngine(
       }
     };
 
+  const loading = new Map<string, Promise<void>>();
+
+  async function load(sheetId: string, version: number, file: string) {
+    const bytes = await download(sheetId, version);
+    await withConnection(async (db, connection) => {
+      await db.registerFileBuffer(file, bytes);
+      const described = await rowsOf(connection, `DESCRIBE SELECT * FROM read_parquet('${file}')`);
+      const old = sheets.get(sheetId);
+      sheets.set(sheetId, {
+        file,
+        columns: new Map(described.map((r) => [String(r.column_name), String(r.column_type)])),
+      });
+      if (old) {
+        answers.clear();
+        await db.dropFile(old.file);
+      }
+    });
+  }
+
   /** Answers per sheet file, spec, and filters. A new data version is a new file. */
   const answers = new Map<string, WidgetResult>();
 
@@ -129,27 +148,17 @@ export function createDataEngine(
       });
     },
 
-    async loadSheet(sheetId, version) {
-      if (!SHEET_ID.test(sheetId) || !Number.isInteger(version) || version < 1) throw invalidSpec();
+    loadSheet(sheetId, version) {
+      if (!SHEET_ID.test(sheetId) || !Number.isInteger(version) || version < 1)
+        return Promise.reject(invalidSpec());
       const file = `${sheetId}_v${version}.parquet`;
-      if (sheets.get(sheetId)?.file === file) return;
-      const bytes = await download(sheetId, version);
-      await withConnection(async (db, connection) => {
-        await db.registerFileBuffer(file, bytes);
-        const described = await rowsOf(
-          connection,
-          `DESCRIBE SELECT * FROM read_parquet('${file}')`,
-        );
-        const old = sheets.get(sheetId);
-        sheets.set(sheetId, {
-          file,
-          columns: new Map(described.map((r) => [String(r.column_name), String(r.column_type)])),
-        });
-        if (old) {
-          answers.clear();
-          await db.dropFile(old.file);
-        }
-      });
+      if (sheets.get(sheetId)?.file === file) return Promise.resolve();
+      let pending = loading.get(file);
+      if (!pending) {
+        pending = load(sheetId, version, file).finally(() => loading.delete(file));
+        loading.set(file, pending);
+      }
+      return pending;
     },
 
     queryWidget(spec, globalFilters) {
