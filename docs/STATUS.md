@@ -53,6 +53,5 @@ Ingatan antar sesi untuk `/team`. Urutan kerja dan keputusan ada di `PLAN-EKSEKU
 
 ## Masalah terbuka
 
-- Semua commit sampai `9382a55` masih memakai email lain. Ganti riwayatnya saat tidak ada agent yang berjalan, sebelum push pertama (K20)
 - CI belum menjalankan pgTAP, tes integrasi, dan e2e
 - File uji 4.1 dibuat sendiri (K17), jadi belum membuktikan file milik orang lain pasti terbaca
