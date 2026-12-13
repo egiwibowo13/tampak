@@ -73,6 +73,12 @@ const measureOf = (column: Column): Measure => ({
   column: column.id,
 });
 
+/** A column already called "Total harga" needs no second "Total". */
+function cardTitle({ display_name, aggregation }: Column): string {
+  if (aggregation === 'avg') return `Rata rata ${display_name}`;
+  return /^total\b/i.test(display_name) ? display_name : `Total ${display_name}`;
+}
+
 /** For a sheet that matches no template. */
 export const autoDashboard: AutoDashboard = (columns, sheetId) => {
   const values = columns.filter((c) => c.role === 'value');
@@ -90,12 +96,7 @@ export const autoDashboard: AutoDashboard = (columns, sheetId) => {
 
   const cards = values
     .slice(0, MAX_CARDS)
-    .map((c) =>
-      widget(
-        { kind: 'kpi', measures: [measureOf(c)] },
-        `${c.aggregation === 'avg' ? 'Rata rata' : 'Total'} ${c.display_name}`,
-      ),
-    );
+    .map((c) => widget({ kind: 'kpi', measures: [measureOf(c)] }, cardTitle(c)));
   if (cards.length === 0)
     cards.push(widget({ kind: 'kpi', measures: [{ agg: 'count' }] }, 'Jumlah baris'));
 

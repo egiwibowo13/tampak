@@ -1,4 +1,4 @@
-import { LIMITS } from '@tampak/core';
+import { formatFileSize, LIMITS } from '@tampak/core';
 import { CircleAlert, Upload } from 'lucide-react';
 import { type ChangeEvent, type DragEvent, useId, useState } from 'react';
 import { cn } from '../lib/cn';
@@ -17,11 +17,6 @@ export type DropzoneProps = {
 };
 
 const DEFAULT_EXTENSIONS = ['.xlsx', '.xls', '.csv'];
-
-// Temporary local formatter. Replace it with the shared format function in packages/core when available.
-function formatMb(bytes: number) {
-  return (Math.round((bytes / (1024 * 1024)) * 10) / 10).toString().replace('.', ',');
-}
 
 function extensionList(extensions: string[]) {
   if (extensions.length < 2) return extensions.join('');
@@ -66,7 +61,7 @@ export function Dropzone({
     if (file.size > maxBytes) {
       reject(
         'size',
-        `File ini berukuran ${formatMb(file.size)} MB. Batas upload adalah ${formatMb(maxBytes)} MB. Kurangi isinya di Excel, lalu upload lagi.`,
+        `File ini berukuran ${formatFileSize(file.size)}. Batas upload adalah ${formatFileSize(maxBytes)}. Kurangi isinya di Excel, lalu upload lagi.`,
         file,
       );
       return;
@@ -116,7 +111,7 @@ export function Dropzone({
           Seret file ke sini atau pilih dari perangkat
         </strong>
         <span className="text-small text-ink-muted">
-          Format {extensionList(extensions)}. Maksimal {formatMb(maxBytes)} MB.
+          Format {extensionList(extensions)}. Maksimal {formatFileSize(maxBytes)}.
         </span>
         <span className="inline-flex min-h-11 items-center rounded-pill border border-line-strong px-5 text-label text-ink">
           Pilih file

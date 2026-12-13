@@ -13,6 +13,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as MasukRouteImport } from './routes/masuk'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppCekRouteImport } from './routes/_app.cek'
+import { Route as AppUploadRouteImport } from './routes/_app.upload'
 import { Route as DevComponentsRouteImport } from './routes/dev.components'
 import { Route as AppDIdRouteImport } from './routes/_app.d.$id'
 
@@ -35,6 +36,11 @@ const AppCekRoute = AppCekRouteImport.update({
   path: '/cek',
   getParentRoute: () => AppRoute,
 } as any)
+const AppUploadRoute = AppUploadRouteImport.update({
+  id: '/upload',
+  path: '/upload',
+  getParentRoute: () => AppRoute,
+} as any)
 const DevComponentsRoute = DevComponentsRouteImport.update({
   id: '/dev/components',
   path: '/dev/components',
@@ -50,12 +56,14 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/masuk': typeof MasukRoute
   '/cek': typeof AppCekRoute
+  '/upload': typeof AppUploadRoute
   '/dev/components': typeof DevComponentsRoute
   '/d/$id': typeof AppDIdRoute
 }
 export interface FileRoutesByTo {
   '/masuk': typeof MasukRoute
   '/cek': typeof AppCekRoute
+  '/upload': typeof AppUploadRoute
   '/dev/components': typeof DevComponentsRoute
   '/': typeof AppIndexRoute
   '/d/$id': typeof AppDIdRoute
@@ -65,20 +73,22 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/masuk': typeof MasukRoute
   '/_app/cek': typeof AppCekRoute
+  '/_app/upload': typeof AppUploadRoute
   '/dev/components': typeof DevComponentsRoute
   '/_app/': typeof AppIndexRoute
   '/_app/d/$id': typeof AppDIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/masuk' | '/cek' | '/dev/components' | '/d/$id'
+  fullPaths: '/' | '/masuk' | '/cek' | '/upload' | '/dev/components' | '/d/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/masuk' | '/cek' | '/dev/components' | '/' | '/d/$id'
+  to: '/masuk' | '/cek' | '/upload' | '/dev/components' | '/' | '/d/$id'
   id:
     | '__root__'
     | '/_app'
     | '/masuk'
     | '/_app/cek'
+    | '/_app/upload'
     | '/dev/components'
     | '/_app/'
     | '/_app/d/$id'
@@ -120,6 +130,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCekRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/upload': {
+      id: '/_app/upload'
+      path: '/upload'
+      fullPath: '/upload'
+      preLoaderRoute: typeof AppUploadRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/dev/components': {
       id: '/dev/components'
       path: '/dev/components'
@@ -139,12 +156,14 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppCekRoute: typeof AppCekRoute
+  AppUploadRoute: typeof AppUploadRoute
   AppIndexRoute: typeof AppIndexRoute
   AppDIdRoute: typeof AppDIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppCekRoute: AppCekRoute,
+  AppUploadRoute: AppUploadRoute,
   AppIndexRoute: AppIndexRoute,
   AppDIdRoute: AppDIdRoute,
 }

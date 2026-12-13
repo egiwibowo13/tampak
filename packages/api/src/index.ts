@@ -44,3 +44,4 @@ export {
   type StorageUsage,
   uploadParquet,
 } from './parquet.ts';
+export { listTemplates, type SavedTemplate, saveTemplate } from './templates.ts';

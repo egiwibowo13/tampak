@@ -1,69 +1,57 @@
-import { listDashboards } from '@tampak/api';
+import { type DashboardSummary, listDashboards } from '@tampak/api';
 import { formatNumber } from '@tampak/core';
-import { Button, Card, Dropzone, EmptyState } from '@tampak/ui';
-import { useQuery } from '@tanstack/react-query';
+import { Button, Card } from '@tampak/ui';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
-import { CircleAlert, LayoutDashboard, LoaderCircle } from 'lucide-react';
+import { LoaderCircle, Trash2, Upload } from 'lucide-react';
 import { useState } from 'react';
+import { DeleteDashboardDialog } from '../components/upload/DeleteDashboardDialog';
+import { Welcome } from '../components/upload/Welcome';
 import { requireClient } from '../lib/client';
-import { type ImportStep, importFile } from '../lib/importFile';
+import { clearDraft, setDraft } from '../lib/draft';
 import { errorMessage } from '../lib/messages';
 
 export const Route = createFileRoute('/_app/')({ component: Home });
 
-const STEPS: Record<ImportStep, string> = {
-  read: 'Membaca file',
-  prepare: 'Menyiapkan data',
-  save: 'Menyimpan ke akunmu',
-};
-
 function Home() {
   const router = useRouter();
   const { user } = Route.useRouteContext();
-  const [step, setStep] = useState<ImportStep | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const [deleting, setDeleting] = useState<DashboardSummary | null>(null);
+  const queryKey = ['dashboards', user.id];
   const dashboards = useQuery({
-    queryKey: ['dashboards', user.id],
+    queryKey,
     queryFn: () => listDashboards(requireClient()),
     refetchOnMount: 'always',
   });
 
-  const upload = async (file: File) => {
-    setError(null);
-    setStep('read');
-    try {
-      const id = await importFile(file, setStep);
-      await router.navigate({ to: '/d/$id', params: { id } });
-    } catch (e) {
-      setError(errorMessage(e));
-      setStep(null);
-    }
+  const openUpload = (file: File) => {
+    setDraft({ file });
+    void router.navigate({ to: '/upload' });
   };
+
+  if (dashboards.data?.length === 0) return <Welcome onFile={openUpload} />;
 
   return (
     <>
-      <h1 className="m-0 font-display text-display-lg">Dashboard saya</h1>
-      <Dropzone onFile={upload} disabled={step !== null} />
-      <div aria-live="polite">
-        {step ? (
-          <p className="m-0 flex items-center gap-2 text-small">
-            <LoaderCircle
-              aria-hidden="true"
-              className="size-5 animate-spin motion-reduce:animate-none"
-            />
-            {STEPS[step]}
-          </p>
-        ) : null}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="m-0 font-display text-display-md md:text-display-lg">Dashboard saya</h1>
+        <Button asChild>
+          <Link to="/upload" onClick={clearDraft}>
+            <Upload aria-hidden="true" className="size-5" />
+            Upload file Excel
+          </Link>
+        </Button>
       </div>
-      {error ? (
-        <p role="alert" className="m-0 flex items-start gap-2 text-small text-danger">
-          <CircleAlert aria-hidden="true" className="mt-0.5 size-4 flex-none" />
-          {error}
-        </p>
-      ) : null}
 
       {dashboards.isPending ? (
-        <p className="m-0 text-small text-ink-muted">Memuat dashboard</p>
+        <p role="status" className="m-0 flex items-center gap-2 text-small text-ink-muted">
+          <LoaderCircle
+            aria-hidden="true"
+            className="size-5 animate-spin motion-reduce:animate-none"
+          />
+          Memuat dashboard
+        </p>
       ) : dashboards.isError ? (
         <Card className="flex flex-wrap items-center justify-between gap-3">
           <p role="alert" className="m-0 text-small text-danger">
@@ -73,16 +61,10 @@ function Home() {
             Coba lagi
           </Button>
         </Card>
-      ) : dashboards.data.length === 0 ? (
-        <EmptyState
-          icon={<LayoutDashboard />}
-          title="Belum ada dashboard"
-          description="Upload file Excel di atas untuk membuat yang pertama."
-        />
       ) : (
         <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
           {dashboards.data.map((d) => (
-            <li key={d.id}>
+            <li key={d.id} className="min-w-0">
               <Card className="flex h-full flex-col gap-1">
                 <Link to="/d/$id" params={{ id: d.id }} className="text-title break-words">
                   {d.title}
@@ -92,11 +74,29 @@ function Home() {
                   {formatNumber(d.sheets.length)} sheet,{' '}
                   {formatNumber(d.sheets.reduce((sum, s) => sum + s.row_count, 0))} baris
                 </span>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  aria-label={`Hapus dashboard ${d.title}`}
+                  className="mt-3 self-end"
+                  onClick={() => setDeleting(d)}
+                >
+                  <Trash2 aria-hidden="true" className="size-4" />
+                  Hapus
+                </Button>
               </Card>
             </li>
           ))}
         </ul>
       )}
+
+      {deleting ? (
+        <DeleteDashboardDialog
+          dashboard={deleting}
+          onClose={() => setDeleting(null)}
+          onDeleted={() => queryClient.invalidateQueries({ queryKey })}
+        />
+      ) : null}
     </>
   );
 }

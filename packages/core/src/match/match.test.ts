@@ -155,7 +155,7 @@ describe('autoDashboard', () => {
     );
     for (const w of widgets) widgetSpecSchema.parse(w);
     expect(widgets.map((w) => `${w.kind} ${w.title}`)).toEqual([
-      'kpi Total Total',
+      'kpi Total',
       'line Total per bulan',
       'bar Total per Cabang',
       'ranking 10 Cabang teratas',

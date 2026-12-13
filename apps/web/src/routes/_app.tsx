@@ -40,15 +40,28 @@ function AppLayout() {
 
   return (
     <div className="min-h-dvh">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-000 px-4 py-3 sm:px-8">
-        <Link to="/" className="font-display text-title text-ink no-underline">
-          Tampak
-        </Link>
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="truncate text-small text-ink-muted">{user.email}</span>
-          <Button variant="secondary" size="sm" onClick={leave}>
-            Keluar
-          </Button>
+      <header className="border-b border-line bg-surface-000">
+        <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-8">
+          <Link to="/" className="font-display text-title text-ink no-underline">
+            Tampak
+          </Link>
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-3">
+            <Link to="/" className="inline-flex min-h-11 items-center text-label">
+              Dashboard saya
+            </Link>
+            <span className="hidden max-w-56 truncate text-small text-ink-muted sm:inline">
+              {user.email}
+            </span>
+            <span
+              aria-hidden="true"
+              className="inline-flex size-9 flex-none items-center justify-center rounded-pill bg-teal-soft font-bold uppercase"
+            >
+              {user.email?.charAt(0)}
+            </span>
+            <Button variant="secondary" size="sm" onClick={leave}>
+              Keluar
+            </Button>
+          </div>
         </div>
       </header>
       <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
