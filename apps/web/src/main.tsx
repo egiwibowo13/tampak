@@ -4,6 +4,7 @@ import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { client } from './lib/client';
+import { clearDraft } from './lib/draft';
 import { resetDataWorker } from './lib/workers';
 import { routeTree } from './routeTree.gen';
 import './index.css';
@@ -27,6 +28,7 @@ if (client) {
     if (userId !== undefined && next !== userId) {
       queryClient.clear();
       resetDataWorker();
+      clearDraft();
       void router.invalidate();
     }
     userId = next;
