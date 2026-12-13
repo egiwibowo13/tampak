@@ -3,10 +3,12 @@ import type { Column, WidgetSpec } from '@tampak/core';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   cleanupLeftovers,
+  compactSheet,
   createDashboard,
   createImport,
   deleteDashboard,
   downloadParquet,
+  getStorageUsage,
   listDashboards,
   type NewImport,
   readDashboard,
@@ -14,7 +16,7 @@ import {
   type TampakClient,
   uploadParquet,
 } from '../src/index.ts';
-import { signUpUser } from './support.ts';
+import { setQuota, signUpUser } from './support.ts';
 
 const column: Column = {
   id: 'c_total',
@@ -119,6 +121,35 @@ describe('saving and reading', () => {
     await expect(
       downloadParquet(a.client, { sheet_id: sheetId, version: 1 }),
     ).rejects.toMatchObject({ code: 'not_found' });
+  });
+});
+
+describe('quota and compaction', () => {
+  it('reports usage and refuses uploads when the quota is full', async () => {
+    const { client, id } = await signUpUser();
+    const first = await createImport(client, newImport);
+    const sheetId = first.sheets[0]?.id ?? '';
+    await uploadParquet(client, { sheet_id: sheetId, version: 1, bytes });
+    expect(await getStorageUsage(client)).toEqual({ used_bytes: 4, quota_bytes: 15 * 1024 * 1024 });
+
+    // Users cannot change their quota, so the test does it as the database owner.
+    setQuota(id, 0);
+    await expect(
+      uploadParquet(client, { sheet_id: sheetId, version: 2, bytes }),
+    ).rejects.toMatchObject({ code: 'quota_exceeded' });
+  });
+
+  it('switches to the new version once, and removes the old file', async () => {
+    const { sheetId, id } = await save(a.client);
+    const next = { sheet_id: sheetId, version: 1, row_count: 3, size_bytes: 4, edit_ids: [] };
+    await uploadParquet(a.client, { sheet_id: sheetId, version: 2, bytes });
+    expect(await compactSheet(a.client, next)).toBe(2);
+    await expect(compactSheet(a.client, next)).rejects.toMatchObject({ code: 'version_conflict' });
+    expect(await downloadParquet(a.client, { sheet_id: sheetId, version: 2 })).toEqual(bytes);
+    await expect(
+      downloadParquet(a.client, { sheet_id: sheetId, version: 1 }),
+    ).rejects.toMatchObject({ code: 'not_found' });
+    await deleteDashboard(a.client, id);
   });
 });
 

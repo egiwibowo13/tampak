@@ -28,6 +28,7 @@ export function databaseError(code: string | undefined, status: number): AppErro
       'Data file ini belum tersimpan lengkap. Upload lagi dari awal.',
     );
   // Constraint violations (23) and values that cannot be read (22).
+  if (code === 'TP003') return appError('version_conflict');
   if (code?.startsWith('23') || code?.startsWith('22')) return appError('invalid_request');
   return appError('unknown');
 }

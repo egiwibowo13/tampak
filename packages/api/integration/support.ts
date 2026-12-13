@@ -27,3 +27,22 @@ export async function signUpUser(): Promise<{ client: TampakClient; id: string }
   if (error || !data.session) throw new Error('Sign up failed. Is the local stack running?');
   return { client, id: data.session.user.id };
 }
+
+export function setQuota(userId: string, megabytes: number): void {
+  if (!/^[0-9a-f-]{36}$/.test(userId) || !Number.isInteger(megabytes)) throw new Error('bad input');
+  execFileSync(
+    'docker',
+    [
+      'exec',
+      'supabase_db_tampak',
+      'psql',
+      '-U',
+      'postgres',
+      '-v',
+      'ON_ERROR_STOP=1',
+      '-c',
+      `update public.profiles set quota_mb = ${megabytes} where id = '${userId}'`,
+    ],
+    { stdio: 'ignore' },
+  );
+}

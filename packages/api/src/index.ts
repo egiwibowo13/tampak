@@ -36,4 +36,11 @@ export {
   type NewSheet,
   type SavedImport,
 } from './imports.ts';
-export { downloadParquet, uploadParquet } from './parquet.ts';
+export {
+  type Compaction,
+  compactSheet,
+  downloadParquet,
+  getStorageUsage,
+  type StorageUsage,
+  uploadParquet,
+} from './parquet.ts';

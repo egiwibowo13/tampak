@@ -311,7 +311,7 @@ Alasan: 2.1 → 2.2 → 2.3 memang berurutan. Template pertama dibuat sendirian 
 - [ ] 2.6 Layar 01, 02, dan Dashboard saya
 - [ ] 2.7 Layar 03, 04, dan Rapikan minimal
 - [ ] 2.8 Layar 06 tersambung ke data
-- [ ] 2.9 Kuota di server, RPC `padatkan_sheet`
+- [x] 2.9 Kuota di server, RPC `padatkan_sheet`
 - [ ] 2.10 E2E upload sampai dashboard untuk setiap template
 
 **Gerbang 2:** semua contoh file template menjadi dashboard lewat e2e. File berantakan setiap template terbaca benar.

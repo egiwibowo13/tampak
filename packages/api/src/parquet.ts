@@ -1,5 +1,5 @@
 import type { TampakClient } from './client.ts';
-import { appError, currentUserId, storageError } from './errors.ts';
+import { appError, currentUserId, storageError, unwrap } from './errors.ts';
 
 const BUCKET = 'data';
 
@@ -21,7 +21,52 @@ export async function uploadParquet(
     cacheControl: '0',
     upsert: false,
   });
-  if (error) throw storageError(error);
+  // A full quota comes back as a refused upload, the same as any other policy.
+  if (error) throw (await isQuotaFull(client)) ? appError('quota_exceeded') : storageError(error);
+}
+
+export type StorageUsage = { used_bytes: number; quota_bytes: number };
+
+export async function getStorageUsage(client: TampakClient): Promise<StorageUsage> {
+  const rows = unwrap(await client.rpc('storage_usage'));
+  const row = rows[0];
+  if (!row) throw appError('unknown');
+  return row;
+}
+
+async function isQuotaFull(client: TampakClient): Promise<boolean> {
+  const usage = await getStorageUsage(client).catch(() => null);
+  return usage !== null && usage.used_bytes >= usage.quota_bytes;
+}
+
+export type Compaction = {
+  sheet_id: string;
+  /** The version the edits were applied to. */
+  version: number;
+  row_count: number;
+  size_bytes: number;
+  edit_ids: string[];
+};
+
+/**
+ * Last step of compaction, after the new file is uploaded as `version + 1`. Returns that version and
+ * removes the old file. On `version_conflict` another tab was first, and the data must be loaded
+ * again. That tab's file is the one stored as `version + 1`, so nothing is removed here.
+ */
+export async function compactSheet(client: TampakClient, input: Compaction): Promise<number> {
+  const bucket = client.storage.from(BUCKET);
+  const userId = await currentUserId(client);
+  const response = await client.rpc('compact_sheet', {
+    p_sheet_id: input.sheet_id,
+    p_version: input.version,
+    p_row_count: input.row_count,
+    p_size_bytes: input.size_bytes,
+    p_edit_ids: input.edit_ids,
+  });
+  const version = unwrap(response);
+  // Failing to remove the old file leaves it for `deleteImport`, the data is already correct.
+  await bucket.remove([parquetPath(userId, input.sheet_id, input.version)]);
+  return version;
 }
 
 export async function downloadParquet(

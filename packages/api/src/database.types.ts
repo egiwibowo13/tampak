@@ -221,8 +221,16 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "create_dashboard":
+            "compact_sheet":
+{ Args: { "p_edit_ids": (string)[],"p_row_count": number,"p_sheet_id": string,"p_size_bytes": number,"p_version": number }; Returns: number
+                           },
+"create_dashboard":
 { Args: { "p_import_id": string,"p_pages": Json,"p_title": string }; Returns: string
+                           },
+"storage_usage":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "quota_bytes": number,"used_bytes": number
+            }[]
                            }
           }
           Enums: {
