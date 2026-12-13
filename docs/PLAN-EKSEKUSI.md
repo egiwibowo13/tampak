@@ -41,6 +41,8 @@ Fakta teknis di bagian 2 dicek pada 12 Desember 2026.
 | K25 | Kata sandi | Minimal 8 karakter, tanpa aturan campuran huruf dan angka |
 | K26 | Tes API key | Dihitung ke batas 60 panggilan per jam dan batas bulanan |
 | K27 | Periode KPI | Tanpa filter periode, KPI yang punya perbandingan menampilkan bulan terakhir di data, dibandingkan bulan sebelumnya (atau bulan sama tahun lalu). Nama bulannya ditulis di kartu |
+| K28 | Data pada OpenRouter | Panggilan OpenRouter selalu memakai `data_collection: "deny"`, termasuk tes key (menjawab T5) |
+| K29 | Data untuk "Usulkan struktur" | Hanya nama kolom dan 20 baris contoh. Nama sheet tidak dikirim, walaupun RI 11.3 menyebutnya |
 
 Angka K6 dan K7 menggantikan RI 2.4, 7.4, 16, dan 17.
 
@@ -52,9 +54,7 @@ Angka K6 dan K7 menggantikan RI 2.4, 7.4, 16, dan 17.
 | T2 | Nama Tampak tersedia di GitHub? Akun atau organisasi apa untuk `[USERNAME]`? | Sebelum tahap 4D |
 | T3 | Domain sendiri atau tetap `*.pages.dev` saat rilis? | Sebelum tahap 4D |
 | T6 | Pemulihan kata sandi (K21): pasang layanan email sebelum rilis? Pengirim email umumnya butuh domain sendiri, jadi dijawab bersama T3 | Sebelum tahap 4D |
-| T5 | OpenRouter: wajibkan hanya penyedia yang tidak mengumpulkan data (`data_collection: "deny"`)? Lebih aman untuk data usaha, tapi pilihan modelnya bisa berkurang | Sebelum Gelombang 3 |
 
-T5 menahan Gelombang 3. Gelombang 1 dan 2 tidak tertahan.
 
 ### 1.3 Yang disiapkan pengguna
 
