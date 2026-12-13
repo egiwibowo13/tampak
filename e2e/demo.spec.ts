@@ -37,7 +37,8 @@ test('the demo shows a read only dashboard of sample data', async ({ page }) => 
 
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export Excel' }).click();
-  expect((await download).suggestedFilename()).toBe('Stok gudang.xlsx');
+  // WebKit on Linux writes the space in a download name as an underscore.
+  expect((await download).suggestedFilename()).toMatch(/^Stok[ _]gudang\.xlsx$/);
 
   expect(sent).toEqual([]);
   expect(problems).toEqual([]);
