@@ -1,5 +1,12 @@
 import { downloadParquet } from '@tampak/api';
-import type { Column, DetectionResult, InputFile, RawSheet, TableRequest } from '@tampak/core';
+import type {
+  Column,
+  DetectionResult,
+  InputFile,
+  RawSheet,
+  TableRequest,
+  WidgetSpec,
+} from '@tampak/core';
 import type { DataWorkerApi } from '@tampak/data';
 import DataWorker from '@tampak/data/worker?worker';
 import ExcelWorker from '@tampak/excel/worker?worker';
@@ -46,6 +53,13 @@ export function resetDataWorker(): void {
 
 export const toParquet = async (result: DetectionResult, columns: Column[]) =>
   (await dataApi()).toParquet(result, columns);
+
+export async function readWidget(sheetId: string, version: number, spec: WidgetSpec) {
+  const api = await dataApi();
+  await api.loadSheet(sheetId, version);
+  // Saved specs carry the sheet they were made for, the loaded file decides.
+  return api.queryWidget({ ...spec, sheet_id: sheetId }, []);
+}
 
 export async function readTable(sheetId: string, version: number, request: TableRequest) {
   const api = await dataApi();
